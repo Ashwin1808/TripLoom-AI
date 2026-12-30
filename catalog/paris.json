@@ -1,0 +1,5 @@
+{
+ "Right Bank": [["Louvre galleries","culture",36],["Pastries on Rue Saint-Honoré","food",8],["Tuileries Garden","nature",0],["Palais Royal courtyard","culture",0]],
+ "Montmartre": [["Musée de Montmartre","culture",18],["Abbesses cheese tasting","food",16],["Square Louise Michel","nature",0],["Sacré-Cœur Basilica","culture",0]],
+ "Left Bank": [["Panthéon","culture",18],["Crêpes on Rue Mouffetard","food",10],["Luxembourg Gardens","nature",0],["Latin Quarter bookshops","culture",0]]
+}

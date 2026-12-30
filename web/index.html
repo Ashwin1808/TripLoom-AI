@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triploom · Travel planner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f5;color:#182e29;font:16px Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none;padding:0}
+button:hover{opacity:.82}
+header,main{width:min(1150px,90%);margin:auto}
+header,.row,.brand,form,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:76px}
+.brand{font:bold 28px Georgia;letter-spacing:-1.5px;gap:8px}
+.tools{gap:24px;font-size:14px;font-weight:bold}
+.tools button:last-child{border:1px solid #bdc7c2;padding:10px 16px;border-radius:30px}
+.hero{background:linear-gradient(#08211e36,#051d1bc2),url(lake.jpg) center 54%/cover;color:white;min-height:392px;border-radius:24px;display:grid;grid-template-columns:100%;place-content:center;text-align:center;padding:46px 18px;justify-items:center}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400}
+h1{font-size:clamp(41px,5.3vw,77px);letter-spacing:-.05em;line-height:1.1}
+.hero p{margin:16px 0 30px;line-height:1.5}
+form{background:white;border-radius:36px;padding:8px 9px 8px 22px;color:#193c35;width:min(670px,100%);box-shadow:0 6px 26px #08282121}
+input{flex:1;min-width:0;border:none;outline:none;background:white}
+form:focus-within{outline:3px solid #a6e2c6}
+form button,.primary{background:#145949;color:white;padding:15px 22px;border-radius:30px;font-weight:bold;font-size:14px}
+small{font-size:13px;line-height:1.6}
+.hero small{margin-top:15px}
+.row{margin:36px 0 19px}
+h2{font-size:34px;letter-spacing:-1.2px}
+.row small,article small,footer{color:#63756f}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{position:relative;text-align:left;overflow:hidden;border-radius:18px;height:255px;color:white;background:#123}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover img{transform:scale(1.05)}
+.card span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:end;background:linear-gradient(transparent 24%,#031918cc);padding:23px;gap:6px;font-size:14px}
+.card b{font:36px Georgia;letter-spacing:-1px}
+.card i{position:absolute;right:20px;bottom:23px;border:1px solid #ffffffaa;border-radius:50%;padding:8px 12px;font:20px Arial}
+footer{text-align:center;margin:32px 0;font-size:13px}
+#result{max-width:780px;margin:auto}
+#cover{height:210px;width:100%;object-fit:cover;border-radius:18px}
+article{background:white;padding:22px;margin:15px 0;border-radius:16px;border:1px solid #e1e5df}
+article p{margin-top:15px;display:flex;justify-content:space-between;gap:14px}
+h3{font-size:24px;margin:5px 0}
+#summary{line-height:1.55}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+#chips button{padding:9px 14px;background:#e3efe9;border-radius:24px;font-size:14px}
+#dock{position:sticky;bottom:0;padding:10px 0 20px;background:#faf9f5}
+#dock form{width:100%}
+#notice:empty{display:none}
+#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:15px 24px;background:#183930;color:white;border-radius:14px;width:max-content;max-width:90%;z-index:2}
+@media(max-width:700px){#cards{grid-template-columns:1fr}.hero{min-height:355px;padding:34px 12px}.tools{gap:10px;font-size:12px}.tools button:last-child{padding:8px}.brand{font-size:23px}.row small,form button span{display:none}form button{padding:12px 16px}input{font-size:16px}h2{font-size:28px}.card{height:215px}.primary{padding:12px 14px}.hero p{font-size:15px}}
+@media print{header,#dock,#chips,button,#notice{display:none}}
+</style>
+<header>
+<button class="brand" onclick="home()"><svg width="34" height="34" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="17" fill="#155949"/><path d="M27 8 20 21 8 28 15 15Z" fill="#f7ce7f"/><path d="m15 15 5 6-12 7Z" fill="white"/></svg>Triploom</button>
+<div class="tools"><button id="saved">Saved trip</button><button onclick="home()">＋ New trip</button></div>
+</header>
+<main>
+<section id="landing">
+<div class="hero" id="hero">
+<h1>Where to <em>next?</em></h1>
+<p>Tell me your city, budget and interests. I’ll plan each day.</p>
+<form id="chat"><input id="message" required maxlength="500" aria-label="Describe your trip" placeholder="Kyoto, 2 days, food, $60"><button><span>Plan trip　</span>➜</button></form>
+<small id="hint">Kyoto, Paris or Rome　·　1–3 days　·　USD per person</small>
+</div>
+<div class="row"><h2>Trips to inspire you</h2><small>Choose a trip to make it yours</small></div>
+<div id="cards"></div>
+</section>
+<section id="result" hidden>
+<img id="cover" alt="">
+<div class="row"><h2 id="title"></h2><button class="primary" id="save">Save trip</button></div>
+<p id="summary"></p><div id="days"></div>
+<div id="chips"></div><button onclick="print()">Print itinerary</button>
+<div id="dock"></div>
+</section>
+<footer>Sample activity prices in USD per person. Travel, lodging and unlisted meals are excluded.</footer>
+</main><div role="status" id="notice"></div>
+<script>
+const el=id=>document.getElementById(id);
+let current, timer, version=0;
+function notify(text){
+  clearTimeout(timer); el('notice').textContent=text;
+  timer=setTimeout(()=>el('notice').textContent='',4500);
+}
+function home(){
+  version++; current=null; el('landing').hidden=false; el('result').hidden=true;
+  el('hero').insertBefore(el('chat'),el('hint'));
+  el('message').value=''; el('message').placeholder='Kyoto, 2 days, food, $60';
+  notify(''); scrollTo(0,0);
+}
+function show(data){
+  current=data;
+  const {city,days,budget,interest}=data.state;
+  el('landing').hidden=true; el('result').hidden=false;
+  el('cover').src=city+'.jpg';
+  el('title').textContent=city[0].toUpperCase()+city.slice(1)+' · '+days+(days===1?' day':' days');
+  el('summary').textContent='I planned a '+interest+' itinerary with two stops per day. Estimated activities cost $'+data.total+' of your $'+budget+' budget. You have $'+(budget-data.total)+' left.';
+  el('days').replaceChildren();
+  data.route.forEach(([area,pair],index)=>{
+    const card=document.createElement('article');
+    card.innerHTML='<small>DAY 0'+(index+1)+'</small><h3></h3>';
+    card.querySelector('h3').textContent=area;
+    for(const [name,tag,cost] of pair){
+      const p=document.createElement('p'),price=document.createElement('b');
+      price.textContent=cost?'$'+cost:'Free'; p.append(name,price); card.append(p);
+    }
+    el('days').append(card);
+  });
+  el('dock').append(el('chat'));
+  el('message').placeholder='Try “more nature” or “make it 3 days”';
+  el('message').value='';scrollTo(0,0);
+}
+async function ask(message){
+  const request=++version;
+  notify('Planning your trip…');
+  try{
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message,state:current?.state})});
+    const data=await res.json();
+    if(request!==version)return;
+    if(!res.ok)return notify(data.error);
+    notify(''); show(data);
+  }catch{if(request===version)notify('Unable to reach the planner. Please try again.')}
+}
+el('chat').onsubmit=e=>{e.preventDefault();ask(el('message').value)};
+el('save').onclick=()=>{
+  try{localStorage.setItem('triploom',JSON.stringify(current));notify('Saved as your latest trip on this device.')}
+  catch{notify('Storage unavailable. Try printing your trip.')}
+};
+el('saved').onclick=()=>{
+  try{const trip=JSON.parse(localStorage.getItem('triploom'));
+    if(!trip)return notify('Plan and save a trip first.');
+    version++;show(trip);
+  }catch{notify('Unable to open the saved trip.')}
+};
+for(const [city,label,query] of [['Kyoto','Gardens & shrines','3 days nature $45'],['Paris','A taste of Paris','2 days food $40'],['Rome','Ancient wonders','3 days history $55']]){
+  const card=document.createElement('button');
+  card.className='card';
+  card.innerHTML='<img alt="" src="'+city.toLowerCase()+'.jpg"><span><b>'+city+'</b>'+query[0]+' days · '+label+'<i>→</i></span>';
+  card.onclick=()=>ask(city+' '+query);el('cards').append(card);
+}
+for(const prompt of ['More food','More nature','More culture','Make it free','Make it 3 days']){
+  const button=document.createElement('button');
+  button.textContent=prompt;button.onclick=()=>ask(prompt);el('chips').append(button);
+}
+</script></html>
