@@ -4,6 +4,7 @@ RUN javac Catalog.java
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=build /Catalog.class .
-COPY *.json catalog/
+RUN mkdir -p catalog && chmod 755 catalog
+COPY --chmod=0444 *.json catalog/
 USER 10001
 CMD ["java","Catalog"]

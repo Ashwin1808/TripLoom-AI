@@ -65,3 +65,9 @@ Be ready to explain which code was AI-assisted, which changes you made, and what
 - Why might the homepage work when chat fails?
 - How would you find the first bottleneck at 600 requests per second?
 - Why does a successful 300-request test tell you little about daily active users?
+
+### Local reference run
+
+One Docker Compose run on a shared Linux workspace completed 300 requests with five workers at 194.6 requests per second and 39.0 ms p95. All checked responses stayed within budget. Re-run on your own hardware and report your measurements. This sample is too short to establish sustained capacity.
+
+Two startup failures worth tracing in Git are file permissions for non-root processes and an HTTP proxy intercepting the internal catalog request. The Dockerfiles set readable file modes and preserve directory traversal. Compose excludes the internal catalog hostname from the planner's proxy settings.

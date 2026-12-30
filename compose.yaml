@@ -8,6 +8,8 @@ services:
     environment:
       HOST: 0.0.0.0
       CATALOG_URL: http://catalog:8082
+      NO_PROXY: catalog,localhost,127.0.0.1
+      no_proxy: catalog,localhost,127.0.0.1
   web:
     build: ./web
     ports:
