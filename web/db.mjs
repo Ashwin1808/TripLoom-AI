@@ -1,0 +1,51 @@
+import pg from 'pg';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+export const db = new pg.Pool({
+  max: 12, connectionTimeoutMillis: 3000, statement_timeout: 5000,
+  idle_in_transaction_session_timeout: 8000
+});
+db.on('error', error => console.error({event:'db-pool', code:error.code}));
+
+export async function transaction(work) {
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (e) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw e;
+  } finally { client.release(); }
+}
+
+export const digest = value => createHash('sha256').update(value).digest('hex');
+export function fail(statusCode, message) {
+  throw Object.assign(new Error(message), { statusCode, safe:true });
+}
+
+// Atomic buckets are shared by gateway replicas. No raw usernames or IPs in the keys.
+export async function limit(key, maximum, seconds) {
+  const { rowCount } = await db.query(
+    'INSERT INTO limits AS l VALUES ($1,1,now()+make_interval(secs=>$2)) ' +
+    'ON CONFLICT (key) DO UPDATE SET hits=CASE WHEN l.expires<=now() THEN 1 ELSE l.hits+1 END, ' +
+    'expires=CASE WHEN l.expires<=now() THEN excluded.expires ELSE l.expires END ' +
+    'WHERE l.expires<=now() OR l.hits<$3 RETURNING hits',
+    [digest(key), seconds, maximum]);
+  if (!rowCount) fail(429,'Request limit reached. Please try again later.');
+}
+
+export async function initialize() {
+  await transaction(async c => {
+    await c.query('SELECT pg_advisory_xact_lock(300981)');
+    await c.query(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
+  });
+  setInterval(async () => {
+    try {
+      await db.query('DELETE FROM sessions WHERE expires<=now()');
+      await db.query('DELETE FROM limits WHERE expires<=now()');
+    } catch { console.error({event:'expiration-cleanup-failed'}); }
+  }, 900_000).unref();
+}

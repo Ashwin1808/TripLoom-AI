@@ -1,0 +1,92 @@
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f5;color:#182e29;font:16px Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none;padding:0}
+button:hover{opacity:.82}
+header,main{width:min(1150px,90%);margin:auto}
+header,.row,.brand,.search,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:76px}
+.brand{font:bold 28px Georgia;letter-spacing:-1.5px;gap:8px}
+.tools{gap:24px;font-size:14px;font-weight:bold}
+.tools .outline{border:1px solid #bdc7c2;padding:10px 16px;border-radius:30px}
+.hero{background:linear-gradient(#08211e36,#051d1bc2),url(lake.jpg) center 54%/cover;color:white;min-height:392px;border-radius:24px;display:grid;grid-template-columns:100%;place-content:center;text-align:center;padding:46px 18px;justify-items:center}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400}
+h1{font-size:clamp(41px,5.3vw,77px);letter-spacing:-.05em;line-height:1.1}
+.hero p{margin:16px 0 30px;line-height:1.5}
+.search{background:white;border-radius:36px;padding:8px 9px 8px 22px;color:#193c35;width:min(670px,100%);box-shadow:0 6px 26px #08282121}
+.search input{flex:1;min-width:0;border:none;outline:none;background:white}
+.search:focus-within{outline:3px solid #a6e2c6}
+.search button,.primary{background:#145949;color:white;padding:15px 22px;border-radius:30px;font-weight:bold;font-size:14px}
+small{font-size:13px;line-height:1.6}
+.hero small{margin-top:15px}
+.row{margin:36px 0 19px}
+h2{font-size:34px;letter-spacing:-1.2px}
+.row small,article small,footer{color:#63756f}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{position:relative;text-align:left;overflow:hidden;border-radius:18px;height:255px;color:white;background:#123}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover img{transform:scale(1.05)}
+.card span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:end;background:linear-gradient(transparent 24%,#031918cc);padding:23px;gap:6px;font-size:14px}
+.card b{font:36px Georgia;letter-spacing:-1px}
+.card i{position:absolute;right:20px;bottom:23px;border:1px solid #ffffffaa;border-radius:50%;padding:8px 12px;font:20px Arial}
+footer{text-align:center;margin:32px 0;font-size:13px}
+article{background:white;padding:22px;margin:15px 0;border-radius:16px;border:1px solid #e1e5df}
+article p{margin-top:15px;display:flex;justify-content:space-between;gap:14px}
+h3{font-size:24px;margin:5px 0}
+#summary{line-height:1.55}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+#chips button{padding:9px 14px;background:#e3efe9;border-radius:24px;font-size:14px}
+#dock form{width:100%}
+#notice:empty{display:none}
+#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:15px 24px;background:#183930;color:white;border-radius:14px;width:max-content;max-width:90%;z-index:2}
+@media(max-width:700px){#cards{grid-template-columns:1fr}.hero{min-height:355px;padding:34px 12px}.tools{gap:10px;font-size:12px}.tools .outline{padding:8px}.brand{font-size:23px}.row small,form button span{display:none}.search button{padding:12px 16px}input{font-size:16px}h2{font-size:28px}.card{height:215px}.primary{padding:12px 14px}.hero p{font-size:15px}}
+@media print{header,#dock,#chips,button,#notice{display:none}}
+[hidden]{display:none!important}
+button:disabled{opacity:.55;cursor:progress}
+button:focus-visible,a:focus-visible{outline:3px solid #d99147;outline-offset:3px}
+#disclosure{margin-bottom:6px}
+footer{line-height:1.6}
+.outline{border:1px solid #bdc7c2;padding:11px 16px;border-radius:24px;font-size:14px}
+dialog{border:0;border-radius:24px;max-width:min(94%,430px);width:100%;color:inherit;padding:32px;box-shadow:0 14px 80px #031d1840}
+dialog::backdrop{background:#081d1a8c;backdrop-filter:blur(4px)}
+dialog h2{font-size:30px;margin:0 24px 22px 0}
+dialog p{line-height:1.55;font-size:15px}
+dialog label{display:block;font-size:14px;font-weight:bold}
+dialog input{width:100%;border:1px solid #bac8bf;border-radius:12px;padding:14px 12px;margin:8px 0 18px;font-weight:400;font-size:16px}
+dialog .primary,dialog form>button{display:block;width:100%;margin:16px auto 0;font-size:15px}
+dialog .primary{margin-top:8px}
+#close{position:absolute;right:18px;top:18px;font-size:26px;width:32px}
+#formError,.danger{color:#aa3418}
+#formError:not(:empty){margin-top:20px}
+#user,code{overflow-wrap:anywhere}
+code{display:block;padding:14px;background:#f6f1e5;margin:20px 0;border-radius:12px}
+#account p,summary{margin:18px 0}
+summary{cursor:pointer;font-size:14px}
+#library>div{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px 0;border-top:1px solid #d7e1db}
+#library button{text-align:left;font-size:14px}
+#library .trip{text-transform:capitalize;font-weight:bold;font-size:17px;line-height:1.5}
+.columns{display:grid;grid-template-columns:1.12fr 1fr;gap:30px;align-items:start}
+#budget,#assistant{border-radius:20px;padding:22px}
+#budget{background:#154c40;color:#fff;line-height:1.6}
+progress{width:100%;height:10px;accent-color:#f7ce7f;margin-top:8px}
+#assistant{position:sticky;top:12px;background:white;border:1px solid #e1e5df}
+.agentHead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px;color:#175746}
+#history{display:flex;flex-direction:column;gap:14px;max-height:42vh;overflow:auto;border-top:1px solid #eff2ef;padding:15px 0}
+#history p{line-height:1.55;overflow-wrap:anywhere;font-size:15px;white-space:pre-line}
+#history .ask{align-self:end;padding:11px 17px;background:#f2f4f0;border-radius:18px 18px 3px 18px;max-width:90%}
+#dock .search{padding:6px 6px 6px 14px;border:1px solid #c6d5cf;box-shadow:none}
+#dock span{display:none}
+#chips{margin:12px 0 18px}
+#chips button{font-size:13px}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:#a3bbb2}
+#weather{line-height:1.7;font-size:14px}
+#autosave{color:#467362;letter-spacing:1.3px;font-size:11px}
+@media(max-width:860px){
+.columns{grid-template-columns:1fr;gap:20px}
+#assistant{position:static}
+#new{display:none}
+#assistant,article{padding:16px}
+}
+@media(max-width:450px){.tools{gap:9px}.tools button{font-size:12px}.brand{gap:4px;font-size:21px}.brand svg{width:26px}dialog{padding:24px}.hero small{max-width:245px}#history{max-height:52vh}.outline{font-size:12px;padding:10px}.row{margin:18px 0}.hero{min-height:365px}.search{padding-left:14px}}
+@media print{#history{max-height:none}.columns{display:block}article{break-inside:avoid}#budget{color:black}#assistant{position:static}#history .ask{font-weight:bold}}

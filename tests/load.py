@@ -1,16 +1,21 @@
-"""Closed-loop local smoke test. Run from the repository root."""
-from concurrent.futures import ThreadPoolExecutor
+"""Bounded real local inference benchmark. Five requests in sequence, one user."""
+from check import Client
+from statistics import median
 from time import perf_counter
-from check import chat
 
-def sample(i):
-    start = perf_counter()
-    city = ("Rome","Kyoto","Paris")[i % 3]
-    result = chat(city+" 3 days food $40")
-    assert result["total"] <= 40
-    return (perf_counter()-start)*1000
-
-start = perf_counter()
-with ThreadPoolExecutor(max_workers=5) as pool:
-    times = sorted(pool.map(sample,range(300)))
-print(f"300 requests, 5 workers, {300/(perf_counter()-start):.1f} requests/s, p95 {times[284]:.1f} ms")
+client=Client()
+assert not client.call("/readyz")["hosted"],"Local model only"
+client.call("/api/register",client.creds)
+samples=[]
+try:
+    for city in ("London","Barcelona","Tokyo","Kyoto","Rome"):
+        start=perf_counter()
+        result=client.call("/api/chat",{"message":city+" 2 days culture $40"})
+        elapsed=perf_counter()-start
+        plan=result["plan"]
+        assert plan["total"]<=40 and plan["state"]["city"]==city.lower()
+        samples.append(elapsed)
+        print(city,round(elapsed,2),"s",flush=True)
+    print("Local generation median",round(median(samples),2),"s, maximum",round(max(samples),2),"s")
+finally:
+    client.delete()

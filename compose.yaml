@@ -1,24 +1,100 @@
+x-restricted: &restricted
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp:size=64m"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  init: true
+
 services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    networks: [storage]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 setup.py}
+      POSTGRES_DB: triploom
+      APP_PASSWORD: ${APP_PASSWORD:?Run python3 setup.py}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/01-role.sh:/docker-entrypoint-initdb.d/01-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d triploom -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+
+  inference:
+    <<: *restricted
+    profiles: [local]
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:78a923e719db95803ffc5d1ab7f2c34e75eaebf12aad0d22e4eeb2ecc6d1c97c
+    user: "10001"
+    networks: [models]
+    volumes: ["./models/${LOCAL_FILE:-qwen.gguf}:/model.gguf:ro"]
+    command: ["-m", "/model.gguf", "--host", "0.0.0.0", "--port", "8080", "-c", "8192", "-np", "2", "-t", "4", "--alias", "triploom", "--no-webui"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
   catalog:
+    <<: *restricted
     build: ./catalog
+    networks: [catalog]
     environment:
       HOST: 0.0.0.0
+
   planner:
+    <<: *restricted
     build: ./planner
+    networks: [backend, catalog, models, outbound]
+    stop_grace_period: 110s
     environment:
-      HOST: 0.0.0.0
       CATALOG_URL: http://catalog:8082
-      NO_PROXY: catalog,localhost,127.0.0.1
-      no_proxy: catalog,localhost,127.0.0.1
+      NO_PROXY: catalog,inference,localhost,127.0.0.1
+      no_proxy: catalog,inference,localhost,127.0.0.1
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run python3 setup.py}
+      AI_PROVIDER: ${AI_PROVIDER:-local}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      WEATHER: ${WEATHER:-on}
+      MAX_INFLIGHT: ${MAX_INFLIGHT:-2}
+      MODEL_SIZE: ${MODEL_SIZE:-1.5B}
+
   web:
+    <<: *restricted
     build: ./web
+    networks: [default, backend, storage]
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "127.0.0.1:${PORT:-8080}:8080"
+    stop_grace_period: 120s
     environment:
-      HOST: 0.0.0.0
+      NODE_ENV: ${NODE_ENV:-development}
+      AI_PROVIDER: ${AI_PROVIDER:-local}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:${PORT:-8080}}
       PLANNER_URL: http://planner:8081
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run python3 setup.py}
+      PGHOST: db
+      PGUSER: triploom
+      PGDATABASE: triploom
+      PGPASSWORD: ${APP_PASSWORD:?Run python3 setup.py}
+      DAILY_LIMIT: ${DAILY_LIMIT:-40}
+      GLOBAL_LIMIT: ${GLOBAL_LIMIT:-500}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/readyz').then(r=>process.exit(r.ok?0:1))"]
       interval: 5s
-      timeout: 3s
-      retries: 10
+      timeout: 4s
+      retries: 30
+
+networks:
+  storage: {internal: true}
+  backend: {internal: true}
+  catalog: {internal: true}
+  models: {internal: true}
+  outbound: {}
+volumes:
+  pgdata: {}

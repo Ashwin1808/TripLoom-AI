@@ -1,5 +1,8 @@
 FROM node:24-alpine
 WORKDIR /app
-COPY --chmod=0444 *.jpg index.html server.mjs ./
+COPY --chmod=0444 package*.json ./
+RUN --mount=type=secret,id=corp_ca if [ -f /run/secrets/corp_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/corp_ca; fi; \
+    npm ci --omit=dev --ignore-scripts --no-fund --no-audit
+COPY --chmod=0444 *.jpg *.svg index.html *.css *.mjs schema.sql ./
 USER node
 CMD ["node","server.mjs"]
