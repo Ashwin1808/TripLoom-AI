@@ -8,7 +8,10 @@ import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
 from itertools import combinations, product
-from typing import Literal
+from contextvars import ContextVar
+import signals
+from redis.asyncio import Redis
+from redis.exceptions import RedisError
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException
@@ -22,7 +25,11 @@ if PROVIDER not in ("openai", "local") or len(TOKEN) < 32:
 HOSTED = PROVIDER == "openai"
 if HOSTED and not os.getenv("OPENAI_API_KEY"):
     raise RuntimeError("OPENAI_API_KEY is required for hosted inference")
-BASE = "https://api.openai.com/v1" if HOSTED else "http://inference:8080/v1"
+BASE = "https://api.openai.com/v1" if HOSTED else os.getenv("INFERENCE_URL","http://inference:8080/v1").rstrip("/")
+STANDBY = os.getenv("STANDBY_URL","").rstrip("/")
+used_standby = ContextVar("used_standby", default=False)
+redis = Redis.from_url(os.environ["REDIS_URL"],socket_connect_timeout=.3,socket_timeout=.3,
+                       decode_responses=True) if os.getenv("REDIS_URL") else None
 MODEL = os.environ["OPENAI_MODEL"] if HOSTED else "triploom"
 LABEL = MODEL if HOSTED else ("Qwen2.5 7B" if os.getenv("MODEL_SIZE")=="7B" else "Qwen2.5 1.5B")
 CITIES = {"rome": (41.9028,12.4964), "kyoto": (35.0116,135.7681),
@@ -63,9 +70,12 @@ async def lifespan(app):
     async with httpx.AsyncClient(timeout=5, follow_redirects=False) as client:
         app.state.client = client
         yield
+        if redis:
+            await redis.aclose()
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+signals.install(app)
 capacity = asyncio.Semaphore(int(os.getenv("MAX_INFLIGHT","2")))
 forecasts = {}
 
@@ -79,7 +89,11 @@ async def health():
 async def ready():
     urls = [CATALOG+"/healthz"]
     if not HOSTED:
-        urls.append("http://inference:8080/health")
+        targets = [u.removesuffix("/v1")+"/health" for u in (BASE,STANDBY) if u]
+        healths = await asyncio.gather(*(app.state.client.get(u,timeout=1.0) for u in targets),
+                                       return_exceptions=True)
+        if not any(isinstance(r,httpx.Response) and r.is_success for r in healths):
+            raise HTTPException(503)
     try:
         checks = await asyncio.gather(*(app.state.client.get(u,timeout=1.5) for u in urls))
         for r in checks:
@@ -101,8 +115,42 @@ async def complete(system, data, *, schema=SCHEMA):
         payload["max_tokens"] = 180
     payload["response_format"] = {"type":"json_schema","json_schema":{
         "name":"travel_request" if schema is SCHEMA else "guidance","strict":True,"schema":schema}}
-    r = await app.state.client.post(BASE+"/chat/completions",json=payload,headers=headers,timeout=44)
-    r.raise_for_status()
+    stage = "intent" if schema is SCHEMA else "guide"
+    # Fail over only to an explicitly configured private endpoint. Never forward an API key.
+    targets = [(BASE, "hosted" if HOSTED else "primary")]
+    if STANDBY:
+        if used_standby.get():
+            targets.clear()
+        targets.append((STANDBY, "standby"))
+    for base,backend in targets:
+        with signals.tracer.start_as_current_span("generate "+stage,record_exception=False) as span:
+            span.set_attribute("triploom.backend", backend)
+            if backend=="standby":
+                headers={}
+                payload.pop("store",None)
+                payload.pop("max_completion_tokens",None)
+                payload.update(model="triploom",max_tokens=180)
+                used_standby.set(True)
+            try:
+                with signals.duration.labels(stage).time():
+                    async with asyncio.timeout(20 if len(targets)>1 and backend!="standby" else 44):
+                        r = await app.state.client.post(base+"/chat/completions",json=payload,headers=headers,timeout=44)
+                        r.raise_for_status()
+            except (httpx.HTTPError,TimeoutError) as exc:
+                signals.calls.labels(backend,"failure").inc()
+                span.set_status(signals.trace.StatusCode.ERROR)
+                if isinstance(exc,httpx.HTTPStatusError) and exc.response.status_code<500 and exc.response.status_code!=429:
+                    raise
+                if base==targets[-1][0]:
+                    raise
+                continue
+            signals.calls.labels(backend,"ok").inc()
+            for side,key in (("input","prompt_tokens"),("output","completion_tokens")):
+                value=r.json().get("usage",{}).get(key)
+                if isinstance(value,int) and value>=0:
+                    signals.tokens.labels(backend,side).inc(value)
+                    span.set_attribute("gen_ai.usage."+side+"_tokens",value)
+            break
     choice = r.json()["choices"][0]
     content = choice["message"]["content"]
     if not isinstance(content,str) or not content.strip() or choice["finish_reason"]!="stop" or "\0" in content:
@@ -181,7 +229,17 @@ async def forecast(city):
         return None
     saved = forecasts.get(city)
     if saved and saved[0]>time.monotonic():
+        signals.cache.labels("memory").inc()
         return saved[1]
+    if redis:
+        try:
+            shared = await redis.get("weather:"+city)
+            if shared:
+                signals.cache.labels("redis").inc()
+                return json.loads(shared)
+        except (RedisError,ValueError):
+            signals.cache.labels("unavailable").inc()
+    signals.cache.labels("miss").inc()
     lat,lon = CITIES[city]
     try:
         r = await app.state.client.get("https://api.open-meteo.com/v1/forecast",timeout=3,params={
@@ -193,6 +251,11 @@ async def forecast(city):
             return None
         rows = [{"day":d,"high":round(h),"rain":round(p)} for d,h,p in zip(
             daily["time"],daily["temperature_2m_max"],daily["precipitation_probability_max"],strict=True)]
+        if redis:
+            try:
+                await redis.set("weather:"+city,json.dumps(rows),ex=1800)
+            except RedisError:
+                pass
         forecasts[city] = (time.monotonic()+1800,rows)
         return rows
     except (httpx.HTTPError,KeyError,ValueError,TypeError,IndexError):
@@ -207,9 +270,11 @@ async def run(chat):
     state = preferences(chat.message,previous,intent)
     asking = intent["action"]=="question" or chat.message.endswith("?") or re.match(
         r"^(where|when|what|why|how|which|tell me about|is there)\b",chat.message,re.I)
+    carrier={}
+    signals.propagate.inject(carrier)
     r, notes = await asyncio.gather(
-        app.state.client.get(CATALOG+"/cities/"+state["city"],timeout=3),
-        app.state.client.get(CATALOG+"/tips",timeout=3))
+        app.state.client.get(CATALOG+"/cities/"+state["city"],headers=carrier,timeout=3),
+        app.state.client.get(CATALOG+"/tips",headers=carrier,timeout=3))
     notes.raise_for_status()
     all_tips = notes.json()
     r.raise_for_status()
@@ -240,6 +305,11 @@ async def run(chat):
     if (not tip or words(tip) & outside or any(w not in name+" "+area+" "+tips[name] for w in unsupported)
             or re.search(r"https?://|[$€£¥]|\d|\b(century|built|tomb|founded|booked|guaranteed)\b",tip,re.I)):
         tip = tips[name]
+        signals.advice.labels("catalog").inc()
+    else:
+        signals.advice.labels("generated").inc()
+    if used_standby.get():
+        plan["model"] = "Backup model"
     answer = f"Day {day} · {name}\n{tip}"
     return {"plan":plan,"answer":answer}
 
@@ -252,6 +322,7 @@ async def plan(chat:Chat,authorization:str=Header(""),x_request_id:str=Header(""
         raise HTTPException(422)
     if capacity.locked():
         raise HTTPException(429)
+    used_standby.set(False)
     start = time.monotonic()
     async with capacity:
         try:

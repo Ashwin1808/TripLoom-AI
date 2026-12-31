@@ -1,0 +1,4 @@
+paris 2 45 passed
+paris 2 0 passed
+tokyo 3 30 passed
+tokyo 3 30 passed

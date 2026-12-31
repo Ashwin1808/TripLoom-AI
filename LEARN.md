@@ -1,6 +1,6 @@
 # One month with Triploom
 
-Start applying in week one. A month gives you time to collect evidence of what you can operate. Keep your claims tied to what you have personally done and can reproduce.
+Use the [platform exercises](PLATFORM.md) and [local results](evidence/README.md) as references. Start applying in week one. A month gives you time to collect evidence of what you can operate. Keep your claims tied to what you have personally done and can reproduce.
 
 ## Day 1 · Trace one request
 
@@ -31,7 +31,7 @@ The gateway still serves static files and returns 200 for liveness. Readiness an
 | 8–11 | Use kind or Docker Desktop Kubernetes. Write a Deployment and ClusterIP Service for Java. Add planner and web using ConfigMaps for URLs and Secrets for credentials. Connect PostgreSQL and inference using private services. Set probes and resource requests. | A working web port-forward and one failed rollout you reversed |
 | 12–14 | Delete a pod, scale a Deployment, then add metrics-server and HPA. Package repeated values with Helm. | Before and after pod counts, readiness timeline and rollout history |
 | 15–18 | Run the included GitHub Actions workflow on your own repository. Add image scanning, an SBOM and immutable image tags. Let Argo CD sync a local cluster from Git. | One failed check and a successful rollback by Git revert |
-| 19–21 | Scrape /metrics with Prometheus using a private bearer credential. Separate the scrape credential from the planner token before sharing access. Graph request rate and server errors in Grafana. Add duration histograms, OpenTelemetry traces and centralized logs. | One trace crossing all three services and one tested alert |
+| 19–21 | Scrape /metrics with Prometheus using a private bearer credential. Explain why the scrape token and service token are separate. Graph request rate and server errors in Grafana. Add duration histograms, OpenTelemetry traces and centralized logs. | One trace crossing all three services and one tested alert |
 | 22–26 | Set an AWS budget alert before creating resources. Write Terraform for VPC, ECR, IAM and a short-lived EKS cluster. Use GitHub OIDC, private internal services and an ALB with TLS for the gateway. | Reviewed plan, deployment proof and verified teardown |
 | 27–30 | Run a staged k6 workload against an authorized test environment. Document bottlenecks, cost, and what happens when a replica disappears. Record a 90-second demo and practice the interview questions below. | Benchmark report, demo, architecture diagram and résumé bullet |
 

@@ -1,0 +1,24 @@
+groups:
+  - name: triploom
+    rules:
+      - record: triploom:availability:ratio5m
+        expr: |
+          1 - ((sum(rate(triploom_requests_total{status=~"5.."}[5m])) or vector(0))
+          / sum(rate(triploom_requests_total[5m])))
+      - alert: TriploomTargetDown
+        expr: up{job="triploom"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Prometheus cannot scrape {{ $labels.component }}"
+      - alert: TriploomFastBurn
+        expr: triploom:availability:ratio5m < 0.9856 and sum(increase(triploom_requests_total[5m])) >= 100
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "More than 14.4 times the 99.9% error budget burn rate"
+      - alert: TriploomModelFailures
+        expr: sum(increase(triploom_inference_total{outcome="failure"}[5m])) >= 3
+        labels: {severity: warning}
+        annotations:
+          summary: "Check model status, capacity and standby traffic"

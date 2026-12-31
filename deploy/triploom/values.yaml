@@ -1,0 +1,60 @@
+# One installation per namespace. Create triploom-runtime separately.
+registry: ""
+tag: lab
+secret: triploom-runtime
+origin: http://localhost:8080
+production: false
+localDatabase: true
+databaseHost: db
+databaseCA: ""
+model: local
+hostedModel: gpt-4.1-mini
+standbyUrl: ""
+redis: false
+telemetry: ""
+traceRate: "0.1"
+weather: "off"
+networkPolicy: true
+hpa: false
+serviceMonitor: false
+ingress:
+  enabled: false
+  certificate: ""
+  waf: ""
+  group: ""
+  scheme: internet-facing
+inference:
+  image: ghcr.io/ggml-org/llama.cpp:server@sha256:78a923e719db95803ffc5d1ab7f2c34e75eaebf12aad0d22e4eeb2ecc6d1c97c
+  nodePath: /triploom/qwen.gguf
+  gpuImage: vllm/vllm-openai:v0.10.2
+  gpuModel: Qwen/Qwen2.5-7B-Instruct
+  gpuRevision: ""
+services:
+  web:
+    port: 8080
+    ready: /serving
+    min: 2
+    max: 6
+    resources:
+      requests: {cpu: 100m, memory: 128Mi}
+      limits: {cpu: "1", memory: 640Mi}
+  planner:
+    port: 8081
+    ready: /readyz
+    min: 1
+    max: 4
+    resources:
+      requests: {cpu: 150m, memory: 192Mi}
+      limits: {cpu: "1", memory: 512Mi}
+  catalog:
+    port: 8082
+    ready: /healthz
+    min: 2
+    max: 6
+    resources:
+      requests: {cpu: 100m, memory: 128Mi}
+      limits: {cpu: "1", memory: 384Mi}
+keda:
+  enabled: false
+  prometheus: http://prometheus-operated.monitoring.svc:9090
+  targetRps: 5

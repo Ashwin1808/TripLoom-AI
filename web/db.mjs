@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 export const db = new pg.Pool({
-  max: 12, connectionTimeoutMillis: 3000, statement_timeout: 5000,
+  ssl: process.env.DB_CA_FILE ? {ca: readFileSync(process.env.DB_CA_FILE,'utf8'),rejectUnauthorized:true} : undefined,
+  max: Number(process.env.POOL_SIZE || 12), connectionTimeoutMillis: 3000, statement_timeout: 5000,
   idle_in_transaction_session_timeout: 8000
 });
 db.on('error', error => console.error({event:'db-pool', code:error.code}));

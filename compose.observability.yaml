@@ -1,0 +1,69 @@
+# Local lab only. No Docker socket, host logs or host credentials mounted.
+x-otel: &otel
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+services:
+  web:
+    environment:
+      <<: *otel
+      TRACE_RATE: ${TRACE_RATE:-1}
+  planner:
+    networks: [cache]
+    environment:
+      <<: *otel
+      REDIS_URL: redis://cache:6379
+  catalog:
+    environment: *otel
+  cache:
+    image: redis:7.4-alpine
+    networks: [cache]
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    networks: [backend, signals]
+    ports: ["127.0.0.1:9090:9090"]
+    environment:
+      METRICS_TOKEN: ${METRICS_TOKEN:?Run setup.py}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        printf '%s' "$$METRICS_TOKEN" >/tmp/metrics-token
+        exec /bin/prometheus --config.file=/etc/lab/prometheus.yml --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=2d --storage.tsdb.retention.size=300MB
+    volumes:
+      - ./ops/monitoring:/etc/lab:ro
+      - promdata:/prometheus
+  collector:
+    environment: {NO_PROXY: "tempo,loki,localhost,127.0.0.1", no_proxy: "tempo,loki,localhost,127.0.0.1"}
+    image: otel/opentelemetry-collector:0.130.1
+    networks: [signals, backend, catalog]
+    command: ["--config=/etc/lab/collector.yaml"]
+    volumes: ["./ops/monitoring:/etc/lab:ro"]
+  tempo:
+    image: grafana/tempo:2.8.2
+    networks: [signals]
+    command: ["-config.file=/etc/lab/tempo.yaml"]
+    volumes: ["./ops/monitoring:/etc/lab:ro"]
+  loki:
+    image: grafana/loki:3.5.3
+    networks: [signals]
+    command: ["-config.file=/etc/lab/loki.yaml"]
+    volumes: ["./ops/monitoring:/etc/lab:ro"]
+  grafana:
+    image: grafana/grafana:12.0.2
+    networks: [signals, default]
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      NO_PROXY: "tempo,loki,prometheus,localhost,127.0.0.1"
+      no_proxy: "tempo,loki,prometheus,localhost,127.0.0.1"
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Run setup.py}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./ops/monitoring/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/monitoring/dashboards:/etc/dashboards:ro
+networks:
+  signals: {}
+  cache: {internal: true}
+volumes:
+  promdata: {}

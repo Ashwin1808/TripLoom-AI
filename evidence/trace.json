@@ -1,0 +1,72 @@
+[
+  {
+    "service": "web",
+    "operation": "POST /api/chat",
+    "spanId": "HCMCyqsHiEU=",
+    "parentSpanId": null,
+    "durationMs": 7040
+  },
+  {
+    "service": "planner",
+    "operation": "POST /plan",
+    "spanId": "5dmjZHEiW/Y=",
+    "parentSpanId": "HCMCyqsHiEU=",
+    "durationMs": 6995
+  },
+  {
+    "service": "planner",
+    "operation": "fastapi.dependencies",
+    "spanId": "IPNaAcktydM=",
+    "parentSpanId": "3mSW7lPL80Y=",
+    "durationMs": 0
+  },
+  {
+    "service": "planner",
+    "operation": "fastapi.endpoint",
+    "spanId": "ygNEcZFLBqw=",
+    "parentSpanId": "3mSW7lPL80Y=",
+    "durationMs": 6983
+  },
+  {
+    "service": "planner",
+    "operation": "fastapi.serialization",
+    "spanId": "faxvNGptHDo=",
+    "parentSpanId": "3mSW7lPL80Y=",
+    "durationMs": 9
+  },
+  {
+    "service": "planner",
+    "operation": "POST /plan",
+    "spanId": "3mSW7lPL80Y=",
+    "parentSpanId": "HCMCyqsHiEU=",
+    "durationMs": 6994
+  },
+  {
+    "service": "planner",
+    "operation": "generate intent",
+    "spanId": "PUbP+27BlhU=",
+    "parentSpanId": "ygNEcZFLBqw=",
+    "durationMs": 4679
+  },
+  {
+    "service": "planner",
+    "operation": "generate guide",
+    "spanId": "KXSdqhV+km4=",
+    "parentSpanId": "ygNEcZFLBqw=",
+    "durationMs": 2275
+  },
+  {
+    "service": "catalog",
+    "operation": "GET /cities/{city}",
+    "spanId": "aC3rJ2ZJQu0=",
+    "parentSpanId": "ygNEcZFLBqw=",
+    "durationMs": 5
+  },
+  {
+    "service": "catalog",
+    "operation": "GET /tips",
+    "spanId": "luhx0bwCRI4=",
+    "parentSpanId": "ygNEcZFLBqw=",
+    "durationMs": 1
+  }
+]

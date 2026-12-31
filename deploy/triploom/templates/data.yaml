@@ -1,0 +1,60 @@
+{{- if .Values.localDatabase }}
+apiVersion: v1
+kind: Service
+metadata: {name: db}
+spec:
+  clusterIP: None
+  selector: {app: db}
+  ports: [{port: 5432}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: triploom-bootstrap}
+data:
+  init.sql: |
+    \getenv password APP_PASSWORD
+    CREATE ROLE triploom LOGIN PASSWORD :'password';
+    REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+    CREATE SCHEMA triploom AUTHORIZATION triploom;
+    ALTER ROLE triploom SET search_path TO triploom;
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: db}
+spec:
+  serviceName: db
+  selector: {matchLabels: {app: db}}
+  template:
+    metadata: {labels: {app: db, project: triploom}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {fsGroup: 70, runAsUser: 70, runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
+          env:
+            - {name: POSTGRES_DB, value: triploom}
+            - {name: PGDATA, value: /data/pgdata}
+            {{- range list "APP_PASSWORD" "POSTGRES_PASSWORD" }}
+            - name: {{ . }}
+              valueFrom: {secretKeyRef: {name: {{ $.Values.secret }}, key: {{ . }}}}
+            {{- end }}
+          ports: [{containerPort: 5432}]
+          readinessProbe:
+            exec: {command: ["pg_isready","-h","127.0.0.1","-U","postgres","-d","triploom"]}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          volumeMounts:
+            - {name: bootstrap, mountPath: /docker-entrypoint-initdb.d}
+            - {name: data, mountPath: /data}
+      volumes:
+        - {name: bootstrap, configMap: {name: triploom-bootstrap}}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 2Gi}}
+{{- end }}

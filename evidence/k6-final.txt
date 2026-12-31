@@ -1,0 +1,41 @@
+  █ THRESHOLDS
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    dropped_iterations
+    ✓ 'count==0' count=0
+
+    http_req_duration{operation:trips}
+    ✓ 'p(95)<500' p(95)=32.96ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 301     9.673404/s
+    checks_succeeded...: 100.00% 301 out of 301
+    checks_failed......: 0.00%   0 out of 301
+
+    ✓ Read own trip list
+    ✓ Disposable account deleted
+
+    HTTP
+    http_req_duration..............: avg=13.52ms min=2.53ms med=5.93ms max=582.92ms p(90)=17.85ms p(95)=33.65ms
+      { expected_response:true }...: avg=13.52ms min=2.53ms med=5.93ms max=582.92ms p(90)=17.85ms p(95)=33.65ms
+      { operation:trips }..........: avg=9.96ms  min=2.53ms med=5.92ms max=120.49ms p(90)=17.4ms  p(95)=32.96ms
+    http_req_failed................: 0.00%  0 out of 302
+    http_reqs......................: 302    9.705542/s
+
+    EXECUTION
+    dropped_iterations.............: 0      0/s
+    iteration_duration.............: avg=11.56ms min=2.84ms med=6.54ms max=130.02ms p(90)=18.97ms p(95)=34.29ms
+    iterations.....................: 300    9.641267/s
+    vus............................: 0      min=0        max=1
+    vus_max........................: 12     min=12       max=12
+
+    NETWORK
+    data_received..................: 223 kB 7.2 kB/s
+    data_sent......................: 66 kB  2.1 kB/s

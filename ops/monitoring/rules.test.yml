@@ -1,0 +1,30 @@
+rule_files: [rules.yml]
+evaluation_interval: 15s
+tests:
+  - name: Model scrape fails while gateway works
+    interval: 15s
+    input_series:
+      - series: 'up{component="planner",job="triploom"}'
+        values: '0+0x8'
+    alert_rule_test:
+      - eval_time: 45s
+        alertname: TriploomTargetDown
+        exp_alerts: []
+      - eval_time: 75s
+        alertname: TriploomTargetDown
+        exp_alerts:
+          - exp_labels: {component: planner, job: triploom, severity: critical}
+            exp_annotations: {summary: "Prometheus cannot scrape planner"}
+  - name: Sustained five percent API errors
+    interval: 15s
+    input_series:
+      - series: 'triploom_requests_total{status="200"}'
+        values: '0+95x32'
+      - series: 'triploom_requests_total{status="503"}'
+        values: '0+5x32'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: TriploomFastBurn
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations: {summary: "More than 14.4 times the 99.9% error budget burn rate"}

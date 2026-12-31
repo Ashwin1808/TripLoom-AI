@@ -1,0 +1,19 @@
+services:
+  planner:
+    environment:
+      STANDBY_URL: http://standby:8080/v1
+  standby:
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:78a923e719db95803ffc5d1ab7f2c34e75eaebf12aad0d22e4eeb2ecc6d1c97c
+    user: "10001"
+    networks: [models]
+    volumes: ["./models/${LOCAL_FILE:-qwen.gguf}:/model.gguf:ro"]
+    command: ["-m", "/model.gguf", "--host", "0.0.0.0", "--port", "8080", "-c", "8192", "-np", "2", "-t", "4", "--alias", "triploom", "--no-webui"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30

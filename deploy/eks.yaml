@@ -1,0 +1,9 @@
+production: true
+localDatabase: false
+databaseCA: rds-ca
+model: openai
+hpa: true
+services:
+  planner: {min: 2}
+ingress:
+  enabled: true

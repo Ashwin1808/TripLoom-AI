@@ -1,4 +1,6 @@
-# Triploom 2 · Private AI travel planner
+# Triploom · AI travel planner and DevOps platform
+
+[Local SRE lab](PLATFORM.md) · [Measured results](evidence/README.md) · [AWS guide](infra/aws/README.md) · [30-day learning plan](LEARN.md)
 
 Create an account, ask for a short city trip, adjust it in chat and pick it up on another device by signing in to the same deployment. Each saved plan includes two stops per day, a per-person activity budget, map links and a dated forecast when available.
 
@@ -58,7 +60,7 @@ PostgreSQL 17 and the local inference runtime are supporting infrastructure. Onl
 1. The gateway authenticates the session and loads the previous trip by account and trip ID. It rejects stale revisions and checks shared request quotas.
 2. The first model call translates language into structured intent. The planner keeps explicit city, duration and budget constraints under application control.
 3. The planner gets the catalog and practical notes from Java. It enumerates possible pairs by area, rejects over-budget routes and scores the rest by named stops, interests, variety and cost.
-4. The forecast uses fixed city coordinates. The second model call selects a stop from the returned itinerary and writes advice. If the wording fails heuristic checks, the UI gets the curated note for that stop. Heuristics cannot guarantee factual accuracy. If inference fails, the request fails without silently switching to a rules-only planner.
+4. The forecast uses fixed city coordinates. The second model call selects a stop from the returned itinerary and writes advice. If the wording fails heuristic checks, the UI gets the curated note for that stop. Heuristics cannot guarantee factual accuracy. When configured, the standby model can take over after transient provider failures. If all model endpoints fail, the planner returns a service error.
 5. The gateway saves the trip and conversation turn in one transaction with a revision check. The UI shows the latest 40 turns. Older messages remain in storage until the trip or account is deleted.
 
 ## Verify
@@ -76,8 +78,8 @@ For browser checks, install Playwright in a Python virtual environment, then run
 ## Security and release scope
 
 - Node hashes passwords using Argon2id with independent random salts, 64 MiB memory and three passes. A separate application role owns its Postgres schema. Session and recovery tokens have 256 random bits and only digests are persisted. Session cookies are HttpOnly, SameSite=Strict and expire in seven days. HTTPS uses the Secure attribute and a __Host- cookie prefix. Production mode rejects an HTTP APP_ORIGIN.
-- Mutating API requests require a matching Origin, JSON and X-Triploom set to 1. Trip operations are scoped to the session owner. The gateway sends a bearer credential to the planner. GET /metrics requires that internal credential. Do not expose it to the browser.
-- Auth limits are 25 attempts per gateway-observed IP and 10 per username per ten minutes. Chat defaults to eight attempts per minute and 40 per 24 hours per user, with 500 attempts globally per 24 hours. Counters include failed planning attempts. Each turn can make two inference requests. Configure DAILY_LIMIT, GLOBAL_LIMIT and MAX_INFLIGHT to fit capacity and provider limits.
+- Mutating API requests require a matching Origin, JSON and X-Triploom set to 1. Trip operations are scoped to the session owner. The gateway sends a bearer credential to the planner. GET /metrics uses a separate bearer credential, METRICS_TOKEN. Do not expose it to the browser.
+- Auth limits are 25 attempts per gateway-observed IP and 10 per username per ten minutes. Chat defaults to eight attempts per minute and 40 per 24 hours per user, with 500 attempts globally per 24 hours. Counters include failed planning attempts. Each turn normally uses two inference requests and may retry against a configured standby. Configure DAILY_LIMIT, GLOBAL_LIMIT and MAX_INFLIGHT to fit capacity and provider limits.
 - GET /healthz checks gateway liveness. GET /readyz checks the database, planner, catalog and local model health. Hosted readiness does not call the paid API. Gateway and planner logs use the same request ID. Chat text and credentials are excluded from normal application access logs.
 - This is a local release. Before exposing it publicly, use HTTPS, a trusted edge with client-aware rate limits, secret management, encrypted storage and database transport, controlled migrations, backup and restore tests, privacy and retention controls, and a security review. The default direct-peer IP limit may group users behind a proxy. Review provider terms, budget limits and availability. Run sustained workload, failover and model-quality tests. No AWS deployment or million-user capacity has been verified.
 

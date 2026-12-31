@@ -1,0 +1,7 @@
+account_id = "123456789012"
+admin_cidr = "192.0.2.1/32"
+region = "ap-south-1"
+# github_repository = "example/triploom"
+# alb_policy_file = "./controller-policy.json"
+# multi_az_database = true
+# dns = { zone_id = "ZEXAMPLE", hostname = "trip.example.org", alb_name = "k8s-example" }

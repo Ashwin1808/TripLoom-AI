@@ -44,6 +44,7 @@ services:
     networks: [catalog]
     environment:
       HOST: 0.0.0.0
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
 
   planner:
     <<: *restricted
@@ -51,10 +52,13 @@ services:
     networks: [backend, catalog, models, outbound]
     stop_grace_period: 110s
     environment:
+      STANDBY_URL: ${STANDBY_URL:-}
       CATALOG_URL: http://catalog:8082
-      NO_PROXY: catalog,inference,localhost,127.0.0.1
-      no_proxy: catalog,inference,localhost,127.0.0.1
+      NO_PROXY: catalog,inference,standby,collector,localhost,127.0.0.1
+      no_proxy: catalog,inference,standby,collector,localhost,127.0.0.1
       INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run python3 setup.py}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       AI_PROVIDER: ${AI_PROVIDER:-local}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
@@ -74,6 +78,8 @@ services:
     stop_grace_period: 120s
     environment:
       NODE_ENV: ${NODE_ENV:-development}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       AI_PROVIDER: ${AI_PROVIDER:-local}
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:${PORT:-8080}}
       PLANNER_URL: http://planner:8081

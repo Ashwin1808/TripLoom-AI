@@ -1,3 +1,4 @@
+import { instrument, traceHeaders } from './telemetry.mjs';
 import Fastify from 'fastify';
 import helmet from '@fastify/helmet';
 import { randomUUID } from 'node:crypto';
@@ -27,7 +28,7 @@ await app.register(helmet,{
   }},
   strictTransportSecurity: origin.startsWith('https://')
 });
-const counts = new Map();
+instrument(app);
 app.addHook('onRequest',async (req,reply)=>{
   reply.header('X-Request-Id',req.id).header('Cache-Control','no-store');
   if (!['GET','HEAD'].includes(req.method)) {
@@ -36,14 +37,6 @@ app.addHook('onRequest',async (req,reply)=>{
     if (!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))
       fail(415,'Send JSON.');
   }
-});
-app.addHook('onResponse',async (req,reply)=>{
-  const route = req.routeOptions.url;
-  if (!route?.startsWith('/api/')) return;
-  const status = reply.statusCode;
-  const key = 'route="'+route+'",status="'+status+'"';
-  counts.set(key,(counts.get(key)||0)+1);
-  console.log(JSON.stringify({id:req.id,route,status,ms:Math.round(reply.elapsedTime)}));
 });
 app.setErrorHandler((error,req,reply)=>{
   const code = error.statusCode || 500;
@@ -57,6 +50,11 @@ for (const [name,type] of Object.entries({'index.html':'text/html; charset=utf-8
   app.get(name==='index.html'?'/':'/'+name,async (req,reply)=>reply.type(type).send(file));
 }
 app.get('/healthz',async ()=>({ok:true}));
+// History and sign-in remain available during a planning outage.
+app.get('/serving',async (req,reply)=>{
+  try { await db.query('SELECT 1'); return {ok:true}; }
+  catch { return reply.code(503).send({ok:false}); }
+});
 app.get('/readyz',async (req,reply)=>{
   try {
     const [r] = await Promise.all([fetch(planner+'/readyz',{signal:AbortSignal.timeout(2500)}),db.query('SELECT 1')]);
@@ -64,11 +62,6 @@ app.get('/readyz',async (req,reply)=>{
   } catch {}
   return reply.code(503).send({ok:false});
 });
-app.get('/metrics',async (req,reply)=>{
-  if (req.headers.authorization!=='Bearer '+token) fail(401,'Unauthorized');
-  return reply.type('text/plain; version=0.0.4').send(Array.from(counts,([key,n])=>'triploom_requests_total{'+key+'} '+n+'\n').join(''));
-});
-
 routes(app);
 const auth = {preHandler:authenticated};
 const validId = id => typeof id==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id);
@@ -106,7 +99,7 @@ app.post('/api/chat',auth,async req=>{
   let result;
   try {
     const response = await fetch(planner+'/plan',{
-      method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-Request-Id':req.id},
+      method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-Request-Id':req.id,...traceHeaders(req)},
       body:JSON.stringify({message:message.trim(),previous:prev?.plan,history:prev?.history.slice(-3)||[]}),
       signal:AbortSignal.timeout(100000)
     });
