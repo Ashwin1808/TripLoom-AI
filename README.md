@@ -1,5 +1,7 @@
 # Triploom · AI travel planner and DevOps platform
 
+**New commerce lab** · Start with [SHOP.md](SHOP.md) for the Mac launcher on port 8092, checkout OTP, Razorpay test links, digital guides, retrieval and the million-event SQL exercise. The standard planner setup below uses a separate project.
+
 [Local SRE lab](PLATFORM.md) · [Measured results](evidence/README.md) · [AWS guide](infra/aws/README.md) · [30-day learning plan](LEARN.md)
 
 Create an account, ask for a short city trip, adjust it in chat and pick it up on another device by signing in to the same deployment. Each saved plan includes two stops per day, a per-person activity budget, map links and a dated forecast when available.

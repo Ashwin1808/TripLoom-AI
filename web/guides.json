@@ -1,0 +1,548 @@
+[
+  {
+    "sku": "kyoto",
+    "title": "Gardens & tea houses",
+    "paise": 24900,
+    "stops": [
+      {
+        "area": "Higashiyama",
+        "name": "Kiyomizu-dera terrace",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Allow extra time for the uphill approach to the terrace."
+      },
+      {
+        "area": "Higashiyama",
+        "name": "Matcha tasting on Ninenzaka",
+        "theme": "food",
+        "usd": 9,
+        "note": "Ask how the matcha is prepared and pair it with a small sweet."
+      },
+      {
+        "area": "Higashiyama",
+        "name": "Maruyama Park",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Use the park paths for a quiet break between busier stops."
+      },
+      {
+        "area": "Higashiyama",
+        "name": "Yasaka Shrine",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Walk through the grounds and respect signs around prayer areas."
+      },
+      {
+        "area": "Arashiyama",
+        "name": "Tenryu-ji garden",
+        "theme": "nature",
+        "usd": 6,
+        "note": "Check garden entry separately from access to the buildings."
+      },
+      {
+        "area": "Arashiyama",
+        "name": "Yudofu lunch",
+        "theme": "food",
+        "usd": 18,
+        "note": "Try the warm tofu slowly and ask about the broth ingredients."
+      },
+      {
+        "area": "Arashiyama",
+        "name": "Bamboo grove",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Try an early walk and keep the narrow path clear."
+      },
+      {
+        "area": "Arashiyama",
+        "name": "Togetsukyo Bridge",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Enjoy the river views from the bank before crossing."
+      },
+      {
+        "area": "Downtown Kyoto",
+        "name": "Kyoto Manga Museum",
+        "theme": "culture",
+        "usd": 9,
+        "note": "Check the exhibit calendar and leave time for browsing."
+      },
+      {
+        "area": "Downtown Kyoto",
+        "name": "Nishiki Market bites",
+        "theme": "food",
+        "usd": 12,
+        "note": "Choose a few small bites and eat at the designated stalls."
+      },
+      {
+        "area": "Downtown Kyoto",
+        "name": "Kamo River walk",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Follow a short riverside stretch and turn back when ready."
+      },
+      {
+        "area": "Downtown Kyoto",
+        "name": "Pontocho alley",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Stay on the public lane and respect private entrances."
+      }
+    ]
+  },
+  {
+    "sku": "paris",
+    "title": "Cafés & galleries",
+    "paise": 19900,
+    "stops": [
+      {
+        "area": "Right Bank",
+        "name": "Louvre galleries",
+        "theme": "culture",
+        "usd": 36,
+        "note": "Pick one gallery and check entry slots before committing to a time."
+      },
+      {
+        "area": "Right Bank",
+        "name": "Pastries on Rue Saint-Honoré",
+        "theme": "food",
+        "usd": 8,
+        "note": "Split a pastry tasting to leave room for lunch."
+      },
+      {
+        "area": "Right Bank",
+        "name": "Tuileries Garden",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Follow the central path and look for a quiet seat near a pond."
+      },
+      {
+        "area": "Right Bank",
+        "name": "Palais Royal courtyard",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Take a short loop around the courtyard to compare the columns."
+      },
+      {
+        "area": "Montmartre",
+        "name": "Musée de Montmartre",
+        "theme": "culture",
+        "usd": 18,
+        "note": "Leave time to see the gardens alongside the exhibits."
+      },
+      {
+        "area": "Montmartre",
+        "name": "Abbesses cheese tasting",
+        "theme": "food",
+        "usd": 16,
+        "note": "Ask for a small tasting portion before ordering more."
+      },
+      {
+        "area": "Montmartre",
+        "name": "Square Louise Michel",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Expect a climb and pause on the terraces for the view."
+      },
+      {
+        "area": "Montmartre",
+        "name": "Sacré-Cœur Basilica",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Keep voices low inside and check visitor access during services."
+      },
+      {
+        "area": "Left Bank",
+        "name": "Panthéon",
+        "theme": "culture",
+        "usd": 18,
+        "note": "Look up at the dome and leave time for the interior."
+      },
+      {
+        "area": "Left Bank",
+        "name": "Crêpes on Rue Mouffetard",
+        "theme": "food",
+        "usd": 10,
+        "note": "Order one savoury crêpe first and share a sweet one."
+      },
+      {
+        "area": "Left Bank",
+        "name": "Luxembourg Gardens",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Take a slower break by the pond and check garden closing times."
+      },
+      {
+        "area": "Left Bank",
+        "name": "Latin Quarter bookshops",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Pick a side street to browse books without a timetable."
+      }
+    ]
+  },
+  {
+    "sku": "rome",
+    "title": "Piazzas & ruins",
+    "paise": 22900,
+    "stops": [
+      {
+        "area": "Ancient Rome",
+        "name": "Colosseum and Forum",
+        "theme": "culture",
+        "usd": 24,
+        "note": "Check timed entry and wear shoes suitable for uneven stone."
+      },
+      {
+        "area": "Ancient Rome",
+        "name": "Monti pasta lunch",
+        "theme": "food",
+        "usd": 16,
+        "note": "Read the menu outside and check for a cover charge."
+      },
+      {
+        "area": "Ancient Rome",
+        "name": "Colle Oppio Park",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Pause in the shade and look for views across to the Colosseum."
+      },
+      {
+        "area": "Ancient Rome",
+        "name": "Via dei Fori Imperiali",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Walk the avenue for views of the ruins from street level."
+      },
+      {
+        "area": "Trastevere",
+        "name": "Villa Farnesina",
+        "theme": "culture",
+        "usd": 14,
+        "note": "Check visiting hours before making the villa the anchor of your day."
+      },
+      {
+        "area": "Trastevere",
+        "name": "Supplì tasting",
+        "theme": "food",
+        "usd": 7,
+        "note": "Try one rice croquette as a snack and ask about the filling."
+      },
+      {
+        "area": "Trastevere",
+        "name": "Janiculum Hill",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Allow extra time for the uphill walk to the viewpoint."
+      },
+      {
+        "area": "Trastevere",
+        "name": "Santa Maria in Trastevere",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Check service times and dress for a church visit."
+      },
+      {
+        "area": "Historic center",
+        "name": "Pantheon interior",
+        "theme": "culture",
+        "usd": 7,
+        "note": "Check ticket requirements before visiting and look up at the oculus."
+      },
+      {
+        "area": "Historic center",
+        "name": "Gelato by Piazza Navona",
+        "theme": "food",
+        "usd": 6,
+        "note": "Choose a small serving and compare two flavours."
+      },
+      {
+        "area": "Historic center",
+        "name": "Tiber riverside walk",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Check river path access after heavy rain."
+      },
+      {
+        "area": "Historic center",
+        "name": "Trevi Fountain viewpoint",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Check crowd controls before heading to the public viewpoint."
+      }
+    ]
+  },
+  {
+    "sku": "tokyo",
+    "title": "Markets & shrines",
+    "paise": 27900,
+    "stops": [
+      {
+        "area": "Asakusa",
+        "name": "Tokyo Skytree observation deck",
+        "theme": "culture",
+        "usd": 19,
+        "note": "Check the visibility forecast before buying a viewing ticket."
+      },
+      {
+        "area": "Asakusa",
+        "name": "Nakamise street snacks",
+        "theme": "food",
+        "usd": 9,
+        "note": "Compare small portions at several stalls to stretch your budget."
+      },
+      {
+        "area": "Asakusa",
+        "name": "Sumida Park",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a short riverside loop with a view of the skyline."
+      },
+      {
+        "area": "Asakusa",
+        "name": "Senso-ji Temple",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Keep the main approach clear for worshippers."
+      },
+      {
+        "area": "Ueno",
+        "name": "Tokyo National Museum",
+        "theme": "culture",
+        "usd": 8,
+        "note": "Pick one collection and check which galleries are open."
+      },
+      {
+        "area": "Ueno",
+        "name": "Ameyoko Market lunch",
+        "theme": "food",
+        "usd": 14,
+        "note": "Check the menu prices and ask what comes with the set lunch."
+      },
+      {
+        "area": "Ueno",
+        "name": "Shinobazu Pond",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Take a gentle loop around the water and watch for birds."
+      },
+      {
+        "area": "Ueno",
+        "name": "Ueno Toshogu exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Admire the exterior from the free approach and check signs for paid areas."
+      },
+      {
+        "area": "Harajuku",
+        "name": "Nezu Museum",
+        "theme": "culture",
+        "usd": 13,
+        "note": "Check opening days and allow time for the garden."
+      },
+      {
+        "area": "Harajuku",
+        "name": "Takeshita Street crêpes",
+        "theme": "food",
+        "usd": 7,
+        "note": "Pick a filling before joining the line and look for a place to eat."
+      },
+      {
+        "area": "Harajuku",
+        "name": "Yoyogi Park",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Use the wider paths for a quiet break after the shopping streets."
+      },
+      {
+        "area": "Harajuku",
+        "name": "Meiji Shrine",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Allow time for the forested approach and follow shrine etiquette."
+      }
+    ]
+  },
+  {
+    "sku": "london",
+    "title": "Parks & museums",
+    "paise": 18900,
+    "stops": [
+      {
+        "area": "South Bank",
+        "name": "London Eye",
+        "theme": "culture",
+        "usd": 48,
+        "note": "Check visibility before choosing a ride time."
+      },
+      {
+        "area": "South Bank",
+        "name": "Borough Market lunch",
+        "theme": "food",
+        "usd": 19,
+        "note": "Share a couple of dishes and check which traders are open."
+      },
+      {
+        "area": "South Bank",
+        "name": "Thames Path walk",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Walk a short stretch along the river and pause at a viewpoint."
+      },
+      {
+        "area": "South Bank",
+        "name": "Tate Modern collection",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Check which exhibitions are free before entering."
+      },
+      {
+        "area": "Westminster",
+        "name": "Westminster Abbey",
+        "theme": "culture",
+        "usd": 42,
+        "note": "Check the visitor calendar for changes due to services."
+      },
+      {
+        "area": "Westminster",
+        "name": "Tea on Piccadilly",
+        "theme": "food",
+        "usd": 15,
+        "note": "Check the price of tea and pastries separately before ordering."
+      },
+      {
+        "area": "Westminster",
+        "name": "St James's Park",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Follow the lakeside path and leave space for wildlife."
+      },
+      {
+        "area": "Westminster",
+        "name": "National Gallery collection",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Pick a small group of paintings and check entry arrangements."
+      },
+      {
+        "area": "Kensington",
+        "name": "Kensington Palace",
+        "theme": "culture",
+        "usd": 35,
+        "note": "Check which palace rooms are accessible on your visit."
+      },
+      {
+        "area": "Kensington",
+        "name": "South Kensington pastries",
+        "theme": "food",
+        "usd": 10,
+        "note": "Split a pastry and use the stop as a rest break."
+      },
+      {
+        "area": "Kensington",
+        "name": "Kensington Gardens",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a shaded path and check the gate closing time."
+      },
+      {
+        "area": "Kensington",
+        "name": "Victoria and Albert Museum collection",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Pick a collection before arriving and check for any paid exhibitions."
+      }
+    ]
+  },
+  {
+    "sku": "barcelona",
+    "title": "Art & the coast",
+    "paise": 21900,
+    "stops": [
+      {
+        "area": "Gothic Quarter",
+        "name": "Barcelona Cathedral",
+        "theme": "culture",
+        "usd": 18,
+        "note": "Check visitor hours and dress for a cathedral visit."
+      },
+      {
+        "area": "Gothic Quarter",
+        "name": "La Boqueria market lunch",
+        "theme": "food",
+        "usd": 19,
+        "note": "Compare several stalls before deciding where to eat."
+      },
+      {
+        "area": "Gothic Quarter",
+        "name": "Port Vell waterfront",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Take a relaxed stroll along the waterfront."
+      },
+      {
+        "area": "Gothic Quarter",
+        "name": "Plaça del Rei",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Look around the square from the steps and leave the passage clear."
+      },
+      {
+        "area": "Eixample",
+        "name": "Casa Batlló",
+        "theme": "culture",
+        "usd": 42,
+        "note": "Compare ticket options and check timed entry."
+      },
+      {
+        "area": "Eixample",
+        "name": "Tapas on Rambla de Catalunya",
+        "theme": "food",
+        "usd": 24,
+        "note": "Share a few small plates and check the price of each."
+      },
+      {
+        "area": "Eixample",
+        "name": "Jardins de la Torre de les Aigües",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Check garden access before planning a long break."
+      },
+      {
+        "area": "Eixample",
+        "name": "Passeig de Gràcia architecture walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Look up at the facades as you walk and stay on public pavements."
+      },
+      {
+        "area": "El Born",
+        "name": "Picasso Museum",
+        "theme": "culture",
+        "usd": 18,
+        "note": "Check timed entry and select a few rooms to focus on."
+      },
+      {
+        "area": "El Born",
+        "name": "Santa Caterina Market bites",
+        "theme": "food",
+        "usd": 11,
+        "note": "Ask for a tasting portion and check stall hours."
+      },
+      {
+        "area": "El Born",
+        "name": "Ciutadella Park",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Pick a short route through the gardens and leave time for a rest."
+      },
+      {
+        "area": "El Born",
+        "name": "Arc de Triomf",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Walk the promenade and look for the details in the brickwork."
+      }
+    ]
+  }
+]

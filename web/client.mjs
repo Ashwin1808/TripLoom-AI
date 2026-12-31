@@ -261,3 +261,6 @@ try {
   session(data.username);
   el('disclosure').textContent=(data.hosted?'Your trip requests and recent conversation are sent to OpenAI.':'Trip requests run on the local AI server.')+' AI can make mistakes.';
 } catch {notify('Cannot connect to your account. Please refresh.')}
+
+import { installShop } from './store.mjs';
+installShop({el,node,button,api,cap,signedIn:()=>!!username,login:()=>promptAuth('login')});

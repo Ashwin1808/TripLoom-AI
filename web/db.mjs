@@ -42,9 +42,21 @@ export async function initialize() {
   await transaction(async c => {
     await c.query('SELECT pg_advisory_xact_lock(300981)');
     await c.query(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
+    const guides = JSON.parse(readFileSync(new URL('guides.json',import.meta.url),'utf8'));
+    for (const {sku,title,paise,stops} of guides) {
+      await c.query('INSERT INTO guides VALUES ($1,$2,$3,$4) ON CONFLICT (sku) DO UPDATE SET title=excluded.title,paise=excluded.paise,stops=excluded.stops',
+        [sku,title,paise,JSON.stringify(stops)]);
+      await c.query('DELETE FROM guide_passages WHERE sku=$1',[sku]);
+      await c.query(`INSERT INTO guide_passages(sku,ordinal,passage)
+        SELECT sku,idx,concat_ws(' ',sku,title,s->>'name',s->>'area',s->>'theme',s->>'note',
+          CASE WHEN s->>'usd'='0' THEN 'free' ELSE '' END)
+        FROM guides CROSS JOIN LATERAL jsonb_array_elements(stops) WITH ORDINALITY AS a(s,idx)
+        WHERE sku=$1`,[sku]);
+    }
   });
   setInterval(async () => {
     try {
+      await db.query('DELETE FROM checkout_codes WHERE expires<=now()');
       await db.query('DELETE FROM sessions WHERE expires<=now()');
       await db.query('DELETE FROM limits WHERE expires<=now()');
     } catch { console.error({event:'expiration-cleanup-failed'}); }

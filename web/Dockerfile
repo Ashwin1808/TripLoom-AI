@@ -3,6 +3,6 @@ WORKDIR /app
 COPY --chmod=0444 package*.json ./
 RUN --mount=type=secret,id=corp_ca if [ -f /run/secrets/corp_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/corp_ca; fi; \
     npm ci --omit=dev --ignore-scripts --no-fund --no-audit
-COPY --chmod=0444 *.jpg *.svg index.html *.css *.mjs schema.sql ./
+COPY --chmod=0444 *.jpg *.svg index.html *.css *.mjs guides.json schema.sql ./
 USER node
 CMD ["node","server.mjs"]

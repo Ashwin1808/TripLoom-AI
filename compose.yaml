@@ -84,6 +84,10 @@ services:
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:${PORT:-8080}}
       PLANNER_URL: http://planner:8081
       INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run python3 setup.py}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      OTP_FROM: ${OTP_FROM:-}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
       PGHOST: db
       PGUSER: triploom
       PGDATABASE: triploom
