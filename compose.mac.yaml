@@ -1,0 +1,38 @@
+# Compose 2.24.4+. Run from the Triploom directory after setup.py.
+# docker compose -f compose.yaml -f compose.mac.yaml up --build --wait
+# The separate project keeps the original containers and database intact.
+name: triploom-ai
+services:
+  web:
+    ports: !override
+      - "127.0.0.1:${TRIPLOOM_AI_PORT:-8090}:8080"
+    environment:
+      APP_ORIGIN: http://localhost:${TRIPLOOM_AI_PORT:-8090}
+
+  inference:
+    image: !reset null
+    build:
+      # No COPY steps. Keep the project .env and weights out of the build context.
+      context: ./db
+      dockerfile_inline: |
+        FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+        WORKDIR /opt/llama
+        RUN --mount=type=secret,id=corp_ca set -eu; \
+            sed -i 's/^Components: .*/Components: main/' /etc/apt/sources.list.d/ubuntu.sources; \
+            apt-get update; \
+            apt-get install -y --no-install-recommends ca-certificates curl libgomp1; \
+            rm -rf /var/lib/apt/lists/*; \
+            if [ -f /run/secrets/corp_ca ]; then export CURL_CA_BUNDLE=/run/secrets/corp_ca; fi; \
+            case "$$(dpkg --print-architecture)" in \
+              amd64) arch=x64;   sha=b706b790b13ab9320bcfe9e1c6ea9c7d0bd67b9f29d6859cb7fa708b3fa6438d ;; \
+              arm64) arch=arm64; sha=17571bc337de55b5fed9cb158ef2a4941b4cd63e9094097d6dc6e392bde15111 ;; \
+              *) echo "Requires amd64 or arm64" >&2; exit 1 ;; \
+            esac; \
+            curl -fsSL --retry 3 "https://github.com/ggml-org/llama.cpp/releases/download/b13810/llama-b13810-bin-ubuntu-$$arch.tar.gz" -o /tmp/llama.tgz; \
+            echo "$$sha  /tmp/llama.tgz" | sha256sum -c -; \
+            tar -xzf /tmp/llama.tgz --strip-components=1; \
+            rm /tmp/llama.tgz; \
+            chmod -R a+rX /opt/llama
+        ENV LD_LIBRARY_PATH=/opt/llama
+        USER 10001
+        ENTRYPOINT ["/opt/llama/llama-server"]

@@ -29,6 +29,16 @@ Check the new total. Return through **My trips**. Sign out from **Account**. If 
 
 The named Postgres volume keeps accounts, trips and chat history across restarts. Keep .env with this installation. Regenerating credentials does not update an existing database. Rebuild with the same startup command after code changes. To change the local port, add PORT=8090 to .env, restart and use http://localhost:8090.
 
+### If Docker reports `denied` for the GHCR inference image on macOS
+
+Keep the generated `.env` and verified model. Place [compose.mac.yaml](compose.mac.yaml) next to `compose.yaml` and use Docker Compose 2.24.4 or newer. This override builds the same llama.cpp release (b13810) from checksum-verified Linux binaries for Apple Silicon or Intel. The first build still needs Docker Hub, the Ubuntu package repositories and GitHub Releases.
+
+    docker compose -f compose.yaml -f compose.mac.yaml up --build --wait
+    docker compose -f compose.yaml -f compose.mac.yaml ps
+    curl -fsS http://localhost:8090/readyz
+
+Open **http://localhost:8090** when the response includes `"ok":true` and `"hosted":false`. The separate `triploom-ai` project starts with its own database. The original project on port 8080 retains its containers and data. Include both `-f` arguments for later Compose commands, including `docker compose -f compose.yaml -f compose.mac.yaml down`. For the HTTP integration test, use `BASE_URL=http://localhost:8090 python3 tests/check.py`. This override covers the primary model. The optional standby in `compose.failover.yaml` still pulls from GHCR.
+
 ## Choose a model
 
 | Mode | First command in a new folder | Details |
