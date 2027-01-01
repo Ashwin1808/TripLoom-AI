@@ -1,0 +1,6 @@
+# Public configuration only. Copy as production.yaml in the GitOps repository.
+origin: "https://trip.example.org"
+databaseHost: "REPLACE_WITH_TERRAFORM_POSTGRES_HOST"
+ingress:
+  certificate: "REPLACE_WITH_REGIONAL_ACM_ARN"
+  waf: "REPLACE_WITH_REGIONAL_WEB_ACL_ARN"

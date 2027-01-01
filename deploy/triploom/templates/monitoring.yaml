@@ -1,0 +1,53 @@
+{{- if .Values.serviceMonitor }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: triploom
+  labels: {release: monitoring}
+spec:
+  groups:
+    - name: triploom.platform
+      rules:
+        - alert: TriploomContainerRestart
+          expr: increase(kube_pod_container_status_restarts_total{namespace="{{ .Release.Namespace }}",container=~"web|planner|catalog|model|postgres"}[10m]) > 0
+          labels: {severity: warning}
+          annotations:
+            summary: "Container restarted. Inspect pod events and previous logs."
+        - alert: TriploomHighCPU
+          expr: |
+            sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="{{ .Release.Namespace }}",container=~"web|planner|catalog"}[5m]))
+            / sum by (pod) (kube_pod_container_resource_limits{namespace="{{ .Release.Namespace }}",resource="cpu",container=~"web|planner|catalog"}) > 0.85
+          for: 5m
+          labels: {severity: warning}
+          annotations:
+            summary: "Sustained CPU usage above 85% of the pod limit."
+        - alert: TriploomQueuePressure
+          expr: max(triploom_agent_pending{namespace="{{ .Release.Namespace }}"}) >= 18
+          for: 2m
+          labels: {severity: warning}
+          annotations:
+            summary: "18 or more unfinished agent jobs. Check inference health and queue admission."
+        - alert: TriploomSlowListings
+          expr: |
+            histogram_quantile(0.95, sum by (le) (rate(triploom_duration_seconds_bucket{namespace="{{ .Release.Namespace }}",route="/api/cinema"}[5m]))) > 0.5
+            and sum(increase(triploom_duration_seconds_count{namespace="{{ .Release.Namespace }}",route="/api/cinema"}[5m])) >= 100
+          for: 3m
+          labels: {severity: warning}
+          annotations:
+            summary: "Cinema p95 exceeds 500 ms. Check PostgreSQL, pool use and traffic."
+        - alert: TriploomGatewayUnavailable
+          expr: kube_deployment_status_replicas_available{namespace="{{ .Release.Namespace }}",deployment="web"} < 1
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: "No gateway replicas available. Check serving readiness and database connectivity."
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: triploom-dashboard
+  labels: {grafana_dashboard: "1"}
+data:
+  triploom.json: |
+{{ .Files.Get "dashboards/club.json" | indent 4 }}
+{{- end }}
