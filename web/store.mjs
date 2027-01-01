@@ -1,4 +1,4 @@
-export function installShop({el,node,button,api,cap,signedIn,login}) {
+export function installShop({el,node,button,api,cap,login}) {
   const dialog=el('store'), shelf=el('shelf'), error=el('shopError');
   const price=p=>'₹'+(p/100).toFixed(0);
   const run=async work=>{
@@ -83,9 +83,8 @@ export function installShop({el,node,button,api,cap,signedIn,login}) {
     shelf.append(node('small','Questions use the configured AI provider. Check the source before travelling. Never enter payment details in chat.'));
   }
   el('dismiss').onclick=()=>dialog.close();
-  el('shop').onclick=()=>{
-    if (!signedIn()) return login();
+  el('shop').onclick=()=>login(()=>{
     shelf.replaceChildren(node('p','Loading guides…'));
     dialog.showModal();run(browse);
-  };
+  });
 }

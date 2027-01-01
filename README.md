@@ -42,12 +42,12 @@ curl -fsS http://localhost:8093/readyz
 open http://localhost:8093
 ```
 
-Setup generates private credentials and verifies the model, downloading roughly 986 MB when required. Keep the new .env private. The launcher builds the llama.cpp runtime from a checksum-verified release to handle denied GHCR pulls. Use `sh lab stop` to pause and `sh lab up --wait` to resume. To update this checkout use `git pull --ff-only` followed by `sh lab up --build --wait`. Always keep the same .env with its database.
+Setup generates private credentials and verifies the model, downloading roughly 986 MB when required. Keep the new .env private. The launcher builds the llama.cpp runtime from a checksum-verified release to handle denied GHCR pulls. Use `sh lab stop` to pause and `sh lab up --wait` to resume. To update this checkout, run `git pull --ff-only`, `python3 setup.py` and `sh lab up --build --wait`. Always keep the same .env with its database.
 
 ## Try the product
 
-1. **Cinema** defaults to tomorrow so all 16 films are available. Choose Chennai and create an account. Save the one-time recovery code. Ask **Find a Tamil film under ₹300**. Open the result, pick a seat, approve the test payment, refresh and open **My tickets**. A search can suggest a film. Only the customer can initiate checkout.
-2. **Plan a trip** accepts **ooty, 2days, $45**, **Bangalore 3 days ₹2000** and the other listed cities. Inspect the proposed stops, compare routes, change a plan to free and open **My trips**. The model can choose up to two route searches. The planner checks prices and totals. The queue survives page reloads. A planning budget covers activities for one person, with a fixed ₹85 per USD approximation.
+1. **Movies** defaults to tomorrow so all 16 films are available. Choose Chennai and use **Sign in → Create a new account**. Save the one-time recovery code. Open **Ask Triploom** (the gold sparkle on small screens) and enter **Find a Tamil film under ₹300**. Open the result, pick a seat, approve the test payment, refresh and open **My tickets** using the ticket icon. A search can suggest a film. Only the customer can initiate checkout.
+2. **Trip planner** accepts **ooty, 2days, $45**, **Bangalore 3 days ₹2000** and the other listed cities. Inspect the proposed stops, compare routes, change a plan to free and open **My trips**. The model can choose up to two route searches. The planner checks prices and totals. The queue survives page reloads. A planning budget covers activities for one person, with a fixed ₹85 per USD approximation.
 3. **Shop** sells downloadable practice guides with checkout OTP and PostgreSQL full-text retrieval. Follow [SHOP.md](SHOP.md) for local OTP, optional Resend and Razorpay test credentials. **Walks** runs a separate eight-place contention exercise in Ooty, Jaipur, Goa and Munnar.
 4. **First reliability exercise** runs with `BASE_URL=http://127.0.0.1:8093 python3 tests/drop.py`. Expect eight holds, eight conflicts and exactly one winner for the released place. It creates and deletes 16 disposable users. Run once per ten minutes to stay within the shared authentication limit.
 
@@ -61,7 +61,7 @@ Setup generates private credentials and verifies the model, downloading roughly 
 | AI | Qwen2.5 runs locally. Film search limits the model to database choices. A fresh query verifies availability. When inference fails, the film guide labels its fallback. Travel uses 264 curated stops across 22 destinations, an optional forecast and map links. Prices and access may change. |
 | Operations | Compose, Kind and CI are reproducible. The AWS configuration and gated release path require a separately authorized account, services and credentials. No public ticket sales, paid infrastructure or million-user capacity are implied. |
 
-Refresh metadata from the [Wikidata entity API](https://www.wikidata.org/wiki/Wikidata:Data_access) with `python3 ops/films.py`. Review the changes to `web/films.json` and run `sh lab up -d --build web`. The importer replaces the snapshot only after all records validate. Titles, release years and runtimes come from CC0 structured data. A particular cut can have a different duration. The original poster designs use CSS. No poster files or movie streams are downloaded.
+Refresh metadata from the [Wikidata entity API](https://www.wikidata.org/wiki/Wikidata:Data_access) with `python3 ops/films.py`. Review the changes to `web/films.json` and run `sh lab up -d --build web`. The importer replaces the snapshot only after all records validate. Titles, release years and runtimes come from CC0 structured data. A particular cut can have a different duration. See [artwork sources](#cinema-artwork-and-interface) for optional local image caching.
 
 For a complete exercise work through [LEARN.md](LEARN.md) and [DELIVERY.md](DELIVERY.md). [PLATFORM.md](PLATFORM.md) covers the optional traces, logs, model failover and GPU configuration. Older snapshots are available as [V1](https://github.com/Ashwin1808/TripLoom-AI/tree/triploom-platform) and [V2](https://github.com/Ashwin1808/TripLoom-AI/tree/triploom-commerce).
 
@@ -76,7 +76,7 @@ Use Docker Desktop or Docker Engine with Compose v2, Python 3.10+ and internet a
 
 On Windows, use Python via `py` if needed. On the first run, setup creates random database passwords and an internal token in .env and downloads a checksum-verified local model. Never publish .env, share the recovery code or paste secrets into chat.
 
-Open **http://localhost:8080**. Choose **Create account**. Use a username of 3–32 letters, numbers or underscores and a password of 12–128 characters. Save the one-time recovery code in a password manager. Choose **Plan a trip** and try the following conversation.
+Open **http://localhost:8080**. Choose **Sign in → Create a new account**. Use a username of 3–32 letters, numbers or underscores and a password of 12–128 characters. Save the one-time recovery code in a password manager. Choose **Trip planner** and try the following conversation.
 
 1. Paris 2 days food $45
 2. Make it free
@@ -155,6 +155,16 @@ For browser checks, install Playwright in a Python virtual environment, then run
 - This is a local release. Before exposing it publicly, use HTTPS, a trusted edge with client-aware rate limits, secret management, encrypted storage and database transport, controlled migrations, backup and restore tests, privacy and retention controls, and a security review. The default direct-peer IP limit may group users behind a proxy. Review provider terms, budget limits and availability. Run sustained workload, failover and model-quality tests. No AWS deployment or million-user capacity has been verified.
 
 ## Data and licenses
+
+### Cinema artwork and interface
+
+Press **/** to search by film, language or genre. Use the calendar to choose a date in the selected city’s time zone. The city and watchlist are saved in this browser and are shared by people using this browser profile. Tickets belong to the signed-in account. The film guide queries the selected city and date, independently of the gallery filters.
+
+Setup tries to save 16 posters and four feature images from [TMDB](https://www.themoviedb.org/) and [MetaHub](https://www.metahub.space/) for this local exercise. The URLs are in [web/art/sources.json](web/art/sources.json). Requests go directly from setup to those services. Browser requests stay on the local server. Photos and posters belong to their respective owners. Triploom has no affiliation with TMDB or MetaHub. Review rights and provider terms or replace the artwork with licensed files before public deployment.
+
+To skip image downloads, run `TRIPLOOM_ART=off python3 setup.py`. Unavailable images use the film title and release year. Cached images remain on disk in web/art. Rerun setup and rebuild web after connectivity returns. CI skips the image downloads. The interface uses [Inter](web/Inter-OFL.txt) under the SIL Open Font License.
+
+### Forecasts and models
 
 Weather comes from [Open-Meteo](https://open-meteo.com/), cached for up to 30 minutes and saved as a dated snapshot. For commercial use check their API terms and use a licensed endpoint or set WEATHER=off. The free public endpoint is for noncommercial use. Map links open Google Maps when clicked.
 

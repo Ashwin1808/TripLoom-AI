@@ -5,52 +5,77 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Triploom · Cinema &amp; city breaks</title>
 <link rel="icon" href="/compass.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d0e11">
+<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <script type="module" src="/client.mjs"></script>
 </head>
 <body>
 <header>
-<button class="brand" id="home"><svg width="34" height="34" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="17" fill="#155949"/><path d="M27 8 20 21 8 28 15 15Z" fill="#f7ce7f"/><path d="m15 15 5 6-12 7Z" fill="white"/></svg>Triploom</button>
-<nav class="tools">
-<button id="movies">Cinema</button>
-<button id="travel">Plan a trip</button>
-<button id="tickets">My tickets</button>
-<button id="events">Walks</button>
-<button id="shop">Shop</button>
-<button id="login">Sign in</button>
-<button id="register" class="primary">Create account</button>
-<button id="saved" hidden>My trips</button>
-<button id="new" hidden>New trip</button>
-<button id="profile" class="outline" hidden>Account</button>
-</nav>
+  <div class="topbar">
+    <button class="brand" id="home" aria-label="Triploom home"><img src="/compass.svg" alt="" width="36" height="36">Triploom</button>
+    <nav class="tools" aria-label="Main navigation">
+      <button id="movies" class="current">Movies</button>
+      <button id="travel">Trip planner</button>
+      <button id="events">Walks</button>
+      <button id="shop">Shop</button>
+    </nav>
+    <label class="topSearch" id="movieSearch">
+      <span data-icon="search"></span><input type="search" id="filterFilms" placeholder="Search movies" aria-label="Search films, languages or genres"><kbd>/</kbd>
+    </label>
+    <div class="spacer"></div>
+    <label class="control location" id="place"><span data-icon="pin"></span><span id="placeName">Ooty</span><span data-icon="down"></span>
+      <select id="location" aria-label="Cinema city"><option value="ooty">Ooty</option></select>
+    </label>
+    <button id="tickets" aria-label="My tickets" title="My tickets" class="iconOnly"><span data-icon="ticket"></span></button>
+    <button id="login" class="primary">Sign in</button>
+    <button id="profile" aria-label="Account" class="avatar" hidden><span data-icon="person"></span></button>
+  </div>
 </header>
 <main>
 <aside id="running" hidden aria-live="polite"><span id="stage"></span><button id="cancel">Cancel</button></aside>
 <section id="cinema">
-<div class="marquee">
-  <div>
-    <small>TRIPLOOM　 /　 FILM CLUB · PRACTICE</small>
-    <h1>What’s <em>playing?</em></h1>
-    <div class="selector"><select id="location" aria-label="Cinema city"><option value="ooty">Ooty</option></select><select id="showDate" aria-label="Cinema date"><option value="1">Tomorrow</option></select></div>
+  <section class="spotlight" id="spotlight" aria-label="Featured movies" aria-roledescription="carousel">
+    <div id="featureArt"></div>
+    <div id="featureContent" aria-live="polite"></div>
+    <div class="slideDots" id="dots"></div>
+    <div class="slideArrows">
+      <button id="previousFilm" aria-label="Previous featured film"><span data-icon="left"></span></button>
+      <button id="nextFilm" aria-label="Next featured film"><span data-icon="right"></span></button>
+    </div>
+  </section>
+  <div class="listingHead">
+    <div class="headingGroup"><h2 id="nowShowing">Now showing</h2><span id="movieCount"></span></div>
+    <div class="controlBar" id="filters">
+      <label class="control"><span data-icon="calendar"></span><span id="dateName">Tomorrow</span><span data-icon="down"></span>
+        <select id="showDate" aria-label="Cinema date"><option value="1">Tomorrow</option></select>
+      </label>
+      <label class="control"><span id="languageName">Language</span><span data-icon="down"></span><select id="language" aria-label="Filter by language"></select></label>
+      <label class="control"><span id="genreName">Genre</span><span data-icon="down"></span><select id="genre" aria-label="Filter by genre"></select></label>
+      <button class="control" id="onlySaved" aria-label="Watchlist" title="Watchlist" aria-pressed="false"><span data-icon="bookmark"></span>Watchlist</button>
+      <button aria-label="Ask Triploom" title="Ask Triploom" id="askGuide" aria-expanded="false" aria-controls="guidePanel"><span data-icon="spark"></span><span>Ask Triploom</span></button>
+    </div>
   </div>
-  <div class="concierge">
-    <b>✦　Ask the film guide</b>
-    <form id="findFilm" class="search"><input id="question" aria-label="Ask the film guide" required maxlength="300" placeholder="A Hindi movie under ₹200"><button aria-label="Ask AI">➜</button></form>
+  <button hidden id="clearTerm" aria-label="Clear search"></button>
+  <div id="lineup" aria-live="polite" aria-busy="true">Loading screenings…</div>
+  <footer id="sources">Practice screenings · No real admission or charges. Film data from <a href="https://www.wikidata.org/">Wikidata</a>. Artwork via <a href="https://www.themoviedb.org/">TMDB</a> and <a href="https://www.metahub.space/">MetaHub</a>. All artwork belongs to its respective owners.</footer>
+  <aside id="guidePanel" hidden aria-label="Film guide">
+    <div class="guideTop"><span data-icon="spark"></span><b>Triploom</b><button class="iconOnly" aria-label="Close film guide" id="hideGuide"><span data-icon="close"></span></button></div>
+    <p id="guidePlace"></p>
+    <h3>What are you in the mood for?</h3>
     <div id="suggestions"></div>
     <div id="answer" aria-live="polite"></div>
-  </div>
-</div>
-<div class="row filmsHeading"><h2 id="nowShowing">Screenings</h2><input type="search" placeholder="Search films, languages or genres" aria-label="Search films, languages or genres" id="filterFilms"></div>
-<div id="filters"></div>
-<div id="lineup" aria-live="polite">Loading screenings…</div>
-<small id="sources">Film facts from <a href="https://www.wikidata.org/">Wikidata</a> · All festival sessions are for practice. No real admissions or charges.</small>
+    <form id="findFilm" class="search"><input id="question" aria-label="Ask the film guide" required maxlength="300" placeholder="A Hindi movie under ₹200"><button aria-label="Ask AI"><span data-icon="arrow"></span></button></form>
+    <small id="guidePrivacy"></small>
+  </aside>
 </section>
+<div class="tripNav" id="tripNav" hidden><button id="saved" class="outline" hidden>My trips</button><button id="new" class="primary" hidden>New trip</button></div>
 <section id="landing" hidden>
 <div class="hero" id="hero">
-<div class="badge">✦　TRIPLOOM AGENT　 /　 03</div>
-<h1>Your weekend,<br><em>mapped out.</em></h1>
+<div class="badge">Trip planner</div>
+<h1>Plan your next getaway</h1>
 <p>Compare day plans, check costs and choose your route.</p>
-<form class="search" id="chat"><input id="message" required maxlength="600" aria-label="Describe your trip" placeholder="Ooty, 2 days, tea gardens, ₹2500"><button aria-label="Send trip request"><span>Build routes　</span>➜</button></form>
+<form class="search" id="chat"><input id="message" required maxlength="600" aria-label="Describe your trip" placeholder="Ooty, 2 days, tea gardens, ₹2500"><button aria-label="Send trip request"><span>Plan trip </span>➜</button></form>
 <small id="hint">1–3 days　 /　 ₹ or $ per person　 /　 Activity costs only</small>
 </div>
 <div id="destinations" aria-label="Choose a destination"></div>
@@ -78,12 +103,12 @@
 <footer id="tripFooter" hidden><p id="disclosure"></p>Activity estimates use a fixed planning rate of ₹85 per USD. This is not a live exchange rate. Travel, lodging and unlisted meals are excluded. Check details before booking.</footer>
 </main>
 <dialog id="box" aria-label="Cinema box office">
-<div class="shophead"><strong>TRIPLOOM　/　BOX OFFICE</strong><button id="closeBox" aria-label="Close box office">×</button></div>
+<div class="shophead"><strong id="boxTitle">Box office</strong><button id="closeBox" aria-label="Close box office">×</button></div>
 <div id="screen"></div><p id="boxError" role="alert"></p>
 </dialog>
 <dialog id="modal">
 <button id="close" aria-label="Close">×</button>
-<h2 id="heading"></h2>
+<img class="accountLogo" src="/compass.svg" alt="" width="38" height="38"><h2 id="heading"></h2>
 <form id="auth" hidden>
 <label>Username<input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="username" placeholder="Letters, numbers and underscores"></label>
 <label id="codeField" hidden>Recovery code<input name="code" autocomplete="off" spellcheck="false"></label>
@@ -111,11 +136,11 @@
 <p id="formError" role="alert"></p>
 </dialog>
 <dialog id="walks" aria-label="Weekend walks">
-<div class="shophead"><strong>TRIPLOOM　/　WEEKEND WALKS</strong><button id="closeWalks" aria-label="Close walks">×</button></div>
+<div class="shophead"><strong>Weekend walks</strong><button id="closeWalks" aria-label="Close walks">×</button></div>
 <div id="walkBody"></div><p id="walkNotice" role="alert"></p>
 </dialog>
 <dialog id="store" aria-label="Field guide shop">
-<div class="shophead"><strong>TRIPLOOM　/　FIELD GUIDES</strong><button id="dismiss" aria-label="Close shop">×</button></div>
+<div class="shophead"><strong>Field guides</strong><button id="dismiss" aria-label="Close shop">×</button></div>
 <div id="shelf"></div><p id="shopError" role="alert"></p>
 </dialog>
 <div role="status" id="notice"></div>

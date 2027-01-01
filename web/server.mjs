@@ -5,7 +5,7 @@ import { instrument, traceHeaders } from './telemetry.mjs';
 import Fastify from 'fastify';
 import helmet from '@fastify/helmet';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { db, transaction, limit, fail, initialize } from './db.mjs';
 import { routes, authenticated, identify } from './auth.mjs';
 
@@ -48,10 +48,20 @@ app.setErrorHandler((error,req,reply)=>{
   reply.code(code).send({error:error.safe?error.message:code>=500?'Service unavailable. Try again.':'Invalid request.'});
 });
 app.setNotFoundHandler((req,reply)=>reply.code(404).send({error:'Not found.'}));
-for (const [name,type] of Object.entries({'index.html':'text/html; charset=utf-8','site.css':'text/css','compass.svg':'image/svg+xml',
+for (const [name,type] of Object.entries({'index.html':'text/html; charset=utf-8','site.css':'text/css','inter.woff2':'font/woff2','compass.svg':'image/svg+xml',
   'boxoffice.mjs':'text/javascript','walks.mjs':'text/javascript','store.mjs':'text/javascript','client.mjs':'text/javascript','lake.jpg':'image/jpeg','paris.jpg':'image/jpeg','rome.jpg':'image/jpeg','kyoto.jpg':'image/jpeg'})) {
   const file = readFileSync(new URL(name,import.meta.url));
   app.get(name==='index.html'?'/':'/'+name,async (req,reply)=>reply.type(type).send(file));
+}
+// Serve only allowlisted artwork cached at setup. No arbitrary external URLs.
+const artwork=JSON.parse(readFileSync(new URL('art/sources.json',import.meta.url),'utf8'));
+for(const key of Object.keys(artwork)){
+  const format=['webp','jpg'].find(ext=>existsSync(new URL('art/'+key+'.'+ext,import.meta.url)));
+  const bytes=format && readFileSync(new URL('art/'+key+'.'+format,import.meta.url));
+  app.get('/art/'+key,async(req,reply)=>{
+    if(!bytes) return reply.code(404).send({error:'Artwork unavailable.'});
+    return reply.header('Cache-Control','public, max-age=86400').type(format==='webp'?'image/webp':'image/jpeg').send(bytes);
+  });
 }
 app.get('/healthz',async ()=>({ok:true}));
 // History and sign-in remain available during a planning outage.

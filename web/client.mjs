@@ -42,11 +42,13 @@ function panel(id,title) {
 function session(name) {
   username=name;
   el('user').textContent=name||'';
-  for (const id of ['login','register']) el(id).hidden=!!name;
+  if(!name){el('answer').replaceChildren();el('question').value=''}
+  el('login').hidden=!!name;
   el('profile').hidden=!name;
   cinemaMode(!el('cinema').hidden);
   if (!name) {
     pending=null;
+    el('cinema').dispatchEvent(new Event('signedout'));
     el('library').replaceChildren();
     home();
   }
@@ -102,7 +104,7 @@ el('close').onclick=()=>{if (!el('submitAccount').disabled) modal.close()};
 el('switch').onclick=()=>promptAuth(mode==='login'?'register':'login');
 el('forgot').onclick=()=>promptAuth('recover');
 el('login').onclick=()=>promptAuth('login');
-el('register').onclick=()=>promptAuth('register');
+
 el('profile').onclick=()=>panel('account','Your account');
 async function leave(path,body,method) {
   try {
@@ -128,6 +130,8 @@ function loading(flag) {
 }
 function cinemaMode(active){
   el('cinema').hidden=!active;
+  el('tripNav').hidden=active||!username;
+  el('movieSearch').hidden=el('place').hidden=!active;
   el('landing').hidden=active;
   el('tripFooter').hidden=active;
   el('movies').classList.toggle('current',active);
@@ -354,15 +358,20 @@ try {
       if(request===generation){sessionStorage.removeItem('agent:'+username);loading(false);notify(e.message)}
     });
   }
+  el('guidePrivacy').textContent=data.hosted?'Your question is sent to OpenAI.':'Powered by your local model.';
   el('disclosure').textContent=(data.hosted?'Your trip requests and recent conversation are sent to OpenAI.':'Trip requests run on the local AI server.')+' AI can make mistakes.';
 } catch {notify('Cannot connect to your account. Please refresh.')}
 
 import { installShop } from './store.mjs';
-installShop({el,node,button,api,cap,signedIn:()=>!!username,login:()=>promptAuth('login')});
+function requireAccount(action){
+  if(username) action();
+  else {pending=action;promptAuth('login')}
+}
+installShop({el,node,button,api,cap,login:requireAccount});
 
 import { walks } from './walks.mjs';
-walks({api,el,node,cap,button,signedIn:()=>!!username,login:()=>promptAuth('login'),city:()=>trip?.plan.state.city||'ooty'});
+walks({api,el,node,cap,button,signedIn:()=>!!username,login:requireAccount,city:()=>trip?.plan.state.city||'ooty'});
 
 
 import { cinemaUI } from './boxoffice.mjs';
-cinemaUI({el,api,node,cap,button,login:action=>{if(username) action();else{pending=action;promptAuth('login')}}});
+cinemaUI({el,api,node,cap,button,login:requireAccount});

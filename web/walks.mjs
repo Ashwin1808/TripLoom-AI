@@ -46,7 +46,7 @@ export function walks({api,el,node,cap,button,signedIn,login,city}){
         finally{pending=false;panel.inert=false;await refresh()}
       }
       function hold(seat){
-        if(!signedIn()){dialog.close();login();return}
+        if(!signedIn()){dialog.close();login(open);return}
         change('/api/walks/'+walk.id+'/hold',{key:crypto.randomUUID(),seat});
       }
       if(b){

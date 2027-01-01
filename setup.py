@@ -66,3 +66,43 @@ if not args.hosted:
         temp.replace(model)
     model.chmod(0o644)
     print("Local model verified.")
+
+# Optional public cinema artwork. Cache once for the local lab, including offline demos.
+def cache_art():
+    import json
+    import re
+    from concurrent.futures import ThreadPoolExecutor
+
+    art = Path("web/art")
+    sources = json.loads((art / "sources.json").read_text())
+
+    def download(pair):
+        name, url = pair
+        if not re.fullmatch(r"Q\d+(-wide)?", name) or not url.startswith((
+                "https://image.tmdb.org/t/p/", "https://images.metahub.space/")):
+            return False
+        target = art / (name + ".jpg")
+        if target.is_file() or target.with_suffix('.webp').is_file():
+            return True
+        try:
+            with urlopen(url, timeout=8) as response:
+                image = response.read(3_000_001)
+            if len(image) > 3_000_000:
+                return False
+            if image.startswith(b"RIFF") and image[8:12] == b"WEBP":
+                target = target.with_suffix(".webp")
+            elif not image.startswith(b"\xff\xd8\xff"):
+                return False
+            temp = target.with_suffix(".part")
+            temp.write_bytes(image)
+            temp.replace(target)
+            return True
+        except OSError:
+            return False
+
+    with ThreadPoolExecutor(6) as pool:
+        saved = sum(pool.map(download, sources.items()))
+    print(f"Cinema artwork cached: {saved}/{len(sources)}. Unavailable images use a fallback.")
+
+if not os.environ.get("CI") and os.getenv("TRIPLOOM_ART") != "off":
+    cache_art()
