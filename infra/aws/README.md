@@ -42,15 +42,13 @@ Use separate migration ownership and a restricted runtime role before a public r
 
 ## 4. Publish and reconcile
 
-After the test workflows pass, set GitHub environment variables RELEASE_ROLE and AWS_REGION. The release workflow is manually triggered on main. It builds and scans all three images, uploads CycloneDX SBOMs, uses OIDC to obtain short-lived ECR permissions and signs and verifies each image digest. Review the workflow versions and pin actions to verified commits before enabling public collaboration. An immutable tag can only be pushed once. Promote a revision only when all three signatures verify.
+Follow [the release runbook](../../DELIVERY.md) for the protected environments, SonarQube, SBOM, Trivy, OIDC, Cosign and separate GitOps pull request. The production Helm chart requires three immutable image digests in deploy/release.json. Complete the deployment-specific settings in deploy/production.yaml. Configure spending caps for the hosted model. Preview the manifest checkout against your intended cluster after checking its context.
 
-Copy deploy/production.example.yaml to deploy/production.yaml in the GitOps repository. Set the registry output with its trailing slash, signed commit SHA, public HTTPS origin, RDS hostname, regional certificate and WAF ARN. Keep credentials out of this file. The EKS values select hosted inference and disable free weather API calls. Configure spending caps on the model provider. Preview the deployment with the actual context and secrets already in place.
-
-    helm template triploom deploy/triploom -n triploom -f deploy/eks.yaml -f deploy/production.yaml | kubectl apply --dry-run=server -n triploom -f -
+    helm template triploom deploy/triploom -n triploom -f deploy/eks.yaml -f deploy/production.yaml -f deploy/release.json | kubectl apply --dry-run=server -n triploom -f -
 
 Install Argo CD separately. Restrict its AppProject to the trusted repository and namespace, then adjust the repository URL and project in deploy/gitops/application.yaml. Review the rendered resources before enabling synchronization. Self-healing is enabled and pruning is disabled. Verify ALB targets, RDS TLS and the /serving endpoint before switching public traffic. The optional Terraform dns input creates a Route 53 alias after the ALB exists. The chart does not manage DNS. The WAF implements a regional rate rule. Tune it and configure trusted proxy IP handling before sending real users through the gateway.
 
-Rollback by reverting the signed image tag in Git and monitoring the deployment. The lab rollout test is deliberately scoped to the separate local Kind cluster. Backward-compatible schema migrations are required for application rollbacks. Kyverno's optional signature policy starts in Audit mode. Replace OWNER and REPO, verify ECR pull permissions, check admission reports and test rejection on a sandbox before enforcing it. The policy covers the three named images, not every possible image or registry.
+Rollback by reverting the signed image digests in Git and monitoring the deployment. The lab rollout test is deliberately scoped to the separate local Kind cluster. Backward-compatible schema migrations are required for application rollbacks. Kyverno's optional signature policy starts in Audit mode. Replace OWNER and REPO, verify ECR pull permissions, check admission reports and test rejection on a sandbox before enforcing it. The policy covers the three named images, not every possible image or registry.
 
 ## 5. Teardown
 

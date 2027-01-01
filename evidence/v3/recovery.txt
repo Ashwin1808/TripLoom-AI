@@ -1,0 +1,7 @@
+Observed retry after planner outage
+Run retry 1 3.04 s
+Run running 2 8.13 s
+Run done 2 19.32 s
+Model Qwen2.5 1.5B searches ['culture', 'nature']
+Route switch and optimistic locking passed
+PASS · Ooty, real model, ownership, duplicate submissions, budget and durable save

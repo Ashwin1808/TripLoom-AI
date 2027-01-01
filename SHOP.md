@@ -16,7 +16,7 @@ From the new folder run
     sh lab ps
     curl -fsS http://localhost:8093/readyz
 
-The lab wrapper selects the Mac image build, project triploom-agent, loopback port 8093 and a separate database volume. Use it instead of bare Compose for this lab. Setup checks the model hash. Internet access is required for dependencies, Ubuntu packages and the llama.cpp GitHub release. Stop the lab with `sh lab down` to keep its database. If memory is tight, stop older local AI containers first. Your browser shares localhost cookies across ports, so use a private window to isolate the new login.
+The lab wrapper selects the Mac image build, project triploom-agent, loopback port 8093 and a separate database volume. Use it instead of bare Compose for this lab. Setup checks the model hash. Internet access is required for dependencies, Ubuntu packages and the llama.cpp GitHub release. Stop the lab with `sh lab down` to keep its database. If memory is tight, stop older local AI containers first. The development cookie name includes the local port to avoid replacing the V2 login.
 
 Open http://localhost:8093, create an account, keep the recovery code private and open **Shop**. Ask “Which garden can I visit in Kyoto?” Check the source, choose **Get guide**, enter a fictional email address and use the displayed Docker command in a terminal. Enter the code within 5 minutes. Select **Simulate payment** and download the 12-stop text guide. Reopen Shop after sign-in to download it again. Prices for guides are INR. Activity estimates inside them are USD.
 
@@ -56,7 +56,7 @@ Read the two EXPLAIN ANALYZE plans. The temporary table contains one million syn
 
 ### 3. Trace the RAG pipeline and break inference
 
-The build script ops/guides.py snapshots the same JSON used by Java. Run it after catalog edits and rebuild. During startup web/db.mjs loads 72 passages into PostgreSQL. The shop uses English full-text search with a GIN index, lexical ranking, city and free-entry filters. The planner receives up to four matching passages and a question. The model selects a source and generates a short answer. The server validates the index and returns the original note with its citation. A small dataset may use a sequential scan even with a GIN index. There is no vector database. Generated text can be wrong. The model has no authority to charge money or change prices. In hosted mode, questions and retrieved passages go to OpenAI.
+The build script ops/guides.py snapshots the same JSON used by Java. Run it after catalog edits and rebuild. During startup web/db.mjs loads 264 passages into PostgreSQL. The shop uses English full-text search with a GIN index, lexical ranking, city and free-entry filters. The planner receives up to four matching passages and a question. The model selects a source and generates a short answer. The server validates the index and returns the original note with its citation. A small dataset may use a sequential scan even with a GIN index. There is no vector database. Generated text can be wrong. The model has no authority to charge money or change prices. In hosted mode, questions and retrieved passages go to OpenAI.
 
     sh lab stop inference
     curl -i http://localhost:8093/readyz

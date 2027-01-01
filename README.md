@@ -1,14 +1,73 @@
-# Triploom · AI travel planner and DevOps platform
+# Triploom V3 · Cinema, city trips and a local AI guide
 
-**New commerce lab** · Start with [SHOP.md](SHOP.md) for the Mac launcher on port 8093, checkout OTP, Razorpay test links, digital guides, retrieval and the million-event SQL exercise. The standard planner setup below uses a separate project.
+[Start the 30-day lab](LEARN.md) · [Measurements](evidence/v3/README.md) · [CI runs](https://github.com/Ashwin1808/TripLoom-AI/actions?query=branch%3Atriploom-agent) · [Release runbook](DELIVERY.md) · [AWS](infra/aws/README.md)
 
-[Local SRE lab](PLATFORM.md) · [Measured results](evidence/README.md) · [AWS guide](infra/aws/README.md) · [30-day learning plan](LEARN.md)
+Can twenty people compete for the same seat while an AI service is offline? Triploom lets you operate the system that answers that question. Three application services share a local lab with PostgreSQL and a real Qwen model.
 
-Create an account, ask for a short city trip, adjust it in chat and pick it up on another device by signing in to the same deployment. Each saved plan includes two stops per day, a per-person activity budget, map links and a dated forecast when available.
+```mermaid
+flowchart LR
+    U["Browser"] --> W["Node.js gateway<br/>Sessions, inventory, payments"]
+    W --> D[("PostgreSQL 17<br/>Holds, orders, agent jobs")]
+    W --> P["Python agent<br/>Retrieval and tools"]
+    P --> J["Java 21 catalog<br/>264 activities"]
+    P --> L["llama.cpp · Qwen"]
+    P -. optional .-> Weather["Open-Meteo"]
+    F["Wikidata snapshot"] --> D
+    W -. test only .-> R["Razorpay"]
+    W & P --> M["Prometheus"] --> G["Grafana"]
+    CI["GitHub Actions<br/>Tests, Trivy, release gates"] --> H["Helm desired state"]
+    H --> A["Argo CD"] --> K["Kind lab or optional EKS"]
+    K --> W
+```
 
-**Scope.** Triploom covers Ooty, Jaipur, Goa, Munnar, Paris, Kyoto, Rome, Tokyo, London and Barcelona for 1–3 days. The catalog contains 120 curated activities and practical notes. USD amounts are estimates. Airfare, lodging and any unlisted meals are excluded. The app does not process bookings or fetch live ticket prices. AI can be inaccurate, especially with complex requests. Verify costs, access and opening times before you travel.
+![Triploom local cinema showing the film guide, languages, prices and times](evidence/v3/cinema.png)
 
-## First run
+## Start on macOS
+
+Use Docker Desktop with Compose 2.24.4+, Python 3.10+ and Git. Start from a fresh checkout. This project uses a separate database, Compose project and local cookie name. The previous V2 project can stay on port 8092. Stop V2 first if memory is tight.
+
+```bash
+mkdir -p ~/DevOps
+cd ~/DevOps
+git clone --branch triploom-agent https://github.com/Ashwin1808/TripLoom-AI.git triploom-v3
+cd triploom-v3
+mkdir -p models
+if [ -f ~/Downloads/TripLoom-AI/models/qwen.gguf ]; then
+  cp -n ~/Downloads/TripLoom-AI/models/qwen.gguf models/
+fi
+python3 setup.py
+sh lab up --build --wait
+sh lab ps
+curl -fsS http://localhost:8093/readyz
+open http://localhost:8093
+```
+
+Setup generates private credentials and verifies the model, downloading roughly 986 MB when required. Keep the new .env private. The launcher builds the llama.cpp runtime from a checksum-verified release to handle denied GHCR pulls. Use `sh lab stop` to pause and `sh lab up --wait` to resume. To update this checkout use `git pull --ff-only` followed by `sh lab up --build --wait`. Always keep the same .env with its database.
+
+## Try the product
+
+1. **Cinema** defaults to tomorrow so all 16 films are available. Choose Chennai and create an account. Save the one-time recovery code. Ask **Find a Tamil film under ₹300**. Open the result, pick a seat, approve the test payment, refresh and open **My tickets**. A search can suggest a film. Only the customer can initiate checkout.
+2. **Plan a trip** accepts **ooty, 2days, $45**, **Bangalore 3 days ₹2000** and the other listed cities. Inspect the proposed stops, compare routes, change a plan to free and open **My trips**. The model can choose up to two route searches. The planner checks prices and totals. The queue survives page reloads. A planning budget covers activities for one person, with a fixed ₹85 per USD approximation.
+3. **Shop** sells downloadable practice guides with checkout OTP and PostgreSQL full-text retrieval. Follow [SHOP.md](SHOP.md) for local OTP, optional Resend and Razorpay test credentials. **Walks** runs a separate eight-place contention exercise in Ooty, Jaipur, Goa and Munnar.
+4. **First reliability exercise** runs with `BASE_URL=http://127.0.0.1:8093 python3 tests/drop.py`. Expect eight holds, eight conflicts and exactly one winner for the released place. It creates and deletes 16 disposable users. Run once per ten minutes to stay within the shared authentication limit.
+
+## What is real here?
+
+| Component | Boundary |
+|---|---|
+| Cinema | Wikidata titles, years and runtimes with festival language and genre labels. Local schedules, INR prices, four screens and 24 places per show are simulated. All 22 cities share the programme. All times are local to the selected city. There is no theater partnership or real admission. |
+| Data | PostgreSQL stores users, orders, holds and tickets. A rolling week provides at least 2,464 future screenings. The [catalog-only SQL dump](evidence/v3/film-catalog.sql) contains 16 films and zero user records. The normal startup seeds them automatically. |
+| Payments | Local sandbox by default. Test keys enable outbound Razorpay Payment Links and server verification. The film checkout and digital guide checkout are separate. Only the latter uses OTP. Production mode disables test checkout and demo inventory generation. |
+| AI | Qwen2.5 runs locally. Film search limits the model to database choices. A fresh query verifies availability. When inference fails, the film guide labels its fallback. Travel uses 264 curated stops across 22 destinations, an optional forecast and map links. Prices and access may change. |
+| Operations | Compose, Kind and CI are reproducible. The AWS configuration and gated release path require a separately authorized account, services and credentials. No public ticket sales, paid infrastructure or million-user capacity are implied. |
+
+Refresh metadata from the [Wikidata entity API](https://www.wikidata.org/wiki/Wikidata:Data_access) with `python3 ops/films.py`. Review the changes to `web/films.json` and run `sh lab up -d --build web`. The importer replaces the snapshot only after all records validate. Titles, release years and runtimes come from CC0 structured data. A particular cut can have a different duration. The original poster designs use CSS. No poster files or movie streams are downloaded.
+
+For a complete exercise work through [LEARN.md](LEARN.md) and [DELIVERY.md](DELIVERY.md). [PLATFORM.md](PLATFORM.md) covers the optional traces, logs, model failover and GPU configuration. Older snapshots are available as [V1](https://github.com/Ashwin1808/TripLoom-AI/tree/triploom-platform) and [V2](https://github.com/Ashwin1808/TripLoom-AI/tree/triploom-commerce).
+
+## Alternate Compose profile on port 8080
+
+The following reference uses the standalone Compose defaults for Linux and CI. Mac users can keep the launcher above. Use a separate checkout for the alternate stack.
 
 Use Docker Desktop or Docker Engine with Compose v2, Python 3.10+ and internet access for the first download. Allow several GB for images and weights. Start in the extracted triploom folder. Use a fresh folder if upgrading from version 1. Its browser-only trip is not imported.
 
@@ -17,7 +76,7 @@ Use Docker Desktop or Docker Engine with Compose v2, Python 3.10+ and internet a
 
 On Windows, use Python via `py` if needed. On the first run, setup creates random database passwords and an internal token in .env and downloads a checksum-verified local model. Never publish .env, share the recovery code or paste secrets into chat.
 
-Open **http://localhost:8080**. Choose **Create account**. Use a username of 3–32 letters, numbers or underscores and a password of 12–128 characters. Save the one-time recovery code in a password manager. Try the following conversation.
+Open **http://localhost:8080**. Choose **Create account**. Use a username of 3–32 letters, numbers or underscores and a password of 12–128 characters. Save the one-time recovery code in a password manager. Choose **Plan a trip** and try the following conversation.
 
 1. Paris 2 days food $45
 2. Make it free
@@ -72,7 +131,7 @@ PostgreSQL 17 and the local inference runtime are supporting infrastructure. Onl
 1. The gateway authenticates the session and loads the previous trip by account and trip ID. It rejects stale revisions and checks shared request quotas.
 2. The first model call translates language into structured intent. The planner keeps explicit city, duration and budget constraints under application control.
 3. The planner gets the catalog and practical notes from Java. It enumerates possible pairs by area, rejects over-budget routes and scores the rest by named stops, interests, variety and cost.
-4. The forecast uses fixed city coordinates. The second model call selects a stop from the returned itinerary and writes advice. If the wording fails heuristic checks, the UI gets the curated note for that stop. Heuristics cannot guarantee factual accuracy. When configured, the standby model can take over after transient provider failures. If all model endpoints fail, the planner returns a service error.
+4. The forecast uses fixed city coordinates. After the bounded tool loop, a final model call selects a stop from the returned itinerary and writes advice. If the wording fails heuristic checks, the UI gets the curated note for that stop. Heuristics cannot guarantee factual accuracy. When configured, the standby model can take over after transient provider failures. If all model endpoints fail, the planner returns a service error.
 5. The gateway saves the trip and conversation turn in one transaction with a revision check. The UI shows the latest 40 turns. Older messages remain in storage until the trip or account is deleted.
 
 ## Verify
@@ -83,7 +142,7 @@ Use a local test stack. These commands use disposable accounts and live local in
     python3 tests/check.py
     python3 tests/load.py
 
-The first command feeds the route checks into the planner container in a POSIX shell. In PowerShell use `Get-Content -Raw tests/routes.py | docker compose exec -T planner python -`. The suite covers 480 route combinations. The integration test checks sign-in, cross-account isolation, revocation, one-time recovery, budgets, stored chat, stale updates and deletion. The load script measures five sequential generations. It is a latency smoke test. A separate capacity exercise is in [LEARN.md](LEARN.md).
+The first command feeds the route checks into the planner container in a POSIX shell. In PowerShell use `Get-Content -Raw tests/routes.py | docker compose exec -T planner python -`. The suite covers 1,056 route combinations. The integration test checks sign-in, cross-account isolation, revocation, one-time recovery, budgets, stored chat, stale updates and deletion. The load script measures five sequential generations. It is a latency smoke test. A separate capacity exercise is in [LEARN.md](LEARN.md).
 
 For browser checks, install Playwright in a Python virtual environment, then run `python -m playwright install chromium` and `python tests/browser.py`. CHROMIUM can point to an installed Chromium executable. Use BASE_URL to override the default test address http://127.0.0.1:8080. The GitHub Actions workflow builds the stack, runs route checks and exercises the real local model on push or pull request.
 
@@ -91,7 +150,7 @@ For browser checks, install Playwright in a Python virtual environment, then run
 
 - Node hashes passwords using Argon2id with independent random salts, 64 MiB memory and three passes. A separate application role owns its Postgres schema. Session and recovery tokens have 256 random bits and only digests are persisted. Session cookies are HttpOnly, SameSite=Strict and expire in seven days. HTTPS uses the Secure attribute and a __Host- cookie prefix. Production mode rejects an HTTP APP_ORIGIN.
 - Mutating API requests require a matching Origin, JSON and X-Triploom set to 1. Trip operations are scoped to the session owner. The gateway sends a bearer credential to the planner. GET /metrics uses a separate bearer credential, METRICS_TOKEN. Do not expose it to the browser.
-- Auth limits are 25 attempts per gateway-observed IP and 10 per username per ten minutes. Chat defaults to eight attempts per minute and 40 per 24 hours per user, with 500 attempts globally per 24 hours. Counters include failed planning attempts. Each turn normally uses two inference requests and may retry against a configured standby. Configure DAILY_LIMIT, GLOBAL_LIMIT and MAX_INFLIGHT to fit capacity and provider limits.
+- Auth limits are 25 attempts per gateway-observed IP and 10 per username per ten minutes. Chat defaults to eight attempts per minute and 40 per 24 hours per user, with 500 attempts globally per 24 hours. Counters include failed planning attempts. A new itinerary normally uses three or four inference requests and may retry against a configured standby. Configure DAILY_LIMIT, GLOBAL_LIMIT and MAX_INFLIGHT to fit capacity and provider limits.
 - GET /healthz checks gateway liveness. GET /readyz checks the database, planner, catalog and local model health. Hosted readiness does not call the paid API. Gateway and planner logs use the same request ID. Chat text and credentials are excluded from normal application access logs.
 - This is a local release. Before exposing it publicly, use HTTPS, a trusted edge with client-aware rate limits, secret management, encrypted storage and database transport, controlled migrations, backup and restore tests, privacy and retention controls, and a security review. The default direct-peer IP limit may group users behind a proxy. Review provider terms, budget limits and availability. Run sustained workload, failover and model-quality tests. No AWS deployment or million-user capacity has been verified.
 

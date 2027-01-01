@@ -1,73 +1,96 @@
-# One month with Triploom
+# Operate Triploom in 30 days
 
-Use the [platform exercises](PLATFORM.md) and [local results](evidence/README.md) as references. Start applying in week one. A month gives you time to collect evidence of what you can operate. Keep your claims tied to what you have personally done and can reproduce.
+Use 60–90 minutes per session. Write down one prediction before touching the stack. Keep the command, actual result, explanation and rollback in a private lab journal. This is a portfolio project. Describe the things you personally ran in interviews. Start applying in week one.
 
-## Day 1 · Trace one request
+## Your first hour
 
-Start the Compose stack using the README and create an account. Keep the recovery code private. Type **Rome 2 days food $40**. Open the browser developer tools, choose Network, select the chat request and inspect its response.
+Start with the [Mac setup](README.md). In the same checkout run the following.
 
-1. Find the city and budget in the JSON. Change the budget to $0 and predict the result before you send it.
-2. Open web/server.mjs and locate the outgoing fetch to /plan. Find the matching FastAPI route in planner/app.py. Follow run to the catalog URL. From the planner container, read the same data with `docker compose exec planner python -c "import httpx; print(httpx.get('http://catalog:8082/cities/rome').json())"`.
-3. Change the price of a listed activity in catalog/rome.json. Read the endpoint again. Why is the old value still there? Run `docker compose up -d --build catalog` and check again. The image contains a copy of the JSON files. Java reads them at startup. Restore the price and rebuild after the experiment.
-4. Draw the request path from memory. Which port would a customer need access to?
+```bash
+git branch --show-current
+git rev-parse --short HEAD
+sh lab ps
+export BASE_URL=http://127.0.0.1:8093
+curl -fsS "$BASE_URL/readyz"
+curl -fsS "$BASE_URL/api/cinema?city=chennai&day=1" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(len(d["cities"]),len(d["shows"]),d["provider"])'
+```
 
-## Day 2 · Learn what a health check proves
+Expect **triploom-agent**, five core containers, a local model with hosted false, and **22 16 sandbox** on the default checkout. The count of every container on your laptop is irrelevant to this check. The Compose project name scopes the inspection. If the root page looks old, verify the port, branch and image rebuild before changing the code.
 
-With all services running, compare these two responses.
+### Follow one ticket
 
-    curl -i http://localhost:8080/healthz
-    curl -i http://localhost:8080/readyz
+Choose Chennai, tomorrow and **Vikram**. Sign in, select a seat and leave it held. In the browser Network panel locate the POST ending in /hold. Keep cookies and credentials private. Within two minutes inspect PostgreSQL.
 
-Stop Java with `docker compose stop catalog`. Predict both status codes and try again. Send another chat request and inspect `docker compose logs --tail=10 web planner`. Run `docker compose start catalog` and repeat once Java is ready. Try the same exercise with the inference container. Open a saved trip while inference is down. Which operations still work?
+```bash
+sh lab exec -T db psql -U triploom -d triploom <<'SQL'
+SELECT d.title, d.city, b.seat, b.state, b.expires > now() AS active,
+       d.paise, p.status AS settlement
+FROM bookings b JOIN departures d ON d.id=b.departure
+LEFT JOIN ticket_payments p ON p.id=b.id
+WHERE d.film IS NOT NULL ORDER BY b.created DESC LIMIT 5;
+SQL
+```
 
-The gateway still serves static files and returns 200 for liveness. Readiness and chat return 503 while the catalog is down. Restarting the gateway cannot restore Java. A readiness check tied to shared dependencies can remove every replica during one outage. Decide whether a production site should keep serving its landing page while trip planning is degraded.
+Before payment expect a held row without a settlement. Complete the sandbox checkout and repeat the query. Expect confirmed and paid, with 29900 paise for ₹299. If time runs out, the seat can become available before an expired row is marked expired. The next hold lazily updates expired rows. Spot the difference between time-based availability and the stored state.
 
-## Days 3–30
+### Race for the last seat
 
-| Days | What to build yourself | Evidence to keep |
+    BASE_URL=http://127.0.0.1:8093 python3 tests/drop.py
+
+A barrier launches 16 holds for a free eight-place walk. The server locks that departure with SELECT FOR UPDATE, checks expiry against the database clock and allocates a place. Unique indexes prevent two active bookings for the same seat and two places for one account. The request key makes a repeat delivery return the original result. One winner cancels and all eight losers race for that same released seat. Check the invariant yourself.
+
+    sh lab exec -T db psql -U triploom -d triploom -c "SELECT departure,seat,count(*) FROM bookings WHERE state='confirmed' OR (state='held' AND expires>now()) GROUP BY departure,seat HAVING count(*)>1;"
+
+Expect no rows. The test removes its accounts. The in-test assertions prove the race outcome before cleanup. A deliberate 409 conflict is a business response. A second successful sale for one seat is a correctness incident even when HTTP availability looks perfect. A per-screening lock keeps different screenings independent. It can bottleneck a blockbuster release. Measure contention before choosing per-seat locks or a waiting room.
+
+### Break the planner and recover
+
+Use a local disposable V3 stack. The following drill briefly stops only its planner and restarts it in a finally block. It needs two authentication slots. The gateway limits observed IPs to 25 auth attempts per ten minutes. Wait for the displayed timer if you have recently run several tests.
+
+    BASE_URL=http://127.0.0.1:8093 DRILL=1 python3 tests/agent.py
+    sh lab logs --tail=25 web planner
+
+A run should transition to retry, then running and done. Two submits with one key create one saved trip. The API can return 202 before the model finishes. The SQL worker uses SKIP LOCKED to claim jobs across replicas. Its lease allows abandoned work to be reclaimed. Checking the attempt when saving prevents an old worker overwriting a newer result. Inference may run twice. The saved result must stay unique. If you interrupt the drill by killing the shell, use `sh lab start planner` and check /readyz.
+
+## Daily programme
+
+| Day | Do the work | Show the result |
 |---|---|---|
-| 3–5 | Recreate the web Dockerfile in a practice branch. Explain the working directory, copied files, user and command. Run Compose. Explain why localhost cannot reach a different container. | Container logs and a diagram of service DNS |
-| 6–7 | Run the checks and sequential AI test. Build a separate k6 test for authenticated reads. Increase read concurrency gradually. | Table with workers, throughput, errors, p95 and hardware |
-| 8–11 | Use kind or Docker Desktop Kubernetes. Write a Deployment and ClusterIP Service for Java. Add planner and web using ConfigMaps for URLs and Secrets for credentials. Connect PostgreSQL and inference using private services. Set probes and resource requests. | A working web port-forward and one failed rollout you reversed |
-| 12–14 | Delete a pod, scale a Deployment, then add metrics-server and HPA. Package repeated values with Helm. | Before and after pod counts, readiness timeline and rollout history |
-| 15–18 | Run the included GitHub Actions workflow on your own repository. Add image scanning, an SBOM and immutable image tags. Let Argo CD sync a local cluster from Git. | One failed check and a successful rollback by Git revert |
-| 19–21 | Scrape /metrics with Prometheus using a private bearer credential. Explain why the scrape token and service token are separate. Graph request rate and server errors in Grafana. Add duration histograms, OpenTelemetry traces and centralized logs. | One trace crossing all three services and one tested alert |
-| 22–26 | Set an AWS budget alert before creating resources. Write Terraform for VPC, ECR, IAM and a short-lived EKS cluster. Use GitHub OIDC, private internal services and an ALB with TLS for the gateway. | Reviewed plan, deployment proof and verified teardown |
-| 27–30 | Run a staged k6 workload against an authorized test environment. Document bottlenecks, cost, and what happens when a replica disappears. Record a 90-second demo and practice the interview questions below. | Benchmark report, demo, architecture diagram and résumé bullet |
+| 1 | Follow the ticket exercise above. Inspect the session cookie attributes without copying its value. | Explain which service knows the price. |
+| 2 | Run the contention exercise. Inspect seat_once and traveler_once in web/schema.sql. | Sketch two simultaneous holds and where the loser waits. |
+| 3 | Inspect sh lab config --services and each Dockerfile. Compare builder and runtime stages, UID and files copied. | Explain how Compose DNS resolves planner from web. |
+| 4 | Compare /healthz, /serving and /readyz. Stop and restart the planner during the drill. | Demonstrate that inventory still works without Qwen. |
+| 5 | Run the [OTP replay and digital guide exercise](SHOP.md). Read web/shop.mjs and tests/provider-flow.mjs. | Explain why failed OTP attempts must commit, and why payment amount comes from SQL. |
+| 6 | Run WITH_MODEL=1 BASE_URL=http://127.0.0.1:8093 python3 tests/cinema.py. Inspect the /cinema FastAPI route and model output schema. | Show how SQL limits the candidate set and verifies the final seat count. |
+| 7 | Run the two k6 workloads in [the evidence guide](evidence/v3/README.md). Record CPU and memory via docker stats --no-stream. | Present a p95, error rate, throughput and dropped-start count with methodology. |
+| 8 | Run the million-event temporary SQL exercise in SHOP.md. | Compare sequential scan and index scan with actual buffers. |
+| 9 | Run bash ops/experiments/restore.sh while idle. Inspect the excluded session, quota, OTP and queue data. | Record duration and explain how excluding jobs affects recovery. |
+| 10 | Run sh lab observe up --build --wait. Visit localhost:9093/targets and localhost:3093. Use admin and GRAFANA_PASSWORD from your private .env. | Verify both targets and query the latency histogram. |
+| 11 | Make a trip request. Inspect the web, Python and Java spans in Tempo and look up the corresponding logs in Loki. | Explain the slowest span and why child durations cannot simply be added. |
+| 12 | Use promtool test rules rules.test.yml inside ops/monitoring. Read the alert expressions. | Explain the difference between an alert rule and a delivered notification. |
+| 13 | Start Kind using [DELIVERY.md](DELIVERY.md). Inspect deployments, services, the DB StatefulSet, PVC and endpoints. | Explain scheduling, readiness and persistent data. |
+| 14 | Run bash ops/experiments/rollout.sh before installing Argo. Look for ImagePullBackOff during the failure. | Explain how maxUnavailable 0 and maxSurge 1 protect a rolling update and when they stall. |
+| 15 | Render helm template triploom deploy/triploom -n triploom. Find resource requests, limits, probes, network policies and PDBs. | Explain why a network policy needs an enforcing CNI. |
+| 16 | Compare autoscaling in deploy/eks.yaml and the optional KEDA template. Calculate maximum SQL connections as replicas × pool size plus rollout headroom. | Explain why adding planners alone cannot increase single-model throughput. |
+| 17 | Install Argo CD using the Kind script. Watch desired and observed replicas converge. | Keep the relevant logs and sync status. |
+| 18 | Run bash ops/gitops-check.sh. Read the wrong-registry and incomplete-release cases. | Demonstrate a Git revert restoring all three image digests. |
+| 19 | Run bash ops/monitor-kind.sh. Generate cinema traffic and open Triploom Film Club. | Save a dashboard screenshot with traffic and p95. |
+| 20 | Query kube_pod_container_status_restarts_total. Compare a replaced pod with a restarted container. | Explain why pod deletion alone may never fire the restart alert. |
+| 21 | Inspect the two Actions workflows and their failure logs. Trace how a failing test blocks release. | Identify the SHA used to pin each action and the minimum permissions. |
+| 22 | Read sonar-project.properties and the quality job. Configure a test SonarQube project if available. | Explain why scanning without waiting for a quality gate would allow a bad release. |
+| 23 | Review Trivy findings, ignore-unfixed and CycloneDX output. Scan one local image with trivy image if installed. | Explain the tradeoff between blocking and documenting an unpatched CVE. |
+| 24 | Inspect OIDC trust in infra/aws/delivery.tf and the Cosign identity. Review the optional Kyverno Audit policy. | Explain tags, digests, signatures, and why Audit allows an unsigned image. |
+| 25 | Run Terraform format, init without backend, validate and mocked tests in [infra/aws](infra/aws/README.md). | Draw two AZs, the NAT path, ingress, private database and trust boundary. |
+| 26 | Estimate EKS, EC2, RDS, NAT, storage, public IP, logs, model and egress cost for 24 hours. | List single points of failure and write a teardown checklist. |
+| 27 | With a separately authorized sandbox, review a real plan and bootstrap prerequisites. Otherwise inspect the mocked plan assertions. | Explain what evidence would establish a live AWS deployment. |
+| 28 | Practice a release decision using the runbook. Simulate a price bug after a healthy rollout. | Name the compensating action and what reverting Git cannot undo. |
+| 29 | Repeat a load run three times at the same rate and write a one-page incident report. | Record timeline, impact, evidence, cause, mitigation, and a regression check. |
+| 30 | Record a 90-second demo of the customer journey, one failure and one recovery. | Publish a measured portfolio claim and a link to the branch. |
 
-Budget alerts do not cap spending. Check EKS control plane, NAT gateway, load balancer, IPv4, storage and log costs. Delete Kubernetes load balancers before destroying the cluster. Check for remaining billable resources. No AWS resources are needed for the local exercises.
+## Capacity and interview practice
 
-## What would one million users mean?
+One million daily active users × 20 HTTP requests per day gives about 231 requests per second on average. An assumed 10× peak gives about 2,315 requests per second. If 1% of peak arrivals require AI and each request takes 15 seconds, roughly 347 AI requests would be in progress at steady state without queueing. A model capable of two active requests and a queue capped at 24 cannot serve that workload. A few busy screenings will concentrate writes even when aggregate traffic seems low.
 
-Choose a workload before sizing infrastructure. Suppose one million daily active users each send five requests a day. That averages about 58 requests per second. A tenfold peak would be about 579 requests per second. One million concurrent users is a different experiment.
+Measure anonymous listings, authenticated seat reads, payment status and model turns independently. Partition a test by popular screenings, measure lock waits and admission rejections, and agree on a queue deadline. Consider a CDN for static content, a ticket waiting room, a shared availability cache, connection limits, additional model capacity and backpressure. Keep a transaction as the authority for every sale. Re-run the experiment after each change.
 
-Benchmark authenticated reads and model generation separately. For example, if 90% of peak traffic reads saved trips, the remaining 10% could mean about 58 generations per second. Each turn calls the model twice. At 10 seconds per turn, Little’s law suggests roughly 580 concurrent turns at steady state. The local planner permits two. The default global quota is 500 attempts per 24 hours across all users. It protects a development setup and would reject a public workload at this scale.
-
-Record throughput, wait time, generated tokens per second, refusal rate, queue length and cost per successful trip. Increase traffic only on an isolated test deployment with a fixed spending ceiling. Model latency can grow sharply with concurrency. To handle a real peak, evaluate GPU batching, asynchronous jobs, admission control, per-tenant budgets and a measured fallback policy. For reads, monitor database pool saturation, query latency and index use. Agree on separate service objectives for reading trips and generating them.
-
-## Applying for jobs
-
-Target junior DevOps, cloud support, platform engineering and associate SRE openings. Each weekday, tailor three applications and practice one technical explanation. Link a repository and demo once you have reviewed and published them. Never include credentials.
-
-After running and understanding the local stack, adapt this project entry to match your contribution.
-
-**Triploom | Personal project · Java, Python, Node.js, Docker Compose**
-
-- Operated a three-service travel planner locally and validated budget constraints across 288 test combinations.
-- Tested service readiness by stopping the catalog, observing HTTP 503 responses and verifying recovery. Measured end-to-end model latency with a repeatable workload.
-
-Be ready to explain which code was AI-assisted, which changes you made, and what you verified. Add cloud and Kubernetes claims only after running those deployments.
-
-### Interview practice
-
-- Why can two different planner replicas handle successive messages from the same traveler?
-- Which component enforces the budget, and what prevents an expensive stop from getting through?
-- Why might the homepage work when chat fails?
-- How would you find the first bottleneck at 600 requests per second?
-- Why does a successful five-trip smoke test tell you little about daily active users?
-
-### Local reference run
-
-A local CPU run with Qwen2.5 1.5B took a median 8.84 seconds over five sequential requests. The slowest took 10.29 seconds. This was a development measurement before the final stop notes were added to the prompt. It is too small to establish p95, capacity or a service guarantee. The original rules-only version measured a different workload. Rerun tests/load.py and record your own results.
-
-A separate integration run stopped inference and observed 200 for gateway liveness and 503 for readiness. Registration, recovery, account isolation, trip revision conflicts and deletion were tested with disposable accounts. Reproduce each result before describing it as your own work.
+A useful interview answer starts with the constraint. “I needed to avoid selling the same place twice. I raced 16 sessions for eight places, then eight for the final released place. I checked the result with a unique index and an HTTP concurrency test.” Use that statement after reproducing the test. Record the actual run and state that it was a local lab.

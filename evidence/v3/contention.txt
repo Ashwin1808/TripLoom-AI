@@ -1,0 +1,4 @@
+16 synchronized requests · 8 held · 8 conflicts
+Hold HTTP latency ms (one burst, nearest rank) {'p50': 204.41, 'p95': 278.66}
+PASS · 8 confirmed · 1 cancelled · 8 contenders for the released seat · 1 winner · no oversell
+PASS · cross-account rejection, idempotent replay and anonymous seat privacy

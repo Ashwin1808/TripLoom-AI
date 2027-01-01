@@ -4,6 +4,8 @@ Start with a single successful customer journey. Then use the trace to explain w
 
 ## 1. Local stack
 
+**V3 on a Mac** uses `sh lab observe up --build --wait`. Open the app on 8093, Grafana on 3093 and Prometheus on 9093. Use `sh lab observe down` to stop those containers while retaining the application volume. The following plain Compose examples use a different project. Keep each command in the right checkout. The restore exercise now targets V3 by default. For the standard profile run `TEST_COMPOSE=standard bash ops/experiments/restore.sh`.
+
 Use Docker Compose v2 and Python 3.10 or later. A Linux or Docker Desktop machine with 4 or more CPU cores, 12–16 GB RAM and 20 GB free space is a useful starting point for running everything. The model and container images download on first use. Existing users should rerun setup to add monitoring credentials. Keep the default 1.5B model for these tests.
 
     python3 setup.py
