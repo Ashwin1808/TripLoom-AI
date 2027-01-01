@@ -107,3 +107,23 @@ CREATE UNIQUE INDEX IF NOT EXISTS traveler_once ON bookings(departure,owner)
   WHERE state IN ('held','confirmed');
 CREATE INDEX IF NOT EXISTS upcoming_departures ON departures(starts);
 CREATE INDEX IF NOT EXISTS traveler_bookings ON bookings(owner,created DESC);
+
+-- QIDs link to CC0 Wikidata records. Screenings are separate, local inventory.
+CREATE TABLE IF NOT EXISTS films (
+  qid text PRIMARY KEY CHECK(qid ~ '^Q[0-9]+$'),
+  title text NOT NULL, year smallint NOT NULL, minutes smallint NOT NULL CHECK(minutes>0),
+  language text NOT NULL, genre text NOT NULL
+);
+ALTER TABLE departures ADD COLUMN IF NOT EXISTS film text REFERENCES films;
+ALTER TABLE departures ADD COLUMN IF NOT EXISTS paise integer NOT NULL DEFAULT 0 CHECK(paise>=0);
+ALTER TABLE departures ADD COLUMN IF NOT EXISTS auditorium smallint;
+CREATE INDEX IF NOT EXISTS screening ON departures(city,starts,film) WHERE film IS NOT NULL;
+CREATE TABLE IF NOT EXISTS ticket_payments (
+  id uuid PRIMARY KEY REFERENCES bookings ON DELETE CASCADE,
+  provider text NOT NULL CHECK(provider IN ('sandbox','razorpay')),
+  paise integer NOT NULL CHECK(paise>0),
+  status text NOT NULL CHECK(status IN ('creating','pending','paid','expired','cancelled','review')),
+  link_id text UNIQUE, checkout_url text,
+  created timestamptz NOT NULL DEFAULT now(),
+  updated timestamptz NOT NULL DEFAULT now()
+);

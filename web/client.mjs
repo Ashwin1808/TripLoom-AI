@@ -43,7 +43,8 @@ function session(name) {
   username=name;
   el('user').textContent=name||'';
   for (const id of ['login','register']) el(id).hidden=!!name;
-  for (const id of ['profile','saved','new']) el(id).hidden=!name;
+  el('profile').hidden=!name;
+  cinemaMode(!el('cinema').hidden);
   if (!name) {
     pending=null;
     el('library').replaceChildren();
@@ -68,7 +69,8 @@ function finish() {
   const request=pending;
   modal.close();
   pending=null;
-  if (request) ask(request);
+  if (typeof request==='function') request();
+  else if(request) ask(request);
 }
 auth.onsubmit=async e=>{
   e.preventDefault();
@@ -124,11 +126,20 @@ function loading(flag) {
   el('stage').textContent='Submitting your trip…';
   notify('');
 }
-function home() {
+function cinemaMode(active){
+  el('cinema').hidden=!active;
+  el('landing').hidden=active;
+  el('tripFooter').hidden=active;
+  el('movies').classList.toggle('current',active);
+  el('travel').classList.toggle('current',!active);
+  el('new').hidden=active||!username;
+  el('saved').hidden=active||!username;
+}
+function home(travel=false) {
   generation++;
   trip=null;
   loading(false);
-  el('landing').hidden=false;
+  cinemaMode(!travel);
   el('result').hidden=true;
   for (const id of ['title','summary','days','weather','history','model','compare','evidence']) el(id).replaceChildren();
   el('hero').insertBefore(el('chat'),el('hint'));
@@ -136,7 +147,8 @@ function home() {
   el('message').placeholder='Ooty, 2 days, tea gardens, ₹2500';
   scrollTo(0,0);
 }
-el('home').onclick=el('new').onclick=home;
+el('home').onclick=el('movies').onclick=()=>home();
+el('travel').onclick=el('new').onclick=()=>home(true);
 el('print').onclick=()=>window.print();
 
 async function library(offset=0) {
@@ -176,13 +188,14 @@ async function library(offset=0) {
     const pager=node('div','');
     if (offset) pager.append(button('Previous',()=>library(offset-20)));
     if (rows.length>20) pager.append(button('Next',()=>library(offset+20)));
-    pager.append(button('＋ New trip',()=>{modal.close();home()}));
+    pager.append(button('＋ New trip',()=>{modal.close();home(true)}));
     list.append(pager);
   } catch(e) { el('formError').textContent=e.message; }
 }
 el('saved').onclick=()=>library();
 
 function show(data) {
+  cinemaMode(false);
   const updating=data.id===trip?.id;
   trip=data;
   const {state,total,route,model,weather}=trip.plan;
@@ -349,3 +362,7 @@ installShop({el,node,button,api,cap,signedIn:()=>!!username,login:()=>promptAuth
 
 import { walks } from './walks.mjs';
 walks({api,el,node,cap,button,signedIn:()=>!!username,login:()=>promptAuth('login'),city:()=>trip?.plan.state.city||'ooty'});
+
+
+import { cinemaUI } from './boxoffice.mjs';
+cinemaUI({el,api,node,cap,button,login:action=>{if(username) action();else{pending=action;promptAuth('login')}}});

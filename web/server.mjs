@@ -49,7 +49,7 @@ app.setErrorHandler((error,req,reply)=>{
 });
 app.setNotFoundHandler((req,reply)=>reply.code(404).send({error:'Not found.'}));
 for (const [name,type] of Object.entries({'index.html':'text/html; charset=utf-8','site.css':'text/css','compass.svg':'image/svg+xml',
-  'walks.mjs':'text/javascript','store.mjs':'text/javascript','client.mjs':'text/javascript','lake.jpg':'image/jpeg','paris.jpg':'image/jpeg','rome.jpg':'image/jpeg','kyoto.jpg':'image/jpeg'})) {
+  'boxoffice.mjs':'text/javascript','walks.mjs':'text/javascript','store.mjs':'text/javascript','client.mjs':'text/javascript','lake.jpg':'image/jpeg','paris.jpg':'image/jpeg','rome.jpg':'image/jpeg','kyoto.jpg':'image/jpeg'})) {
   const file = readFileSync(new URL(name,import.meta.url));
   app.get(name==='index.html'?'/':'/'+name,async (req,reply)=>reply.type(type).send(file));
 }
@@ -68,7 +68,7 @@ app.get('/readyz',async (req,reply)=>{
 });
 routes(app);
 shop(app);
-bookingRoutes(app);
+bookingRoutes(app,charge);
 const auth = {preHandler:authenticated};
 const validId = id => typeof id==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id);
 async function owned(id,uid) {

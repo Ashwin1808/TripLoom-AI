@@ -153,3 +153,62 @@ article h3{font-size:27px}
 .seats button:disabled{cursor:default}
 .walkStatus{text-align:center;padding:12px;border-radius:10px;background:#f8e8bf}
 @media(max-width:525px){header{height:auto;margin:14px auto;flex-wrap:wrap}.tools{gap:9px}.tools .primary{padding:8px 10px}.brand{font-size:21px}.tools button{font-size:12px}}
+/* Cinema */
+.current{color:#136b54;text-decoration:underline;text-underline-offset:8px}
+.marquee{background:radial-gradient(ellipse at 5% 0,#235350,transparent 75%),#0b2829;padding:40px 44px;border-radius:22px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;color:white}
+.marquee h1{font-size:clamp(40px,4.7vw,68px);margin:10px 0 24px;letter-spacing:-.055em}
+.marquee h1 em{color:#ffdb96}
+.marquee small,.concierge b{letter-spacing:2px;color:#ffe0a3;font-size:11px;font-weight:bold}
+.selector,#suggestions,#filters,.posterTitle{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.selector select,#filterFilms,#filters button{font:14px Arial;border-radius:30px;padding:11px 16px;border:1px solid #c2cec8;color:inherit}
+.selector select{border-color:#ffffff66;background:#153c38;color:#fff}
+.concierge{border:1px solid #ffffff31;border-radius:18px;padding:22px 26px;background:#ffffff0a}
+.concierge .search{margin:14px 0}
+.concierge .search button{background:#ffdb96;color:#133431;padding:11px 16px}
+#suggestions button{font-size:13px;color:#ffedce;padding-right:14px}
+#answer{line-height:1.5;font-size:14px}
+#answer:not(:empty){margin-top:18px}
+#answer button{display:block;margin-top:6px;color:#ffe0a3;text-decoration:underline}
+#filterFilms{width:284px}
+#filters button{padding:8px 15px;font-size:13px}
+#filters button[aria-pressed=true]{background:#173d36;color:white;border-color:#173d36}
+#lineup{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 22px;margin:24px 0}
+.posterCard{text-align:left;min-width:0;display:flex;flex-direction:column;gap:6px}
+.poster{display:flex;justify-content:space-between;flex-direction:column;width:100%;aspect-ratio:1/.99;position:relative;color:white;border-radius:15px;isolation:isolate;overflow:hidden;background:linear-gradient(155deg,var(--sky),var(--base));padding:20px;--sky:#ea6735;--base:#4f1518;--disc:#ffd58a}
+.poster i,.poster:after,.poster:before,.poster i:before,.poster i:after{content:"";position:absolute;z-index:-1}
+.poster:before{width:52%;aspect-ratio:1;top:11%;left:24%;border-radius:100%;background:var(--disc);box-shadow:0 0 55px #fff1b666}
+.poster i{inset:0;background:var(--base);clip-path:polygon(0 44%,24% 58%,34% 49%,52% 68%,83% 37%,100% 51%,100% 100%,0 100%)}
+.poster:after{inset:0;background:linear-gradient(transparent 41%,#0010156b)}
+.poster b{font:bold clamp(25px,3vw,44px)/.97 Georgia;letter-spacing:-.05em;overflow-wrap:anywhere;text-shadow:0 2px 12px #0006}
+.poster small{font-size:11px;letter-spacing:2px}
+.Q60424165 b,.Q102147287 b{font:bold italic clamp(42px,5vw,78px)/1 Georgia}
+.Q13417189,.Q25188,.Q15401703{--sky:#4c707b;--base:#091c32;--disc:#fff4d4}
+.Q13417189:before,.Q25188:before{background:#0a1e2d;box-shadow:0 0 2px 6px #fffcdf,0 0 42px 13px #fff4bf}
+.Q13417189 i,.Q25188 i{inset:37% -22% auto;clip-path:none;height:11px;transform:rotate(-23deg);box-shadow:0 0 18px #ffebc4;background:#fff8dd;border-radius:50%}
+.Q229633,.Q196602,.Q3521099{--sky:#eda73f;--base:#00424a;--disc:#fff3b4}
+.Q229633:before,.Q196602:before{width:24%;left:38%;top:23%;box-shadow:-70px 20px 0 #fc8759,70px -20px 0 #dada83}
+.Q229633 i,.Q196602 i,.Q20856802 i,.Q3521099 i{clip-path:polygon(0 62%,11% 62%,11% 44%,22% 44%,22% 55%,43% 55%,43% 36%,54% 36%,54% 58%,71% 58%,71% 49%,82% 49%,82% 64%,100% 64%,100% 100%,0 100%)}
+.Q155653,.Q114322727,.Q843949{--sky:#48948d;--base:#063438;--disc:#ff9770}
+.Q155653 i,.Q114322727 i{clip-path:polygon(0 43%,10% 36%,12% 65%,27% 46%,40% 53%,55% 42%,65% 49%,84% 24%,89% 42%,100% 31%,100% 100%,0 100%)}
+.Q21697406,.Q20856802{--sky:#614c90;--base:#241d44;--disc:#f6a9a7}
+.Q109228991,.Q13897247{--sky:#e9a451;--base:#662a0f}
+.Q13423399{--sky:#bb4647;--base:#461825}
+.Q25188 i{transform:rotate(34deg)}
+.posterTitle{width:100%;justify-content:space-between;margin-top:7px}
+.metadata{font-size:14px;color:#596960}
+.buy{font-size:14px;color:#116250;font-weight:bold;margin-top:5px}
+#sources{display:block;margin:38px 0;color:#596960}
+#box{max-width:min(94%,500px)}
+#closeBox{font-size:27px}
+#screen h2{margin-bottom:8px}
+#screen .back,#screen .danger{margin:14px 12px 0 0;font-size:14px}
+#boxError{color:#923712;margin-top:15px}
+.screenMark{margin:28px 0 0;border-top:4px solid #80ada4;text-align:center;font-size:10px;color:#39695a;padding-top:10px;border-radius:50%}
+.cinemaSeats{grid-template-columns:repeat(6,1fr);gap:9px}
+.cinemaSeats button{padding:11px 0;font-size:14px}
+.pass{background:#d0efde;padding:22px;border-radius:12px;margin:20px 0;font-size:24px;font-family:Georgia}
+.ticketRow{border-top:1px solid #c5d2cf;padding:16px 0}
+.ticketRow button{display:block}
+@media(max-width:960px){header{height:auto;flex-wrap:wrap;padding:14px 0}.tools{flex-wrap:wrap;gap:14px}.marquee{grid-template-columns:1fr;padding:26px;gap:20px}.marquee h1{margin:8px 0 16px}#lineup{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:660px){header{margin:0 auto}.tools{gap:14px}.tools .primary,.tools .outline{padding:8px 12px}.tools button{font-size:13px}.selector select{padding:10px 7px;font-size:13px}.marquee{padding:22px 15px 14px;grid-template-columns:100%;gap:18px}.concierge{padding:14px}.concierge .search{padding:5px 5px 5px 11px}.concierge .search input{font-size:14px}#suggestions button{padding-right:0;font-size:12px}#lineup{grid-template-columns:repeat(2,1fr);gap:22px 14px}.filmsHeading{align-items:stretch;flex-direction:column}#filterFilms{width:100%}#filters{gap:6px}#filters button{font-size:12px;padding:7px 11px}.poster{padding:12px;aspect-ratio:1/1.12}.poster b{font-size:22px}.poster small{font-size:9px}.metadata{font-size:12px}.posterTitle{font-size:14px}.cinemaSeats{gap:5px}.cinemaSeats button{font-size:12px}}
+@media(max-width:660px){header{position:relative;gap:20px}.tools{width:100%;justify-content:space-between;gap:8px;padding-bottom:4px}.tools #register,.tools #profile,.tools #login{position:absolute;right:0;top:12px}.tools #login{right:128px;top:21px}.tools #saved{font-size:12px}.brand{font-size:22px}.tools #profile{top:10px}}

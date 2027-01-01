@@ -1,3 +1,5 @@
+import {cinema,seedFilms} from './cinema.mjs';
+import {provider} from './payments.mjs';
 import {Counter} from 'prom-client';
 import {db,transaction,fail,limit} from './db.mjs';
 import {authenticated,identify} from './auth.mjs';
@@ -10,6 +12,7 @@ const valid="(state='confirmed' OR (state='held' AND expires>statement_timestamp
 
 // Only the local training profile creates fictional departures. UTC storage, IST display.
 async function schedule(){
+  await seedFilms();
   await db.query(`INSERT INTO departures(city,title,starts,capacity)
     SELECT city,title,(d::date+time '08:30') AT TIME ZONE 'Asia/Kolkata',8
     FROM (VALUES ('ooty','Nilgiri tea walk'),('jaipur','Pink City photo walk'),
@@ -18,7 +21,7 @@ async function schedule(){
         (now() AT TIME ZONE 'Asia/Kolkata')::date+14,interval '1 day') d
     WHERE extract(isodow FROM d)=6 ON CONFLICT(city,starts) DO NOTHING`);
 }
-export function bookingRoutes(app){
+export function bookingRoutes(app,charge){
   if(process.env.NODE_ENV==='development'){
     let timer;
     app.addHook('onReady',async()=>{
@@ -31,21 +34,25 @@ export function bookingRoutes(app){
   // Anonymous reads can share one bounded snapshot. Holds always lock fresh DB inventory.
   let cache=null,version=0;
   const invalidate=()=>{version++;cache=null};
-  async function inventory(user){
-    const {rows}=await db.query(`SELECT d.id,d.city,d.title,d.starts,d.capacity,
+  cinema(app,charge,invalidate);
+  async function inventory(user,id=null){
+    const {rows}=await db.query(`SELECT d.id,d.city,d.title,d.starts,d.capacity,d.film,d.auditorium,d.paise,
       coalesce(array_agg(b.seat ORDER BY b.seat) FILTER(WHERE b.id IS NOT NULL),'{}') AS taken,
       (jsonb_agg(jsonb_build_object('id',b.id,'seat',b.seat,'state',b.state,'expires',b.expires))
          FILTER(WHERE b.owner=$1))->0 AS mine
-      FROM (SELECT * FROM departures WHERE starts>statement_timestamp()
+      FROM (SELECT * FROM departures WHERE starts>statement_timestamp() AND (($2::uuid IS NULL AND film IS NULL) OR id=$2)
         ORDER BY starts,city LIMIT 24) d
       LEFT JOIN bookings b ON d.id=b.departure AND ${valid}
-      GROUP BY d.id,d.city,d.title,d.starts,d.capacity ORDER BY d.starts,d.city`,[user?.id||null]);
+      GROUP BY d.id,d.city,d.title,d.starts,d.capacity,d.film,d.auditorium,d.paise ORDER BY d.starts,d.city`,[user?.id||null,id]);
     return rows;
   }
   app.get('/api/walks',async req=>{
     const user=await identify(req);
     let walks;
-    if(user){
+    if(req.query.show!==undefined){
+      if(!uuid(req.query.show)) fail(400,"Invalid screening.");
+      walks=await inventory(user,req.query.show);
+    } else if(user){
       walks=await inventory(user);
     } else {
       if(!cache || cache.until<=performance.now()){
@@ -57,7 +64,7 @@ export function bookingRoutes(app){
       }
       walks=await cache.promise;
     }
-    return {walks,now:new Date(),training:process.env.NODE_ENV==='development'};
+    return {walks,provider,now:new Date(),training:process.env.NODE_ENV==='development'};
   });
   app.post('/api/walks/:id/hold',auth,async req=>{
     const {key,seat=null}=req.body||{}, owner=req.user.id, departure=req.params.id;
@@ -97,6 +104,10 @@ export function bookingRoutes(app){
       const {row,changed}=await transaction(async c=>{
         const {rows:[item]}=await c.query('SELECT '+columns+' FROM bookings WHERE id=$1 AND owner=$2 FOR UPDATE',[id,owner]);
         if(!item) fail(404,'Reservation unavailable.');
+        const {rows:[d]}=await c.query('SELECT film FROM departures WHERE id=$1',[item.departure]);
+        if(d.film && (action==='confirm'||item.state==='confirmed')) fail(409,'Cinema tickets require checkout. Paid tickets cannot be cancelled here.');
+        if(d.film && (await c.query("SELECT 1 FROM ticket_payments WHERE id=$1 AND status IN ('creating','pending','review')",[id])).rowCount)
+          fail(409,'A payment is in progress. Check its status in My tickets.');
         if(item.state===target) return {row:item,changed:false};
         const {rows:[row]}=await c.query(`UPDATE bookings SET state=$3 WHERE id=$1 AND owner=$2
           AND ((state='held' AND expires>clock_timestamp()) OR (state='confirmed' AND $3='cancelled'))

@@ -6,7 +6,7 @@ const derive = promisify(argon2);
 const random = () => randomBytes(32).toString('base64url');
 const sessionSeconds = 7*24*3600;
 const secure = process.env.APP_ORIGIN.startsWith('https://');
-const name = secure ? '__Host-triploom' : 'triploom';
+const name = secure ? "__Host-triploom" : "triploom_"+new URL(process.env.APP_ORIGIN).port;
 const cookie = (value,ttl) => name+'='+value+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+ttl+(secure?'; Secure':'');
 let hashing = 0;
 

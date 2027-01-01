@@ -10,6 +10,13 @@ export const options={
   thresholds:{http_req_failed:['rate<0.01'],http_req_duration:['p(95)<500'],checks:['rate>0.99'],dropped_iterations:['count==0']}
 };
 export default function(){
+  if(__ENV.FEED==='cinema'){
+    const city=['ooty','chennai','bengaluru','london'][__ITER%4];
+    const r=http.get(url+'/api/cinema?city='+city+'&day=1',{timeout:'3s'});
+    check(r,{'16 scheduled films with valid capacity':res=>res.status===200 &&
+      res.json('shows').length===16 && res.json('shows').every(s=>s.city===city && s.available>=0 && s.available<=s.capacity)});
+    return;
+  }
   const r=http.get(url+'/api/walks',{timeout:'3s'});
   check(r,{'public inventory with no private booking':res=>res.status===200 && res.json('walks').length>0 &&
     res.json('walks').every(w=>Array.isArray(w.taken)&&w.mine===null&&w.taken.length<=w.capacity)});

@@ -15,6 +15,7 @@ jobs:
       - run: docker compose exec -T planner python - < tests/routes.py
       - run: python3 tests/check.py
       - run: python3 tests/agent.py
+      - run: WITH_MODEL=1 python3 tests/cinema.py
       - run: WEB_CONTAINER=$(docker compose ps -q web) python3 tests/shop.py
       - run: docker compose exec -T web node --input-type=module < tests/provider-flow.mjs
       - if: failure() && hashFiles('.env') != ''
@@ -34,5 +35,7 @@ jobs:
           docker compose up -d --build web
           curl --retry 16 --retry-all-errors --retry-delay 2 -fsS http://localhost:8080/serving
           python3 tests/drop.py
+          python3 tests/cinema.py
+          TEST_COMPOSE=standard bash ops/experiments/restore.sh
       - if: failure() && hashFiles('.env') != ''
         run: docker compose logs --tail=30 web

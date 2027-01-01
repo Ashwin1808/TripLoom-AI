@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Triploom · Travel agent</title>
+<title>Triploom · Cinema &amp; city breaks</title>
 <link rel="icon" href="/compass.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css">
 <script type="module" src="/client.mjs"></script>
@@ -12,18 +12,40 @@
 <header>
 <button class="brand" id="home"><svg width="34" height="34" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="17" fill="#155949"/><path d="M27 8 20 21 8 28 15 15Z" fill="#f7ce7f"/><path d="m15 15 5 6-12 7Z" fill="white"/></svg>Triploom</button>
 <nav class="tools">
+<button id="movies">Cinema</button>
+<button id="travel">Plan a trip</button>
+<button id="tickets">My tickets</button>
 <button id="events">Walks</button>
 <button id="shop">Shop</button>
 <button id="login">Sign in</button>
 <button id="register" class="primary">Create account</button>
 <button id="saved" hidden>My trips</button>
-<button id="new" hidden>＋ New trip</button>
+<button id="new" hidden>New trip</button>
 <button id="profile" class="outline" hidden>Account</button>
 </nav>
 </header>
 <main>
 <aside id="running" hidden aria-live="polite"><span id="stage"></span><button id="cancel">Cancel</button></aside>
-<section id="landing">
+<section id="cinema">
+<div class="marquee">
+  <div>
+    <small>TRIPLOOM　 /　 FILM CLUB · PRACTICE</small>
+    <h1>What’s <em>playing?</em></h1>
+    <div class="selector"><select id="location" aria-label="Cinema city"><option value="ooty">Ooty</option></select><select id="showDate" aria-label="Cinema date"><option value="1">Tomorrow</option></select></div>
+  </div>
+  <div class="concierge">
+    <b>✦　Ask the film guide</b>
+    <form id="findFilm" class="search"><input id="question" aria-label="Ask the film guide" required maxlength="300" placeholder="A Hindi movie under ₹200"><button aria-label="Ask AI">➜</button></form>
+    <div id="suggestions"></div>
+    <div id="answer" aria-live="polite"></div>
+  </div>
+</div>
+<div class="row filmsHeading"><h2 id="nowShowing">Screenings</h2><input type="search" placeholder="Search films, languages or genres" aria-label="Search films, languages or genres" id="filterFilms"></div>
+<div id="filters"></div>
+<div id="lineup" aria-live="polite">Loading screenings…</div>
+<small id="sources">Film facts from <a href="https://www.wikidata.org/">Wikidata</a> · All festival sessions are for practice. No real admissions or charges.</small>
+</section>
+<section id="landing" hidden>
 <div class="hero" id="hero">
 <div class="badge">✦　TRIPLOOM AGENT　 /　 03</div>
 <h1>Your weekend,<br><em>mapped out.</em></h1>
@@ -53,8 +75,12 @@
   </div>
 </div>
 </section>
-<footer><p id="disclosure"></p>Activity estimates use a fixed planning rate of ₹85 per USD. This is not a live exchange rate. Travel, lodging and unlisted meals are excluded. Check details before booking.</footer>
+<footer id="tripFooter" hidden><p id="disclosure"></p>Activity estimates use a fixed planning rate of ₹85 per USD. This is not a live exchange rate. Travel, lodging and unlisted meals are excluded. Check details before booking.</footer>
 </main>
+<dialog id="box" aria-label="Cinema box office">
+<div class="shophead"><strong>TRIPLOOM　/　BOX OFFICE</strong><button id="closeBox" aria-label="Close box office">×</button></div>
+<div id="screen"></div><p id="boxError" role="alert"></p>
+</dialog>
 <dialog id="modal">
 <button id="close" aria-label="Close">×</button>
 <h2 id="heading"></h2>

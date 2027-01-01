@@ -7,6 +7,6 @@ FROM node:24-alpine
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --chmod=0444 package.json ./
-COPY --chmod=0444 *.jpg *.svg index.html *.css *.mjs guides.json schema.sql ./
+COPY --chmod=0444 *.jpg *.svg index.html *.css *.mjs guides.json films.json schema.sql ./
 USER node
 CMD ["node","server.mjs"]
