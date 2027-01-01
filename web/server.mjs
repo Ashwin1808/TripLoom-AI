@@ -1,3 +1,5 @@
+import { bookingRoutes } from './booking.mjs';
+import {registerRuns} from './runs.mjs';
 import { shop } from './shop.mjs';
 import { instrument, traceHeaders } from './telemetry.mjs';
 import Fastify from 'fastify';
@@ -41,12 +43,13 @@ app.addHook('onRequest',async (req,reply)=>{
 });
 app.setErrorHandler((error,req,reply)=>{
   const code = error.statusCode || 500;
+  if(code===429) reply.header('Retry-After',String(error.retry||30));
   if (code>=500) console.error({id:req.id,code:error.code||code});
   reply.code(code).send({error:error.safe?error.message:code>=500?'Service unavailable. Try again.':'Invalid request.'});
 });
 app.setNotFoundHandler((req,reply)=>reply.code(404).send({error:'Not found.'}));
 for (const [name,type] of Object.entries({'index.html':'text/html; charset=utf-8','site.css':'text/css','compass.svg':'image/svg+xml',
-  'store.mjs':'text/javascript','client.mjs':'text/javascript','lake.jpg':'image/jpeg','paris.jpg':'image/jpeg','rome.jpg':'image/jpeg','kyoto.jpg':'image/jpeg'})) {
+  'walks.mjs':'text/javascript','store.mjs':'text/javascript','client.mjs':'text/javascript','lake.jpg':'image/jpeg','paris.jpg':'image/jpeg','rome.jpg':'image/jpeg','kyoto.jpg':'image/jpeg'})) {
   const file = readFileSync(new URL(name,import.meta.url));
   app.get(name==='index.html'?'/':'/'+name,async (req,reply)=>reply.type(type).send(file));
 }
@@ -65,6 +68,7 @@ app.get('/readyz',async (req,reply)=>{
 });
 routes(app);
 shop(app);
+bookingRoutes(app);
 const auth = {preHandler:authenticated};
 const validId = id => typeof id==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id);
 async function owned(id,uid) {
@@ -88,24 +92,29 @@ app.delete('/api/trips/:id',auth,async req=>{
   if (!rowCount) fail(404,'Trip not found.');
   return {ok:true};
 });
-app.post('/api/chat',auth,async req=>{
-  const {message,id,revision} = req.body || {};
+function validate({message,id,revision}) {
   if (typeof message!=='string'||!message.trim()||message.length>600||message.includes('\0'))
     fail(400,'Describe the trip in 1–600 characters.');
-  const uid = req.user.id;
-  const prev = id === undefined ? null : await owned(id,uid);
-  if (prev && prev.revision!==revision) fail(409,'Trip changed. Reopen it from My trips.');
-  await limit('burst:'+uid,8,60);
-  await limit('day:'+uid,daily,86400);
-  await limit('global',globalCap,86400);
+  if (id!==undefined && (!validId(id)||!Number.isSafeInteger(revision))) fail(400,'Invalid trip revision.');
+  if (id===undefined && !/\b(ooty|munnar|jaipur|goa|kyoto|rome|paris|london|barcelona|tokyo)\b/i.test(message))
+    fail(422,'Choose Ooty, Munnar, Jaipur, Goa, Kyoto, Rome, Paris, London, Barcelona or Tokyo.');
+}
+async function charge(uid,c){
+  await limit('burst:'+uid,8,60,c);
+  await limit('day:'+uid,daily,86400,c);
+  await limit('global',globalCap,86400,c);
+}
+async function generate(uid,{message,id,revision},requestId,carrier){
+  const prev=id===undefined?null:await owned(id,uid);
+  if(prev && prev.revision!==revision) fail(409,'Trip changed. Reopen it from My trips.');
   let result;
   try {
     const response = await fetch(planner+'/plan',{
-      method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-Request-Id':req.id,...traceHeaders(req)},
+      method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-Request-Id':requestId,...carrier},
       body:JSON.stringify({message:message.trim(),previous:prev?.plan,history:prev?.history.slice(-3)||[]}),
       signal:AbortSignal.timeout(100000)
     });
-    if (response.status===422) fail(422,'Choose Kyoto, Rome, Paris, London, Barcelona or Tokyo for 1–3 days. Use a whole-dollar USD budget.');
+    if (response.status===422) fail(422,'Use one supported destination, 1–3 days and a whole USD or INR amount.');
     if (response.status===429) fail(429,'Planner busy. Try again in a minute.');
     if (!response.ok) fail(503,'The AI planner is unavailable. Please retry shortly.');
     result = await response.json();
@@ -113,10 +122,10 @@ app.post('/api/chat',auth,async req=>{
     if (error.safe) throw error;
     fail(503,'Could not reach the planner.');
   }
-  // Do not hold a connection while the model is generating.
-  if ((await identify(req))?.id!==uid) fail(401,'Session expired.');
-  const tripId = await transaction(async c=>{
-    const saved = prev ?
+  return result;
+}
+async function save(c,uid,{message,id,revision},result){
+    const saved = id !== undefined ?
       await c.query('UPDATE trips SET plan=$1,revision=revision+1,updated=now() WHERE id=$2 AND owner=$3 AND revision=$4 RETURNING id,revision',
         [result.plan,id,uid,revision]) :
       await c.query('INSERT INTO trips(owner,plan) VALUES ($1,$2) RETURNING id,revision',[uid,result.plan]);
@@ -125,8 +134,25 @@ app.post('/api/chat',auth,async req=>{
     await c.query('INSERT INTO messages(trip_id,revision,question,answer) VALUES ($1,$2,$3,$4)',
       [row.id,row.revision,message.trim(),result.answer]);
     return row.id;
-  });
-  return owned(tripId,uid);
+}
+registerRuns(app,auth,{validate,charge,generate,save});
+app.post('/api/chat',auth,async req=>{
+  const uid=req.user.id, payload=req.body||{};
+  validate(payload);
+  await transaction(c=>charge(uid,c));
+  const result=await generate(uid,payload,req.id,traceHeaders(req));
+  if ((await identify(req))?.id!==uid) fail(401,'Session expired.');
+  return owned(await transaction(c=>save(c,uid,payload,result)),uid);
+});
+app.post('/api/trips/:id/switch',auth,async req=>{
+  const uid=req.user.id,id=req.params.id;
+  const row=await owned(id,uid);
+  if(req.body?.revision!==row.revision || !row.plan.alternative) fail(409,'Reopen the latest trip.');
+  const {alternative,route,total,notes,...base}=row.plan;
+  const plan={...base,...alternative,selected:'traveler',alternative:{route,total,notes,state:base.state}};
+  await transaction(c=>save(c,uid,{id,revision:row.revision,message:'Use the alternate route'},
+    {plan,answer:'Saved your choice. You can switch back at any time.'}));
+  return owned(id,uid);
 });
 
 await initialize();

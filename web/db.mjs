@@ -28,14 +28,20 @@ export function fail(statusCode, message) {
 }
 
 // Atomic buckets are shared by gateway replicas. No raw usernames or IPs in the keys.
-export async function limit(key, maximum, seconds) {
-  const { rowCount } = await db.query(
+export async function limit(key, maximum, seconds, client=db) {
+  const { rowCount } = await client.query(
     'INSERT INTO limits AS l VALUES ($1,1,now()+make_interval(secs=>$2)) ' +
     'ON CONFLICT (key) DO UPDATE SET hits=CASE WHEN l.expires<=now() THEN 1 ELSE l.hits+1 END, ' +
     'expires=CASE WHEN l.expires<=now() THEN excluded.expires ELSE l.expires END ' +
     'WHERE l.expires<=now() OR l.hits<$3 RETURNING hits',
     [digest(key), seconds, maximum]);
-  if (!rowCount) fail(429,'Request limit reached. Please try again later.');
+  if (!rowCount) {
+    const {rows:[bucket]}=await client.query('SELECT ceil(extract(epoch FROM expires-now())) AS wait FROM limits WHERE key=$1',[digest(key)]);
+    const retry=Math.max(1,Number(bucket?.wait || seconds));
+    const wait=retry<60 ? retry+' seconds' : Math.ceil(retry/60)+' min';
+    const reason=key.startsWith('day:')?'Daily AI allowance used':key==='global'?'Shared AI allowance used':'Too many requests';
+    throw Object.assign(Error(reason+'. Retry in '+wait+'.'),{statusCode:429,safe:true,retry});
+  }
 }
 
 export async function initialize() {
@@ -56,6 +62,7 @@ export async function initialize() {
   });
   setInterval(async () => {
     try {
+      await db.query("DELETE FROM agent_runs WHERE state IN ('done','failed','cancelled') AND created<now()-interval '24 hours'");
       await db.query('DELETE FROM checkout_codes WHERE expires<=now()');
       await db.query('DELETE FROM sessions WHERE expires<=now()');
       await db.query('DELETE FROM limits WHERE expires<=now()');

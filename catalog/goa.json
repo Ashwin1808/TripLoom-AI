@@ -1,0 +1,68 @@
+{
+  "Panaji": [
+    [
+      "Goan thali in Panaji",
+      "food",
+      6
+    ],
+    [
+      "Indian customs museum",
+      "culture",
+      2
+    ],
+    [
+      "Fontainhas heritage walk",
+      "culture",
+      0
+    ],
+    [
+      "Mandovi promenade",
+      "nature",
+      0
+    ]
+  ],
+  "Old Goa": [
+    [
+      "Archaeological Museum",
+      "culture",
+      4
+    ],
+    [
+      "Old Goa bakery stop",
+      "food",
+      2
+    ],
+    [
+      "Basilica of Bom Jesus",
+      "culture",
+      0
+    ],
+    [
+      "Se Cathedral",
+      "culture",
+      0
+    ]
+  ],
+  "Bardez": [
+    [
+      "Goan fish curry lunch",
+      "food",
+      7
+    ],
+    [
+      "Mapusa snack tasting",
+      "food",
+      3
+    ],
+    [
+      "Candolim beach",
+      "nature",
+      0
+    ],
+    [
+      "Sinquerim beach walk",
+      "nature",
+      0
+    ]
+  ]
+}

@@ -45,3 +45,4 @@ def install(app):
             if response.status_code>=500:
                 span.set_status(trace.StatusCode.ERROR)
             return response
+tools = Counter("triploom_route_tools", "Model-selected route searches", ["strategy"])

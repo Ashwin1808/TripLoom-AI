@@ -1,0 +1,68 @@
+{
+  "Old Munnar": [
+    [
+      "Blossom Hydel Park",
+      "nature",
+      2
+    ],
+    [
+      "Old Munnar tea stall",
+      "food",
+      2
+    ],
+    [
+      "Muthirappuzha bridge view",
+      "nature",
+      0
+    ],
+    [
+      "CSI Christ Church exterior",
+      "culture",
+      0
+    ]
+  ],
+  "Munnar town": [
+    [
+      "Tea Museum",
+      "culture",
+      4
+    ],
+    [
+      "Munnar spice tasting",
+      "food",
+      3
+    ],
+    [
+      "Munnar market",
+      "food",
+      0
+    ],
+    [
+      "Mount Carmel Church frontage",
+      "culture",
+      0
+    ]
+  ],
+  "Mattupetty road": [
+    [
+      "Kundala lake pedal boat",
+      "nature",
+      6
+    ],
+    [
+      "Mattupetty tea break",
+      "food",
+      2
+    ],
+    [
+      "Mattupetty reservoir viewpoint",
+      "nature",
+      0
+    ],
+    [
+      "Tea hill roadside views",
+      "nature",
+      0
+    ]
+  ]
+}

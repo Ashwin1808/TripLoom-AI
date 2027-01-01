@@ -93,6 +93,7 @@ services:
       PGDATABASE: triploom
       PGPASSWORD: ${APP_PASSWORD:?Run python3 setup.py}
       DAILY_LIMIT: ${DAILY_LIMIT:-40}
+      MAX_PENDING: ${MAX_PENDING:-24}
       GLOBAL_LIMIT: ${GLOBAL_LIMIT:-500}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/readyz').then(r=>process.exit(r.ok?0:1))"]

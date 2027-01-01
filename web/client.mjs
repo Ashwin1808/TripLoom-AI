@@ -120,7 +120,9 @@ function loading(flag) {
   el('chat').querySelector('button').disabled=flag;
   el('message').readOnly=flag;
   document.querySelectorAll('#chips button,.card').forEach(b=>b.disabled=flag);
-  notify(flag?'Planning with AI… This can take a moment.':'',flag);
+  el('running').hidden=!flag;
+  el('stage').textContent='Submitting your trip…';
+  notify('');
 }
 function home() {
   generation++;
@@ -128,10 +130,10 @@ function home() {
   loading(false);
   el('landing').hidden=false;
   el('result').hidden=true;
-  for (const id of ['title','summary','days','weather','history','model']) el(id).replaceChildren();
+  for (const id of ['title','summary','days','weather','history','model','compare','evidence']) el(id).replaceChildren();
   el('hero').insertBefore(el('chat'),el('hint'));
   el('message').value='';
-  el('message').placeholder='Kyoto, 2 days, food, $60';
+  el('message').placeholder='Ooty, 2 days, tea gardens, ₹2500';
   scrollTo(0,0);
 }
 el('home').onclick=el('new').onclick=home;
@@ -159,7 +161,7 @@ async function library(offset=0) {
           show(data);
         } catch(e) { el('formError').textContent=e.message; }
       },'trip');
-      open.append(node('br',''),node('small',state.interest+' · $'+state.budget+' · '+new Date(updated).toLocaleDateString()));
+      open.append(node('br',''),node('small',state.interest+' · '+(state.inr!=null?'₹'+state.inr:'$'+state.budget)+' · '+new Date(updated).toLocaleDateString()));
       const remove=button('Delete',async ()=>{
         if (!confirm('Permanently delete this trip and its messages?')) return;
         try {
@@ -188,20 +190,55 @@ function show(data) {
   el('landing').hidden=true;
   el('result').hidden=false;
   el('title').textContent=cap(city)+' · '+days+(days===1?' day':' days');
-  el('summary').textContent='$'+total+' of $'+budget+' estimated activities · $'+(budget-total)+' left';
-  el('bar').max=budget||1;
-  el('bar').value=total;
+  const inr=state.inr!=null;
+  const money=n=>inr?'₹'+(n*85).toLocaleString('en-IN'):'$'+n;
+  const limit=inr?'₹'+state.inr.toLocaleString('en-IN'):'$'+budget;
+  const left=inr?'₹'+(state.inr-total*85).toLocaleString('en-IN'):money(budget-total);
+  el('summary').textContent=money(total)+' of '+limit+' estimated activities · '+left+' left';
+  el('bar').max=(inr?state.inr:budget)||1;
+  el('bar').value=inr?total*85:total;
+  const alternative=trip.plan.alternative;
+  const compare=el('compare');
+  compare.replaceChildren();
+  if (alternative) {
+    const details=node('details','');
+    const action=button('Use this route',async()=>{
+      action.disabled=true;
+      const before=trip;
+      try {
+        const next=await api('/api/trips/'+before.id+'/switch',{revision:before.revision});
+        if(before===trip) show(next);
+      } catch(e){notify(e.message)} finally{action.disabled=false}
+    },'outline');
+    details.append(node('summary','Compare another route　·　'+money(alternative.total)));
+    alternative.route.forEach(([area,pair],i)=>details.append(node('p','Day '+(i+1)+' · '+area+' — '+pair.map(s=>s[0]).join(' → '))));
+    details.append(action);
+    compare.append(details);
+  }
+  const evidence=el('evidence');
+  evidence.replaceChildren();
+  el('trail').hidden=!trip.plan.searches;
+  el('trail').open=false;
+  for(const item of trip.plan.searches||[]){
+    evidence.append(node('p',cap(item.tool)+' search · '+money(item.total)),node('small',item.stops.join(' → ')));
+  }
+  evidence.append(node('p','Selected · '+(trip.plan.selected||'saved route')),
+    node('small','Stops and cost estimates come from the Triploom catalog. Travel time and opening hours are not verified.'));
   el('days').replaceChildren();
   route.forEach(([area,pair],i)=>{
     const card=node('article','');
-    card.append(node('small','DAY 0'+(i+1)),node('h3',area));
-    for (const [name,tag,cost] of pair) {
-      const line=node('p',''), link=node('a',name+' →');
+    const directions=node('a','Directions ↗','directions');
+    const params=new URLSearchParams({api:1,origin:pair[0][0]+', '+city,destination:pair[1][0]+', '+city});
+    directions.href='https://www.google.com/maps/dir/?'+params;
+    directions.target='_blank';directions.rel='noopener noreferrer';
+    card.append(directions,node('small','DAY 0'+(i+1)+'　/　'+money(pair[0][2]+pair[1][2])),node('h3',area));
+    for(const [name,tag,cost] of pair){
+      const line=node('p',''),link=node('a',name+' ↗');
       link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+', '+area+', '+city);
-      link.target='_blank';
-      link.rel='noopener noreferrer';
-      line.append(link,node('b',cost?'$'+cost:'Free'));
+      link.target='_blank';link.rel='noopener noreferrer';
+      line.append(link,node('b',cost?money(cost):'Free'));
       card.append(line);
+      if(trip.plan.notes?.[name]) card.append(node('small',cap(tag)+' · '+trip.plan.notes[name]));
     }
     el('days').append(card);
   });
@@ -233,15 +270,52 @@ async function ask(message) {
     promptAuth('login');
     return;
   }
-  const request=++generation;
+  const key=crypto.randomUUID(),request=++generation;
   loading(true);
   try {
-    const data=await api('/api/chat',{message,id:trip?.id,revision:trip?.revision});
-    if (request===generation) { loading(false); show(data); }
+    const payload={key,message,id:trip?.id,revision:trip?.revision};
+    let run;
+    try {run=await api('/api/runs',payload)}
+    catch(e){
+      if(!(e instanceof TypeError)) throw e;
+      run=await api('/api/runs',payload);
+    }
+    if(request!==generation) return;
+    sessionStorage.setItem('agent:'+username,key);
+    await watch(run,request);
   } catch(e) {
-    if (request===generation) loading(false);
-    notify(e.message);
+    if(request===generation){loading(false);notify(e.message)}
   }
+}
+async function watch(run,request){
+  const key='agent:'+username,path='/api/runs/'+run.id;
+  el('cancel').onclick=async()=>{
+    try {await api(path,{},'DELETE')} catch(e){notify(e.message)}
+  };
+  while(request===generation){
+    if(['done','failed','cancelled'].includes(run.state)){
+      sessionStorage.removeItem(key);
+      loading(false);
+      if(run.state==='done'){
+        const result=await api('/api/trips/'+run.result);
+        if(request===generation) show(result);
+      } else notify(run.error||'Planning cancelled.');
+      return;
+    }
+    const label={queued:'Queued',running:'Planning your route',retry:'Planner unavailable · retry scheduled'};
+    const seconds=Math.max(0,Math.floor((Date.now()-Date.parse(run.created))/1000));
+    el('stage').textContent=label[run.state]+'　·　'+seconds+'s'+(run.attempt>1?'　·　Attempt '+run.attempt:'');
+    await new Promise(resolve=>setTimeout(resolve,1300));
+    if(request!==generation) return;
+    run=await api(path);
+  }
+}
+for(const city of ['Ooty','Munnar','Goa','Jaipur','Kyoto','Paris','Rome','Tokyo','London','Barcelona']){
+  el('destinations').append(button(city,()=>{
+    if(busy) return;
+    el('message').value=city+', 2 days, '+(['Ooty','Munnar','Goa','Jaipur'].includes(city)?'₹2500':'$60');
+    el('message').focus();
+  }));
 }
 el('chat').onsubmit=e=>{e.preventDefault();ask(el('message').value)};
 for (const [city,label,query] of [['Kyoto','Gardens & shrines','3 days nature $45'],['Paris','A taste of Paris','2 days food $40'],['Rome','Ancient wonders','3 days history $55']]) {
@@ -259,8 +333,19 @@ for (const text of ['More food','More nature','More culture','Make it free','Mak
 try {
   const data=await api('/api/me');
   session(data.username);
+  const key=username && sessionStorage.getItem('agent:'+username);
+  if(key){
+    loading(true);
+    const request=++generation;
+    watch({id:key,state:'queued',created:new Date()},request).catch(e=>{
+      if(request===generation){sessionStorage.removeItem('agent:'+username);loading(false);notify(e.message)}
+    });
+  }
   el('disclosure').textContent=(data.hosted?'Your trip requests and recent conversation are sent to OpenAI.':'Trip requests run on the local AI server.')+' AI can make mistakes.';
 } catch {notify('Cannot connect to your account. Please refresh.')}
 
 import { installShop } from './store.mjs';
 installShop({el,node,button,api,cap,signedIn:()=>!!username,login:()=>promptAuth('login')});
+
+import { walks } from './walks.mjs';
+walks({api,el,node,cap,button,signedIn:()=>!!username,login:()=>promptAuth('login'),city:()=>trip?.plan.state.city||'ooty'});

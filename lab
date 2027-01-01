@@ -2,5 +2,5 @@
 # Isolated project and database, compatible with the previous Mac edition.
 set -eu
 cd "$(dirname "$0")"
-export TRIPLOOM_AI_PORT="${TRIPLOOM_AI_PORT:-8092}"
-exec docker compose -p triploom-shop -f compose.yaml -f compose.mac.yaml "$@"
+export TRIPLOOM_AI_PORT="${TRIPLOOM_AI_PORT:-8093}"
+exec docker compose -p triploom-agent -f compose.yaml -f compose.mac.yaml "$@"

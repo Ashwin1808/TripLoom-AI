@@ -60,3 +60,50 @@ CREATE TABLE IF NOT EXISTS purchases (
 CREATE UNIQUE INDEX IF NOT EXISTS single_entitlement ON purchases(owner,sku,provider)
  WHERE status IN ('creating','pending','paid');
 CREATE INDEX IF NOT EXISTS purchase_history ON purchases(owner,created DESC);
+
+-- One durable inbox for all gateway replicas. No session cookies or provider secrets.
+CREATE TABLE IF NOT EXISTS agent_runs (
+  id uuid PRIMARY KEY,
+  owner uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  session_hash text NOT NULL,
+  payload jsonb NOT NULL,
+  carrier jsonb NOT NULL,
+  state text NOT NULL DEFAULT 'queued'
+    CHECK (state IN ('queued','running','retry','done','failed','cancelled')),
+  attempt integer NOT NULL DEFAULT 0,
+  available timestamptz NOT NULL DEFAULT now(),
+  created timestamptz NOT NULL DEFAULT now(),
+  result uuid REFERENCES trips ON DELETE CASCADE,
+  error text
+);
+CREATE INDEX IF NOT EXISTS runnable ON agent_runs(available,created)
+  WHERE state IN ('queued','retry','running');
+CREATE INDEX IF NOT EXISTS runs_by_owner ON agent_runs(owner,created DESC);
+
+-- Free community walks. A seat number is unique inside one departure.
+CREATE TABLE IF NOT EXISTS departures (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  city text NOT NULL,
+  title text NOT NULL,
+  starts timestamptz NOT NULL,
+  capacity smallint NOT NULL CHECK(capacity BETWEEN 1 AND 48),
+  UNIQUE(city,starts)
+);
+CREATE TABLE IF NOT EXISTS bookings (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  departure uuid NOT NULL REFERENCES departures,
+  owner uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  request_key uuid NOT NULL,
+  requested smallint,
+  seat smallint NOT NULL CHECK(seat BETWEEN 1 AND 48),
+  state text NOT NULL CHECK(state IN ('held','confirmed','expired','cancelled')),
+  expires timestamptz NOT NULL,
+  created timestamptz NOT NULL DEFAULT now(),
+  UNIQUE(owner,departure,request_key)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS seat_once ON bookings(departure,seat)
+  WHERE state IN ('held','confirmed');
+CREATE UNIQUE INDEX IF NOT EXISTS traveler_once ON bookings(departure,owner)
+  WHERE state IN ('held','confirmed');
+CREATE INDEX IF NOT EXISTS upcoming_departures ON departures(starts);
+CREATE INDEX IF NOT EXISTS traveler_bookings ON bookings(owner,created DESC);

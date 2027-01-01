@@ -1,5 +1,369 @@
 [
   {
+    "sku": "ooty",
+    "title": "Tea, lakes & hill walks",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Garden Road",
+        "name": "Government Botanical Garden",
+        "theme": "nature",
+        "usd": 2,
+        "note": "Start at the lower lawns before climbing to the fern house."
+      },
+      {
+        "area": "Garden Road",
+        "name": "Charing Cross tea break",
+        "theme": "food",
+        "usd": 2,
+        "note": "Ask for Nilgiri tea with a local bakery snack."
+      },
+      {
+        "area": "Garden Road",
+        "name": "St Stephen's Church exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "View the colonial architecture from the street and respect services."
+      },
+      {
+        "area": "Garden Road",
+        "name": "Garden Road market walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Browse stalls on foot. Purchases are extra."
+      },
+      {
+        "area": "Ooty Lake",
+        "name": "Ooty Lake boat ride",
+        "theme": "nature",
+        "usd": 6,
+        "note": "Confirm boat hire and life jacket rules at the counter. Skip boating during storms."
+      },
+      {
+        "area": "Ooty Lake",
+        "name": "Thread Garden",
+        "theme": "culture",
+        "usd": 2,
+        "note": "Look closely at the hand-wound artificial flowers."
+      },
+      {
+        "area": "Ooty Lake",
+        "name": "Lake Road stroll",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Use public pavements outside the ticketed boathouse."
+      },
+      {
+        "area": "Ooty Lake",
+        "name": "Ooty railway station frontage",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Admire the station from outside. A train ride needs a separate reservation."
+      },
+      {
+        "area": "Upper Bazaar",
+        "name": "Government Rose Garden",
+        "theme": "nature",
+        "usd": 2,
+        "note": "The terraced paths have steep sections. Flowering varies by season."
+      },
+      {
+        "area": "Upper Bazaar",
+        "name": "Upper Bazaar chocolate tasting",
+        "theme": "food",
+        "usd": 4,
+        "note": "Try locally made chocolate and check ingredients before tasting."
+      },
+      {
+        "area": "Upper Bazaar",
+        "name": "Ooty Municipal Market walk",
+        "theme": "food",
+        "usd": 0,
+        "note": "Walk the produce aisles. Food purchases cost extra."
+      },
+      {
+        "area": "Upper Bazaar",
+        "name": "Elk Hill neighbourhood walk",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Use public roads and allow extra time for the climb."
+      }
+    ]
+  },
+  {
+    "sku": "goa",
+    "title": "Beaches & old towns",
+    "paise": 16900,
+    "stops": [
+      {
+        "area": "Panaji",
+        "name": "Goan thali in Panaji",
+        "theme": "food",
+        "usd": 6,
+        "note": "Confirm seafood choices and daily rates before ordering."
+      },
+      {
+        "area": "Panaji",
+        "name": "Indian customs museum",
+        "theme": "culture",
+        "usd": 2,
+        "note": "Check the museum schedule before visiting."
+      },
+      {
+        "area": "Panaji",
+        "name": "Fontainhas heritage walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Respect residents and avoid photographing private doorways."
+      },
+      {
+        "area": "Panaji",
+        "name": "Mandovi promenade",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Walk along the public riverside path."
+      },
+      {
+        "area": "Old Goa",
+        "name": "Archaeological Museum",
+        "theme": "culture",
+        "usd": 4,
+        "note": "Check closing days before visiting."
+      },
+      {
+        "area": "Old Goa",
+        "name": "Old Goa bakery stop",
+        "theme": "food",
+        "usd": 2,
+        "note": "Ask for freshly baked local bread."
+      },
+      {
+        "area": "Old Goa",
+        "name": "Basilica of Bom Jesus",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Dress respectfully and avoid disturbing worship."
+      },
+      {
+        "area": "Old Goa",
+        "name": "Se Cathedral",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Leave time for the grounds and check access during services."
+      },
+      {
+        "area": "Bardez",
+        "name": "Goan fish curry lunch",
+        "theme": "food",
+        "usd": 7,
+        "note": "Ask the restaurant about the catch and price before ordering."
+      },
+      {
+        "area": "Bardez",
+        "name": "Mapusa snack tasting",
+        "theme": "food",
+        "usd": 3,
+        "note": "Look for local sweets and check allergens."
+      },
+      {
+        "area": "Bardez",
+        "name": "Candolim beach",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Follow lifeguard flags and avoid rough surf."
+      },
+      {
+        "area": "Bardez",
+        "name": "Sinquerim beach walk",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Check tides before approaching the rocky end."
+      }
+    ]
+  },
+  {
+    "sku": "jaipur",
+    "title": "Bazaars & palaces",
+    "paise": 15900,
+    "stops": [
+      {
+        "area": "Pink City",
+        "name": "Hawa Mahal interior",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Look through the lattice windows toward the bazaar."
+      },
+      {
+        "area": "Pink City",
+        "name": "Johari Bazaar kachori",
+        "theme": "food",
+        "usd": 2,
+        "note": "Ask about the filling and spice level."
+      },
+      {
+        "area": "Pink City",
+        "name": "Bapu Bazaar walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore the shopfronts. Shopping costs extra."
+      },
+      {
+        "area": "Pink City",
+        "name": "Tripolia Gate exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "View the gateway from a safe pedestrian spot."
+      },
+      {
+        "area": "Amer",
+        "name": "Amber Fort",
+        "theme": "culture",
+        "usd": 8,
+        "note": "Allow time for the uphill approach or arrange transport separately."
+      },
+      {
+        "area": "Amer",
+        "name": "Amer chai stop",
+        "theme": "food",
+        "usd": 2,
+        "note": "Order chai near the town square."
+      },
+      {
+        "area": "Amer",
+        "name": "Maota Lake view",
+        "theme": "nature",
+        "usd": 0,
+        "note": "View the lake from public land near the approach road."
+      },
+      {
+        "area": "Amer",
+        "name": "Amer village walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Stay on public lanes around the old havelis."
+      },
+      {
+        "area": "Central Jaipur",
+        "name": "Albert Hall Museum",
+        "theme": "culture",
+        "usd": 6,
+        "note": "Confirm photography rules before entering."
+      },
+      {
+        "area": "Central Jaipur",
+        "name": "Masala chai near Statue Circle",
+        "theme": "food",
+        "usd": 2,
+        "note": "Try a roadside tea stall after the walk."
+      },
+      {
+        "area": "Central Jaipur",
+        "name": "Central Park",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Use the walking loop during cooler hours."
+      },
+      {
+        "area": "Central Jaipur",
+        "name": "Patrika Gate exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Look up at the painted ceilings and leave space for others."
+      }
+    ]
+  },
+  {
+    "sku": "munnar",
+    "title": "Spices & tea gardens",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Old Munnar",
+        "name": "Blossom Hydel Park",
+        "theme": "nature",
+        "usd": 2,
+        "note": "Confirm entry at the park gate after heavy rain."
+      },
+      {
+        "area": "Old Munnar",
+        "name": "Old Munnar tea stall",
+        "theme": "food",
+        "usd": 2,
+        "note": "Ask about locally grown tea and cardamom."
+      },
+      {
+        "area": "Old Munnar",
+        "name": "Muthirappuzha bridge view",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Stay on the public walkway away from traffic."
+      },
+      {
+        "area": "Old Munnar",
+        "name": "CSI Christ Church exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Observe the stone church from the public road."
+      },
+      {
+        "area": "Munnar town",
+        "name": "Tea Museum",
+        "theme": "culture",
+        "usd": 4,
+        "note": "Confirm the demonstration schedule before leaving town."
+      },
+      {
+        "area": "Munnar town",
+        "name": "Munnar spice tasting",
+        "theme": "food",
+        "usd": 3,
+        "note": "Ask vendors about ingredients and prices first."
+      },
+      {
+        "area": "Munnar town",
+        "name": "Munnar market",
+        "theme": "food",
+        "usd": 0,
+        "note": "Browse spice stalls without budgeting for purchases."
+      },
+      {
+        "area": "Munnar town",
+        "name": "Mount Carmel Church frontage",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Keep entrances clear during services."
+      },
+      {
+        "area": "Mattupetty road",
+        "name": "Kundala lake pedal boat",
+        "theme": "nature",
+        "usd": 6,
+        "note": "Check water conditions before renting a boat."
+      },
+      {
+        "area": "Mattupetty road",
+        "name": "Mattupetty tea break",
+        "theme": "food",
+        "usd": 2,
+        "note": "Buy a hot drink near the public viewing area."
+      },
+      {
+        "area": "Mattupetty road",
+        "name": "Mattupetty reservoir viewpoint",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Use designated roadside viewpoints away from the dam structure."
+      },
+      {
+        "area": "Mattupetty road",
+        "name": "Tea hill roadside views",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Stay on public roads and avoid entering private estates."
+      }
+    ]
+  },
+  {
     "sku": "kyoto",
     "title": "Gardens & tea houses",
     "paise": 24900,

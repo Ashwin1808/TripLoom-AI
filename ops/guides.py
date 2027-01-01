@@ -6,6 +6,8 @@ catalog = root/'catalog'
 tips = json.loads((catalog/'tips.json').read_text())
 packs = []
 for city,price,title in [
+    ('ooty',149,'Tea, lakes & hill walks'), ('goa',169,'Beaches & old towns'),
+    ('jaipur',159,'Bazaars & palaces'), ('munnar',149,'Spices & tea gardens'),
     ('kyoto',249,'Gardens & tea houses'), ('paris',199,'Cafés & galleries'),
     ('rome',229,'Piazzas & ruins'), ('tokyo',279,'Markets & shrines'),
     ('london',189,'Parks & museums'), ('barcelona',219,'Art & the coast')]:

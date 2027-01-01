@@ -22,7 +22,7 @@ def download(user,path,status):
 
 try:
     state=alice.call('/api/shop')
-    assert state['inbox'] and state['provider']=='sandbox' and len(state['guides'])==6
+    assert state['inbox'] and state['provider']=='sandbox' and len(state['guides'])==10
     q=alice.call('/api/shop/ask',{'question':'Which garden can I visit in Kyoto?'})
     print(q)
     assert q['sku']=='kyoto' and q['generated'] and '#' in q['source']
@@ -30,7 +30,7 @@ try:
     def challenge():
         cid=alice.call('/api/shop/code',{'sku':'kyoto','email':'guest@example.test'})['id']
         return dict(id=cid,code=subprocess.check_output(
-            ['docker','exec',os.environ.get('WEB_CONTAINER','triploom-shop-web-1'),'cat','/tmp/otp-'+cid],text=True).strip())
+            ['docker','exec',os.environ.get('WEB_CONTAINER','triploom-agent-web-1'),'cat','/tmp/otp-'+cid],text=True).strip())
     payload=challenge()
     verify='/api/shop/verify'
     for _ in range(5):

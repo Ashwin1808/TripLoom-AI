@@ -109,3 +109,47 @@ a{color:inherit;text-underline-offset:3px;text-decoration-color:#a3bbb2}
 #store code,.recommendation:not(:empty){display:block;overflow-wrap:anywhere;background:white;padding:15px;border-radius:12px;margin:12px 0}
 #shopError{color:#993b26}.back{margin-bottom:20px}
 @media(max-width:550px){header{width:95%;gap:4px}.tools{gap:6px;flex-wrap:wrap;justify-content:flex-end}.tools .primary{padding:10px}.tools .outline{padding:6px}.brand{font-size:19px}#store{padding:18px}}
+/* Agent workspace */
+body{background:#f7f6f0;color:#152e2a}
+header,main{width:min(1190px,92%)}
+.hero{position:relative;background:linear-gradient(90deg,#092f31ed,#0c343477 48%,#081c2405 90%),url(lake.jpg) 50% 56%/cover;justify-items:start;text-align:left;min-height:430px;padding:46px 5%;border-radius:22px}
+.hero h1{font-size:clamp(49px,6vw,86px);line-height:1.01;letter-spacing:-.05em}
+.hero h1 em{color:#ffe0a1;font-weight:400}
+.badge{font-size:11px;letter-spacing:2px;font-weight:bold;margin-bottom:20px}
+.hero p{margin:18px 0 24px;font-size:17px}
+.hero .search{border-radius:15px;padding:8px 8px 8px 22px;width:min(620px,100%)}
+.hero .search button{background:#edb45e;color:#192f26;border-radius:10px}
+#destinations{display:flex;gap:8px;overflow-x:auto;padding:17px 1px 5px}
+#destinations button{border-radius:22px;background:#fff;border:1px solid #d8ded8;font-size:14px;padding:10px 18px;flex:1}
+#destinations button:hover{background:#184e42;color:white}
+#running{background:#123f37;color:white;display:flex;align-items:center;gap:13px;position:sticky;top:8px;z-index:4;border-radius:14px;padding:18px 22px;margin-bottom:12px}
+#running:before{content:'';border:2px solid #ffffff50;border-top-color:#f7ce7f;width:17px;height:17px;border-radius:100%;animation:spin 1s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+#cancel{margin-left:auto;text-decoration:underline}
+#compare details{background:#f7ebd1;padding:1px 20px;border-radius:14px;margin-top:12px}
+#compare p,#evidence p{margin:9px 0;line-height:1.5;font-size:14px}
+#compare button{margin:10px 0 18px}
+#trail{border-top:1px solid #e5e9e3;margin-top:10px;color:#23594f}
+#evidence small{color:#50655e}
+summary{font-weight:600}
+.directions{float:right;font-size:13px;color:#1d6453}
+article p{margin-bottom:5px}
+article b{white-space:nowrap}
+article h3{font-size:27px}
+@media(max-width:700px){.hero{padding:28px 18px;min-height:390px}.hero h1{font-size:clamp(36px,9vw,55px)}.hero p{font-size:15px}.hero small{font-size:11px;max-width:100%}.hero .search{padding-left:12px}.badge{font-size:10px}.row h2{font-size:26px}.tools{gap:7px}#running{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#running:before{animation:none}}
+#walks{max-width:min(94%,480px);background:#fbfaf5}
+#closeWalks{font-size:28px}
+#walkBody select{width:100%;padding:13px 10px;border:1px solid #bdc9bd;background:white;border-radius:10px;color:inherit;margin:0 0 24px;font-size:15px}
+#walkBody h2{margin-bottom:8px}
+#walkBody small{display:block;color:#627167;margin-top:22px}
+#walkBody .back,#walkBody .danger{display:block;margin:16px auto;text-align:center}
+#walkNotice{color:#9f321b}
+#tour{margin-top:18px}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.seats button{border:1px solid #31715c;background:#e8f1e8;font-weight:bold;padding:16px 0;border-radius:14px 14px 6px 6px}
+.seats .taken{background:#e8e6e2;color:#65645f;border-color:transparent;text-decoration:line-through}
+.seats .mine,.seats button:enabled:hover{background:#145949;color:white;opacity:1}
+.seats button:disabled{cursor:default}
+.walkStatus{text-align:center;padding:12px;border-radius:10px;background:#f8e8bf}
+@media(max-width:525px){header{height:auto;margin:14px auto;flex-wrap:wrap}.tools{gap:9px}.tools .primary{padding:8px 10px}.brand{font-size:21px}.tools button{font-size:12px}}

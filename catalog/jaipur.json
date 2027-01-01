@@ -1,0 +1,68 @@
+{
+  "Pink City": [
+    [
+      "Hawa Mahal interior",
+      "culture",
+      5
+    ],
+    [
+      "Johari Bazaar kachori",
+      "food",
+      2
+    ],
+    [
+      "Bapu Bazaar walk",
+      "culture",
+      0
+    ],
+    [
+      "Tripolia Gate exterior",
+      "culture",
+      0
+    ]
+  ],
+  "Amer": [
+    [
+      "Amber Fort",
+      "culture",
+      8
+    ],
+    [
+      "Amer chai stop",
+      "food",
+      2
+    ],
+    [
+      "Maota Lake view",
+      "nature",
+      0
+    ],
+    [
+      "Amer village walk",
+      "culture",
+      0
+    ]
+  ],
+  "Central Jaipur": [
+    [
+      "Albert Hall Museum",
+      "culture",
+      6
+    ],
+    [
+      "Masala chai near Statue Circle",
+      "food",
+      2
+    ],
+    [
+      "Central Park",
+      "nature",
+      0
+    ],
+    [
+      "Patrika Gate exterior",
+      "culture",
+      0
+    ]
+  ]
+}

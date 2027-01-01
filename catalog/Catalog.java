@@ -33,7 +33,7 @@ class Catalog {
     public static void main(String[] args) throws Exception {
         Map<String,byte[]> routes = new HashMap<>();
         routes.put("/healthz","ok".getBytes(UTF_8));
-        for (String city : List.of("kyoto","rome","paris","tokyo","london","barcelona")) {
+        for (String city : List.of("kyoto","rome","paris","tokyo","london","barcelona","ooty","jaipur","munnar","goa")) {
             var data = Files.readAllBytes(Path.of("catalog",city+".json"));
             routes.put("/cities/"+city,data);
         }

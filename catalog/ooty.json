@@ -1,0 +1,68 @@
+{
+  "Garden Road": [
+    [
+      "Government Botanical Garden",
+      "nature",
+      2
+    ],
+    [
+      "Charing Cross tea break",
+      "food",
+      2
+    ],
+    [
+      "St Stephen's Church exterior",
+      "culture",
+      0
+    ],
+    [
+      "Garden Road market walk",
+      "culture",
+      0
+    ]
+  ],
+  "Ooty Lake": [
+    [
+      "Ooty Lake boat ride",
+      "nature",
+      6
+    ],
+    [
+      "Thread Garden",
+      "culture",
+      2
+    ],
+    [
+      "Lake Road stroll",
+      "nature",
+      0
+    ],
+    [
+      "Ooty railway station frontage",
+      "culture",
+      0
+    ]
+  ],
+  "Upper Bazaar": [
+    [
+      "Government Rose Garden",
+      "nature",
+      2
+    ],
+    [
+      "Upper Bazaar chocolate tasting",
+      "food",
+      4
+    ],
+    [
+      "Ooty Municipal Market walk",
+      "food",
+      0
+    ],
+    [
+      "Elk Hill neighbourhood walk",
+      "nature",
+      0
+    ]
+  ]
+}

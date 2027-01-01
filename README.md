@@ -1,12 +1,12 @@
 # Triploom · AI travel planner and DevOps platform
 
-**New commerce lab** · Start with [SHOP.md](SHOP.md) for the Mac launcher on port 8092, checkout OTP, Razorpay test links, digital guides, retrieval and the million-event SQL exercise. The standard planner setup below uses a separate project.
+**New commerce lab** · Start with [SHOP.md](SHOP.md) for the Mac launcher on port 8093, checkout OTP, Razorpay test links, digital guides, retrieval and the million-event SQL exercise. The standard planner setup below uses a separate project.
 
 [Local SRE lab](PLATFORM.md) · [Measured results](evidence/README.md) · [AWS guide](infra/aws/README.md) · [30-day learning plan](LEARN.md)
 
 Create an account, ask for a short city trip, adjust it in chat and pick it up on another device by signing in to the same deployment. Each saved plan includes two stops per day, a per-person activity budget, map links and a dated forecast when available.
 
-**Scope.** Triploom covers Paris, Kyoto, Rome, Tokyo, London and Barcelona for 1–3 days. The catalog contains 72 curated activities and practical notes. USD amounts are estimates. Airfare, lodging and any unlisted meals are excluded. The app does not process bookings or fetch live ticket prices. AI can be inaccurate, especially with complex requests. Verify costs, access and opening times before you travel.
+**Scope.** Triploom covers Ooty, Jaipur, Goa, Munnar, Paris, Kyoto, Rome, Tokyo, London and Barcelona for 1–3 days. The catalog contains 120 curated activities and practical notes. USD amounts are estimates. Airfare, lodging and any unlisted meals are excluded. The app does not process bookings or fetch live ticket prices. AI can be inaccurate, especially with complex requests. Verify costs, access and opening times before you travel.
 
 ## First run
 
@@ -83,7 +83,7 @@ Use a local test stack. These commands use disposable accounts and live local in
     python3 tests/check.py
     python3 tests/load.py
 
-The first command feeds the route checks into the planner container in a POSIX shell. In PowerShell use `Get-Content -Raw tests/routes.py | docker compose exec -T planner python -`. The suite covers 288 route combinations. The integration test checks sign-in, cross-account isolation, revocation, one-time recovery, budgets, stored chat, stale updates and deletion. The load script measures five sequential generations. It is a latency smoke test. A separate capacity exercise is in [LEARN.md](LEARN.md).
+The first command feeds the route checks into the planner container in a POSIX shell. In PowerShell use `Get-Content -Raw tests/routes.py | docker compose exec -T planner python -`. The suite covers 480 route combinations. The integration test checks sign-in, cross-account isolation, revocation, one-time recovery, budgets, stored chat, stale updates and deletion. The load script measures five sequential generations. It is a latency smoke test. A separate capacity exercise is in [LEARN.md](LEARN.md).
 
 For browser checks, install Playwright in a Python virtual environment, then run `python -m playwright install chromium` and `python tests/browser.py`. CHROMIUM can point to an installed Chromium executable. Use BASE_URL to override the default test address http://127.0.0.1:8080. The GitHub Actions workflow builds the stack, runs route checks and exercises the real local model on push or pull request.
 

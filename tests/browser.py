@@ -39,7 +39,7 @@ with sync_playwright() as playwright:
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     capture("Mobile")
     page.locator("#profile").click()
-    page.locator("summary").click()
+    page.locator("#account summary").click()
     page.locator("#remove input").fill(password)
     page.locator("#remove button").click()
     page.locator("#login").wait_for()

@@ -116,3 +116,5 @@ export function routes(app) {
     return {ok:true};
   });
 }
+
+export const sessionHash = req=>digest(token(req));
