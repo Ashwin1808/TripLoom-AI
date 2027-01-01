@@ -71,6 +71,14 @@ export function registerRuns(app,auth,{validate,charge,generate,save}) {
     try {
       if(attempt>3) fail(409,'Worker restart limit reached. Submit again.');
       await checkSession(db);
+      // A dead network can take the entire generation timeout. Bound the preflight separately.
+      try {
+        const live=await fetch(process.env.PLANNER_URL+'/healthz',{signal:AbortSignal.timeout(2500)});
+        await live.body?.cancel();
+        if(!live.ok) throw Error();
+      } catch {
+        fail(503,'The planner is offline. Check its health and try again.');
+      }
       const result=await generate(owner,payload,id,run.carrier);
       const committed=await transaction(async c=>{
         const active=await c.query("SELECT id FROM agent_runs WHERE id=$1 AND attempt=$2 AND state='running' FOR UPDATE",[id,attempt]);
