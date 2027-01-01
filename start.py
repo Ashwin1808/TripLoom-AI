@@ -1,0 +1,135 @@
+"""Start the local Triploom cinema stack, or verify an existing instance."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from urllib.request import ProxyHandler, build_opener, HTTPRedirectHandler
+
+ROOT = Path(__file__).resolve().parent
+PROJECT = "triploom-agent"
+PORT = int(os.environ.get("TRIPLOOM_AI_PORT", "8093"))
+URL = f"http://localhost:{PORT}"
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+LOCAL = build_opener(ProxyHandler({}), NoRedirect())
+
+
+def run(*args, capture=False):
+    result = subprocess.run(args, cwd=ROOT, check=True, text=True,
+                            stdout=subprocess.PIPE if capture else None)
+    return result.stdout.strip() if capture else None
+
+
+def read(path):
+    with LOCAL.open(f"http://127.0.0.1:{PORT}" + path, timeout=8) as response:
+        return response.read()
+
+
+def check():
+    # Match this checkout's actual assets. A green V2 readiness check isn't enough.
+    for path in ["index.html", "site.css", "boxoffice.mjs", "client.mjs"]:
+        if read("/" if path == "index.html" else "/" + path) != (ROOT / "web" / path).read_bytes():
+            raise ValueError(f"Running {path} differs from this V3 checkout.")
+    health = json.loads(read("/readyz"))
+    if health.get("ok") is not True or health.get("hosted") is not False:
+        raise ValueError("Local inference is unavailable or hosted inference is enabled.")
+    data = json.loads(read("/api/cinema?city=chennai&day=1"))
+    if len(data["cities"]) != 22 or len(data["shows"]) != 16 or not data["training"]:
+        raise ValueError("Expected the V3 practice catalog with 22 cities and 16 Chennai screenings.")
+    print(f"PASS  Triploom V3 cinema  |  {health['model']} (local)  |  22 cities  |  16 Chennai screenings")
+    print(f"Open {URL}")
+
+
+def check_docker():
+    if not shutil.which("docker"):
+        raise SystemExit("Install and open Docker Desktop, then retry.")
+    run("docker", "info", "--format", "{{.ServerVersion}}", capture=True)
+    version = run("docker", "compose", "version", "--short", capture=True)
+    numbers = re.match(r"v?(\d+)\.(\d+)\.(\d+)", version)
+    if not numbers or tuple(map(int, numbers.groups())) < (2, 24, 4):
+        raise SystemExit("Update Docker Desktop to get Compose 2.24.4+.")
+    directories = run("docker", "ps", "-a", "--filter", f"label=com.docker.compose.project={PROJECT}",
+                      "--format", '{{.Label "com.docker.compose.project.working_dir"}}', capture=True)
+    for directory in directories.splitlines():
+        if directory and Path(directory).resolve() != ROOT:
+            raise SystemExit(f"V3 already has containers in {directory}. Keep that folder and its .env. "
+                             "To check a running V3, use python3 start.py --check.")
+    volumes = run("docker", "volume", "ls", "-q", capture=True).splitlines()
+    if PROJECT + "_pgdata" in volumes and not (ROOT / ".env").is_file():
+        raise SystemExit("Existing V3 database found. Restore the matching V3 .env privately before startup.")
+    with socket.socket() as s:
+        try:
+            s.bind(("127.0.0.1", PORT))
+        except OSError:
+            bound = run("docker", "ps", "--filter", f"label=com.docker.compose.project={PROJECT}",
+                        "--filter", "label=com.docker.compose.service=web", "--format", "{{.Ports}}",
+                        capture=True)
+            if f":{PORT}->8080/" not in bound:
+                raise SystemExit(f"Port {PORT} is in use. Try python3 start.py --check or "
+                                 "TRIPLOOM_AI_PORT=8094 python3 start.py.")
+
+
+def reuse_weights():
+    target = ROOT / "models/qwen.gguf"
+    if target.exists():
+        return
+    for directory in ("Downloads/TripLoom-AI", "Downloads/triploom", "DevOps/triploom-app", "DevOps/triploom-v3"):
+        original = Path.home() / directory / "models/qwen.gguf"
+        if original.is_file() and original.stat().st_size == 986048768:
+            target.parent.mkdir(exist_ok=True)
+            print("Reusing your existing Qwen weights. Setup will verify the checksum.", flush=True)
+            shutil.copyfile(original, target)
+            return
+
+
+def start():
+    # A matching running lab can be reused without changing credentials.
+    try:
+        check()
+        return
+    except (OSError, ValueError, KeyError):
+        pass
+    check_docker()
+    options = (ROOT / ".env").read_text().splitlines() if (ROOT / ".env").exists() else []
+    if "AI_PROVIDER=openai" in options or os.getenv("AI_PROVIDER", "local") != "local":
+        raise SystemExit("This launcher is for local inference. Check AI_PROVIDER in your environment and .env.")
+    large = "LOCAL_FILE=qwen7b.gguf" in options
+    if not large:
+        reuse_weights()
+    run(sys.executable, "setup.py", *(["--large"] if large else []))
+    run("sh", "lab", "up", "--build", "--wait")
+    run("sh", "lab", "ps")
+    for attempt in range(10):
+        try:
+            check()
+            return
+        except OSError:
+            if attempt == 9:
+                raise
+            time.sleep(2)
+
+
+if __name__ == "__main__":
+    if not 1 <= PORT <= 65535:
+        raise SystemExit("TRIPLOOM_AI_PORT must be between 1 and 65535.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check the running app without changing anything")
+    args = parser.parse_args()
+    try:
+        check() if args.check else start()
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+        print(f"Startup check failed. {error}", file=sys.stderr)
+        print("Check Docker Desktop, then run sh lab ps -a and sh lab logs --tail=30 web planner catalog.",
+              file=sys.stderr)
+        sys.exit(1)

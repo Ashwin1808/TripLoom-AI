@@ -1,2 +1,0 @@
-Standby served a complete itinerary in 6.69 seconds
-Primary healthy
