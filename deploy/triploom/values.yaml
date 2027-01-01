@@ -58,3 +58,4 @@ keda:
   enabled: false
   prometheus: http://prometheus-operated.monitoring.svc:9090
   targetRps: 5
+digests: {}

@@ -12,6 +12,6 @@ spec:
     - type: prometheus
       metadata:
         serverAddress: {{ .Values.keda.prometheus | quote }}
-        query: 'sum(rate(triploom_requests_total{namespace="{{ .Release.Namespace }}",route="/api/chat",status!~"4.."}[2m])) or vector(0)'
+        query: 'sum(rate(triploom_requests_total{namespace="{{ .Release.Namespace }}",method="POST",route=~"/api/(chat|runs|cinema/ask|shop/ask)",status!~"4.."}[2m])) or vector(0)'
         threshold: {{ .Values.keda.targetRps | quote }}
 {{- end }}

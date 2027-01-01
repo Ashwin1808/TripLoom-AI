@@ -19,7 +19,7 @@ jobs:
           terraform -chdir=infra/aws validate
           terraform -chdir=infra/aws test
           helm lint deploy/triploom
-          helm template triploom deploy/triploom -f deploy/eks.yaml --set origin=https://lab.example.org,ingress.certificate=test >/dev/null
+          bash ops/gitops-check.sh
       - name: Scan tracked sources for secrets and vulnerable dependencies
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -30,7 +30,7 @@ jobs:
           ignore-unfixed: true
   cluster:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 42
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4
@@ -53,3 +53,6 @@ jobs:
       - name: Verify Argo CD drift correction against this public revision
         if: github.event_name == 'push' && github.repository == 'Ashwin1808/TripLoom-AI' && github.ref == 'refs/heads/triploom-agent'
         run: bash ops/argo-kind.sh
+      - name: Verify Prometheus scrape, rules and Grafana deployment
+        if: github.event_name == 'push' && github.repository == 'Ashwin1808/TripLoom-AI' && github.ref == 'refs/heads/triploom-agent'
+        run: bash ops/monitor-kind.sh

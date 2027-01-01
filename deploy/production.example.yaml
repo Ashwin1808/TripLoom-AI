@@ -1,6 +1,4 @@
 # Public configuration only. Copy as production.yaml in the GitOps repository.
-registry: "123456789012.dkr.ecr.ap-south-1.amazonaws.com/"
-tag: "REPLACE_WITH_SIGNED_COMMIT_SHA"
 origin: "https://trip.example.org"
 databaseHost: "REPLACE_WITH_TERRAFORM_POSTGRES_HOST"
 ingress:

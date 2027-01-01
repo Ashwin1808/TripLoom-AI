@@ -46,7 +46,7 @@ spec:
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
-metadata: {name: triploom, labels: {project: triploom}}
+metadata: {name: triploom, labels: {project: triploom, release: monitoring}}
 spec:
   selector:
     matchExpressions: [{key: app, operator: In, values: [web, planner]}]

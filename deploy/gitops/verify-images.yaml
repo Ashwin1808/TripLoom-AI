@@ -17,7 +17,7 @@ spec:
                 matchLabels:
                   project: triploom
       verifyImages:
-        - imageReferences: ["*/triploom-web:*", "*/triploom-planner:*", "*/triploom-catalog:*"]
+        - imageReferences: ["*/triploom-web@sha256:*", "*/triploom-planner@sha256:*", "*/triploom-catalog@sha256:*", "*/triploom-web:*", "*/triploom-planner:*", "*/triploom-catalog:*"]
           required: true
           mutateDigest: true
           verifyDigest: true

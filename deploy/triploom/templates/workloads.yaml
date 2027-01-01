@@ -2,7 +2,14 @@
 {{- if and .Values.production (or .Values.localDatabase (eq .Values.model "local") (not .Values.databaseCA) (not (hasPrefix "https://" .Values.origin))) }}
 {{ fail "Production needs HTTPS, an external database with CA and hosted or GPU inference." }}
 {{- end }}
+{{- if and .Values.production (not (regexMatch "^[0-9]{12}[.]dkr[.]ecr[.][a-z0-9-]+[.]amazonaws[.]com/$" .Values.registry)) }}
+{{ fail "Use a private ECR registry in production." }}
+{{- end }}
 {{- range $name, $svc := .Values.services }}
+{{- $digest := index $.Values.digests $name | default "" }}
+{{- if and $.Values.production (not (regexMatch "^sha256:[0-9a-f]{64}$" $digest)) }}
+{{ fail (printf "Missing or invalid digest for %s" $name) }}
+{{- end }}
 ---
 apiVersion: v1
 kind: Service
@@ -48,7 +55,7 @@ spec:
             matchLabels: {app: {{ $name }}}
       containers:
         - name: {{ $name }}
-          image: "{{ $.Values.registry }}triploom-{{ $name }}:{{ $.Values.tag }}"
+          image: "{{ $.Values.registry }}triploom-{{ $name }}{{ if $digest }}@{{ $digest }}{{ else }}:{{ $.Values.tag }}{{ end }}"
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
