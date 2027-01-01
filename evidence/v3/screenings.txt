@@ -1,0 +1,23 @@
+PASS ooty 112 showings verified
+PASS munnar 112 showings verified
+PASS goa 112 showings verified
+PASS jaipur 112 showings verified
+PASS bengaluru 112 showings verified
+PASS chennai 112 showings verified
+PASS mumbai 112 showings verified
+PASS delhi 112 showings verified
+PASS hyderabad 112 showings verified
+PASS kochi 112 showings verified
+PASS kolkata 112 showings verified
+PASS pune 112 showings verified
+PASS coimbatore 112 showings verified
+PASS mysuru 112 showings verified
+PASS madurai 112 showings verified
+PASS ahmedabad 112 showings verified
+PASS paris 112 showings verified
+PASS rome 112 showings verified
+PASS london 112 showings verified
+PASS barcelona 112 showings verified
+PASS kyoto 112 showings verified
+PASS tokyo 112 showings verified
+PASS 2,464 distinct screenings, matching seats, date, title, price and capacity
