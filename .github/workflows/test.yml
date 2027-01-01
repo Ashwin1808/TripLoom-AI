@@ -1,5 +1,5 @@
 name: Triploom integration
-on: [push, pull_request]
+on: [push, pull_request, workflow_call]
 permissions:
   contents: read
 jobs:
@@ -9,12 +9,30 @@ jobs:
     env:
       WEATHER: "off"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: python3 setup.py
       - run: docker compose up --build --wait
       - run: docker compose exec -T planner python - < tests/routes.py
       - run: python3 tests/check.py
+      - run: python3 tests/agent.py
+      - run: WEB_CONTAINER=$(docker compose ps -q web) python3 tests/shop.py
+      - run: docker compose exec -T web node --input-type=module < tests/provider-flow.mjs
       - if: failure() && hashFiles('.env') != ''
         run: docker compose logs --tail=40 web planner catalog
       - if: always() && hashFiles('.env') != ''
         run: docker compose down
+  last-seat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ORIGIN: http://localhost:8080
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: python3 setup.py --hosted
+      - name: Exercise reservations without depending on inference
+        run: |
+          docker compose up -d --build web
+          curl --retry 16 --retry-connrefused --retry-delay 2 -fsS http://localhost:8080/serving
+          python3 tests/drop.py
+      - if: failure() && hashFiles('.env') != ''
+        run: docker compose logs --tail=30 web
