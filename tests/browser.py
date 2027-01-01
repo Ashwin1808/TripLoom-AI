@@ -10,6 +10,7 @@ with sync_playwright() as playwright:
     page.on("pageerror", lambda error: print("Page error", error))
     page.on("console", lambda msg: print(msg.text[:100]) if msg.type=="error" else None)
     page.goto(os.getenv("BASE_URL", "http://127.0.0.1:8080"))
+    page.click("#travel")
     page.locator("#disclosure").wait_for()
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     def capture(name):
@@ -31,6 +32,7 @@ with sync_playwright() as playwright:
     assert page.locator('#title').inner_text() == 'Paris · 2 days'
     page.set_viewport_size({"width":390,"height":844})
     page.reload()
+    page.click("#travel")
     page.locator("#saved").click()
     page.locator(".trip").first.click()
     page.locator("article").first.wait_for()

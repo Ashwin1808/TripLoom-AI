@@ -1,0 +1,68 @@
+{
+  "Temple quarter": [
+    [
+      "Meenakshi Temple tower view",
+      "culture",
+      0
+    ],
+    [
+      "East Masi Street walk",
+      "culture",
+      0
+    ],
+    [
+      "Thirumalai Nayakkar Palace",
+      "culture",
+      5
+    ],
+    [
+      "Madurai jigarthanda",
+      "food",
+      3
+    ]
+  ],
+  "Tallakulam": [
+    [
+      "Gandhi Memorial Museum exterior",
+      "culture",
+      0
+    ],
+    [
+      "Tamukkam Grounds frontage",
+      "culture",
+      0
+    ],
+    [
+      "Tallakulam idli breakfast",
+      "food",
+      3
+    ],
+    [
+      "Tallakulam café",
+      "food",
+      3
+    ]
+  ],
+  "Teppakulam": [
+    [
+      "Vandiyur tank promenade",
+      "nature",
+      0
+    ],
+    [
+      "Vandiyur temple exterior",
+      "culture",
+      0
+    ],
+    [
+      "Teppakulam snack stop",
+      "food",
+      3
+    ],
+    [
+      "Vandiyur evening tea",
+      "food",
+      3
+    ]
+  ]
+}

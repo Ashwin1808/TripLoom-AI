@@ -1,0 +1,68 @@
+{
+  "Old Ahmedabad": [
+    [
+      "Bhadra Fort exterior",
+      "culture",
+      0
+    ],
+    [
+      "Teen Darwaza walk",
+      "culture",
+      0
+    ],
+    [
+      "Manek Chowk dinner",
+      "food",
+      3
+    ],
+    [
+      "Old City farsan",
+      "food",
+      3
+    ]
+  ],
+  "Sabarmati": [
+    [
+      "Sabarmati Riverfront",
+      "nature",
+      0
+    ],
+    [
+      "Gandhi Ashram grounds",
+      "culture",
+      0
+    ],
+    [
+      "Riverfront cycling",
+      "nature",
+      5
+    ],
+    [
+      "Ashram Road thali",
+      "food",
+      3
+    ]
+  ],
+  "Kankaria": [
+    [
+      "Kankaria Lake entrance view",
+      "nature",
+      0
+    ],
+    [
+      "Maninagar market walk",
+      "culture",
+      0
+    ],
+    [
+      "Kankaria Lakefront",
+      "nature",
+      5
+    ],
+    [
+      "Maninagar chai",
+      "food",
+      3
+    ]
+  ]
+}

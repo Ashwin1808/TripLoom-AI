@@ -323,10 +323,10 @@ async function watch(run,request){
     run=await api(path);
   }
 }
-for(const city of ['Ooty','Munnar','Goa','Jaipur','Kyoto','Paris','Rome','Tokyo','London','Barcelona']){
+for(const city of (await api('/api/destinations').catch(()=>[])).map(cap)){
   el('destinations').append(button(city,()=>{
     if(busy) return;
-    el('message').value=city+', 2 days, '+(['Ooty','Munnar','Goa','Jaipur'].includes(city)?'₹2500':'$60');
+    el('message').value=city+', 2 days, '+(['Tokyo','Kyoto','Paris','London','Rome','Barcelona'].includes(city)?'$60':'₹2500');
     el('message').focus();
   }));
 }

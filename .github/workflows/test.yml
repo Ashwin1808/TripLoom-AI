@@ -18,6 +18,35 @@ jobs:
       - run: WITH_MODEL=1 python3 tests/cinema.py
       - run: WEB_CONTAINER=$(docker compose ps -q web) python3 tests/shop.py
       - run: docker compose exec -T web node --input-type=module < tests/provider-flow.mjs
+      - name: Tag the exact integration images for local scans
+        run: |
+          for service in web planner catalog; do
+            docker tag "$(docker compose images -q "$service" | head -1)" "triploom-$service:scan"
+          done
+      - name: Check web image for fixable high and critical vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: triploom-web:scan
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Check planner image for fixable high and critical vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: triploom-planner:scan
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Check catalog image for fixable high and critical vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: triploom-catalog:scan
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
       - if: failure() && hashFiles('.env') != ''
         run: docker compose logs --tail=40 web planner catalog
       - if: always() && hashFiles('.env') != ''

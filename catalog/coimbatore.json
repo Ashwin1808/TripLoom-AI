@@ -1,0 +1,68 @@
+{
+  "Town Hall": [
+    [
+      "Ukkadam Periyakulam lakefront",
+      "nature",
+      0
+    ],
+    [
+      "Oppanakara Street walk",
+      "culture",
+      0
+    ],
+    [
+      "Town Hall sweets",
+      "food",
+      3
+    ],
+    [
+      "Ukkadam breakfast",
+      "food",
+      3
+    ]
+  ],
+  "Race Course": [
+    [
+      "Race Course walking path",
+      "nature",
+      0
+    ],
+    [
+      "Coimbatore Arts College Road walk",
+      "nature",
+      0
+    ],
+    [
+      "Gedee Car Museum",
+      "culture",
+      5
+    ],
+    [
+      "Race Course coffee",
+      "food",
+      3
+    ]
+  ],
+  "RS Puram": [
+    [
+      "Bharathi Park",
+      "nature",
+      0
+    ],
+    [
+      "DB Road walk",
+      "nature",
+      0
+    ],
+    [
+      "RS Puram dosa",
+      "food",
+      3
+    ],
+    [
+      "DB Road bakery",
+      "food",
+      3
+    ]
+  ]
+}

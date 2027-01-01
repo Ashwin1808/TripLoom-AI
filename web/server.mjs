@@ -92,12 +92,15 @@ app.delete('/api/trips/:id',auth,async req=>{
   if (!rowCount) fail(404,'Trip not found.');
   return {ok:true};
 });
+const destinations=new Set(JSON.parse(readFileSync(new URL('guides.json',import.meta.url))).map(g=>g.sku));
+const aliases={bangalore:'bengaluru',madras:'chennai',bombay:'mumbai',cochin:'kochi',calcutta:'kolkata',mysore:'mysuru',udhagamandalam:'ooty'};
+app.get('/api/destinations',async()=>[...destinations]);
 function validate({message,id,revision}) {
   if (typeof message!=='string'||!message.trim()||message.length>600||message.includes('\0'))
     fail(400,'Describe the trip in 1–600 characters.');
   if (id!==undefined && (!validId(id)||!Number.isSafeInteger(revision))) fail(400,'Invalid trip revision.');
-  if (id===undefined && !/\b(ooty|munnar|jaipur|goa|kyoto|rome|paris|london|barcelona|tokyo)\b/i.test(message))
-    fail(422,'Choose Ooty, Munnar, Jaipur, Goa, Kyoto, Rome, Paris, London, Barcelona or Tokyo.');
+  if (id===undefined && !message.toLowerCase().split(/[^a-z]+/).some(word=>destinations.has(word)||Object.hasOwn(aliases,word)))
+    fail(422,'Choose a listed city. Try Chennai, Ooty, Paris or Bengaluru.');
 }
 async function charge(uid,c){
   await limit('burst:'+uid,8,60,c);
@@ -111,7 +114,7 @@ async function generate(uid,{message,id,revision},requestId,carrier){
   try {
     const response = await fetch(planner+'/plan',{
       method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-Request-Id':requestId,...carrier},
-      body:JSON.stringify({message:message.trim(),previous:prev?.plan,history:prev?.history.slice(-3)||[]}),
+      body:JSON.stringify({message:message.trim().replace(/\b[a-z]+\b/gi,word=>Object.hasOwn(aliases,word.toLowerCase())?aliases[word.toLowerCase()]:word),previous:prev?.plan,history:prev?.history.slice(-3)||[]}),
       signal:AbortSignal.timeout(100000)
     });
     if (response.status===422) fail(422,'Use one supported destination, 1–3 days and a whole USD or INR amount.');

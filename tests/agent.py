@@ -3,7 +3,12 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic,sleep
 from uuid import uuid4
 import os,subprocess
-from check import Client
+from check import Client,BASE
+
+if os.getenv("DRILL")=="1":
+    port=os.getenv("TRIPLOOM_AI_PORT","8093")
+    if BASE not in {f"http://localhost:{port}",f"http://127.0.0.1:{port}"}:
+        raise SystemExit("Set BASE_URL to your local sh lab port before stopping planner")
 
 alice,bob=Client(),Client()
 assert alice.call('/readyz')['hosted'] is False

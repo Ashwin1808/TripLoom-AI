@@ -1,0 +1,68 @@
+{
+  "Old City": [
+    [
+      "Charminar exterior",
+      "culture",
+      0
+    ],
+    [
+      "Laad Bazaar walk",
+      "culture",
+      0
+    ],
+    [
+      "Charminar gallery",
+      "culture",
+      5
+    ],
+    [
+      "Old City biryani",
+      "food",
+      3
+    ]
+  ],
+  "Tank Bund": [
+    [
+      "Hussain Sagar waterfront",
+      "nature",
+      0
+    ],
+    [
+      "Tank Bund statues",
+      "nature",
+      0
+    ],
+    [
+      "Lumbini Park",
+      "nature",
+      5
+    ],
+    [
+      "Necklace Road tea",
+      "food",
+      3
+    ]
+  ],
+  "Golconda": [
+    [
+      "Golconda entrance view",
+      "culture",
+      0
+    ],
+    [
+      "Fateh Darwaza exterior",
+      "culture",
+      0
+    ],
+    [
+      "Golconda Fort",
+      "culture",
+      5
+    ],
+    [
+      "Golconda Irani chai",
+      "food",
+      3
+    ]
+  ]
+}

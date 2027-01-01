@@ -8,6 +8,18 @@ packs = []
 for city,price,title in [
     ('ooty',149,'Tea, lakes & hill walks'), ('goa',169,'Beaches & old towns'),
     ('jaipur',159,'Bazaars & palaces'), ('munnar',149,'Spices & tea gardens'),
+    ("bengaluru",149,"Gardens & markets"),
+    ("chennai",149,"Seafront & temples"),
+    ("mumbai",149,"Harbour & promenades"),
+    ("delhi",149,"Forts & gardens"),
+    ("hyderabad",149,"Pearls & old lanes"),
+    ("kochi",149,"Harbour & spice trade"),
+    ("kolkata",149,"Bookshops & riverfront"),
+    ("pune",149,"Wadas & food streets"),
+    ("coimbatore",149,"Lakes & textile lanes"),
+    ("mysuru",149,"Palace & bazaars"),
+    ("madurai",149,"Temple towers & markets"),
+    ("ahmedabad",149,"Pols & riverfront"),
     ('kyoto',249,'Gardens & tea houses'), ('paris',199,'Cafés & galleries'),
     ('rome',229,'Piazzas & ruins'), ('tokyo',279,'Markets & shrines'),
     ('london',189,'Parks & museums'), ('barcelona',219,'Art & the coast')]:

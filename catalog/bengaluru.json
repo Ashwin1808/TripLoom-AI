@@ -1,0 +1,68 @@
+{
+  "Central Bengaluru": [
+    [
+      "Cubbon Park",
+      "nature",
+      0
+    ],
+    [
+      "Vidhana Soudha exterior",
+      "culture",
+      0
+    ],
+    [
+      "Visvesvaraya Museum",
+      "culture",
+      5
+    ],
+    [
+      "Church Street coffee",
+      "food",
+      3
+    ]
+  ],
+  "Basavanagudi": [
+    [
+      "Bugle Rock Park",
+      "nature",
+      0
+    ],
+    [
+      "Gandhi Bazaar walk",
+      "culture",
+      0
+    ],
+    [
+      "Bull Temple Road breakfast",
+      "food",
+      3
+    ],
+    [
+      "Basavanagudi dosa stop",
+      "food",
+      3
+    ]
+  ],
+  "Ulsoor": [
+    [
+      "Ulsoor Lake promenade",
+      "nature",
+      0
+    ],
+    [
+      "Commercial Street walk",
+      "culture",
+      0
+    ],
+    [
+      "Ulsoor café lunch",
+      "food",
+      3
+    ],
+    [
+      "Halasuru market snacks",
+      "food",
+      3
+    ]
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "Maidan": [
+    [
+      "Maidan lawns",
+      "nature",
+      0
+    ],
+    [
+      "Victoria Memorial exterior",
+      "culture",
+      0
+    ],
+    [
+      "Victoria Memorial galleries",
+      "culture",
+      5
+    ],
+    [
+      "Park Street breakfast",
+      "food",
+      3
+    ]
+  ],
+  "College Street": [
+    [
+      "College Square",
+      "culture",
+      0
+    ],
+    [
+      "College Street book market",
+      "culture",
+      0
+    ],
+    [
+      "Indian Coffee House lunch",
+      "food",
+      3
+    ],
+    [
+      "College Street sweet shop",
+      "food",
+      3
+    ]
+  ],
+  "Prinsep Ghat": [
+    [
+      "Hooghly riverside path",
+      "nature",
+      0
+    ],
+    [
+      "Prinsep Memorial",
+      "culture",
+      0
+    ],
+    [
+      "Prinsep Ghat boat ride",
+      "nature",
+      5
+    ],
+    [
+      "Prinsep Ghat snacks",
+      "food",
+      3
+    ]
+  ]
+}

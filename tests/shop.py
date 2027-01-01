@@ -22,7 +22,7 @@ def download(user,path,status):
 
 try:
     state=alice.call('/api/shop')
-    assert state['inbox'] and state['provider']=='sandbox' and len(state['guides'])==10
+    assert state['inbox'] and state['provider']=='sandbox' and len(state['guides'])==22
     q=alice.call('/api/shop/ask',{'question':'Which garden can I visit in Kyoto?'})
     print(q)
     assert q['sku']=='kyoto' and q['generated'] and '#' in q['source']

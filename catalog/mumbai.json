@@ -1,0 +1,68 @@
+{
+  "Colaba": [
+    [
+      "Gateway of India waterfront",
+      "nature",
+      0
+    ],
+    [
+      "Colaba Causeway walk",
+      "culture",
+      0
+    ],
+    [
+      "Chhatrapati Shivaji Maharaj Vastu Sangrahalaya",
+      "culture",
+      5
+    ],
+    [
+      "Colaba Irani café",
+      "food",
+      3
+    ]
+  ],
+  "Fort": [
+    [
+      "Horniman Circle Gardens",
+      "nature",
+      0
+    ],
+    [
+      "Mumbai Town Hall exterior",
+      "culture",
+      0
+    ],
+    [
+      "Jehangir Art Gallery neighbourhood coffee",
+      "food",
+      3
+    ],
+    [
+      "Fort Parsi lunch",
+      "food",
+      3
+    ]
+  ],
+  "Bandra": [
+    [
+      "Bandstand promenade",
+      "nature",
+      0
+    ],
+    [
+      "Bandra Fort exterior",
+      "culture",
+      0
+    ],
+    [
+      "Hill Road snacks",
+      "food",
+      3
+    ],
+    [
+      "Bandra bakery",
+      "food",
+      3
+    ]
+  ]
+}

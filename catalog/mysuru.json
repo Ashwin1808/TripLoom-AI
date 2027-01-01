@@ -1,0 +1,68 @@
+{
+  "Palace district": [
+    [
+      "Mysore Palace gate view",
+      "culture",
+      0
+    ],
+    [
+      "Devaraja Market",
+      "culture",
+      0
+    ],
+    [
+      "Mysore Palace interior",
+      "culture",
+      5
+    ],
+    [
+      "Mysore pak tasting",
+      "food",
+      3
+    ]
+  ],
+  "Chamundi Hill": [
+    [
+      "Chamundi Hill viewpoint",
+      "nature",
+      0
+    ],
+    [
+      "Nandi statue",
+      "culture",
+      0
+    ],
+    [
+      "Hilltop breakfast",
+      "food",
+      3
+    ],
+    [
+      "Chamundi Hill refreshments",
+      "food",
+      3
+    ]
+  ],
+  "Kukkarahalli": [
+    [
+      "Kukkarahalli Lake trail",
+      "nature",
+      0
+    ],
+    [
+      "Kalamandira exterior",
+      "culture",
+      0
+    ],
+    [
+      "Rail Museum Mysuru",
+      "culture",
+      5
+    ],
+    [
+      "Kukkarahalli tea",
+      "food",
+      3
+    ]
+  ]
+}

@@ -364,6 +364,1098 @@
     ]
   },
   {
+    "sku": "bengaluru",
+    "title": "Gardens & markets",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Central Bengaluru",
+        "name": "Cubbon Park",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Central Bengaluru. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Central Bengaluru",
+        "name": "Vidhana Soudha exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Central Bengaluru. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Central Bengaluru",
+        "name": "Visvesvaraya Museum",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Central Bengaluru. Leave extra time for queues."
+      },
+      {
+        "area": "Central Bengaluru",
+        "name": "Church Street coffee",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Central Bengaluru. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Basavanagudi",
+        "name": "Bugle Rock Park",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Basavanagudi. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Basavanagudi",
+        "name": "Gandhi Bazaar walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore on foot in Basavanagudi. Purchases cost extra. Ask permission before photographing vendors."
+      },
+      {
+        "area": "Basavanagudi",
+        "name": "Bull Temple Road breakfast",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Basavanagudi. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Basavanagudi",
+        "name": "Basavanagudi dosa stop",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Basavanagudi. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Ulsoor",
+        "name": "Ulsoor Lake promenade",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Ulsoor. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Ulsoor",
+        "name": "Commercial Street walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Ulsoor on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Ulsoor",
+        "name": "Ulsoor café lunch",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Ulsoor. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Ulsoor",
+        "name": "Halasuru market snacks",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Ulsoor. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
+    "sku": "chennai",
+    "title": "Seafront & temples",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Marina",
+        "name": "Marina Beach promenade",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Marina. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Marina",
+        "name": "Vivekananda House exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Marina. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Marina",
+        "name": "Chennai Lighthouse",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Marina. Leave extra time for queues."
+      },
+      {
+        "area": "Marina",
+        "name": "Marina sundal",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Marina. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Mylapore",
+        "name": "Kapaleeshwarar Temple tank",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Mylapore. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Mylapore",
+        "name": "South Mada Street walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Mylapore on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Mylapore",
+        "name": "Mylapore tiffin",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Mylapore. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Mylapore",
+        "name": "Luz Corner filter coffee",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Mylapore. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Besant Nagar",
+        "name": "Elliot’s Beach",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Besant Nagar. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Besant Nagar",
+        "name": "Schmidt Memorial exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Besant Nagar. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Besant Nagar",
+        "name": "Besant Nagar breakfast",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Besant Nagar. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Besant Nagar",
+        "name": "Beach Road ice cream",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Besant Nagar. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
+    "sku": "mumbai",
+    "title": "Harbour & promenades",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Colaba",
+        "name": "Gateway of India waterfront",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Colaba. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Colaba",
+        "name": "Colaba Causeway walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Colaba on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Colaba",
+        "name": "Chhatrapati Shivaji Maharaj Vastu Sangrahalaya",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Colaba. Leave extra time for queues."
+      },
+      {
+        "area": "Colaba",
+        "name": "Colaba Irani café",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Colaba. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Fort",
+        "name": "Horniman Circle Gardens",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Fort. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Fort",
+        "name": "Mumbai Town Hall exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Fort. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Fort",
+        "name": "Jehangir Art Gallery neighbourhood coffee",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Fort. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Fort",
+        "name": "Fort Parsi lunch",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Fort. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Bandra",
+        "name": "Bandstand promenade",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Bandra. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Bandra",
+        "name": "Bandra Fort exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Bandra. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Bandra",
+        "name": "Hill Road snacks",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Bandra. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Bandra",
+        "name": "Bandra bakery",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Bandra. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
+    "sku": "delhi",
+    "title": "Forts & gardens",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Old Delhi",
+        "name": "Red Fort exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Old Delhi. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Old Delhi",
+        "name": "Chandni Chowk walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Old Delhi on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Old Delhi",
+        "name": "Red Fort museum visit",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Old Delhi. Leave extra time for queues."
+      },
+      {
+        "area": "Old Delhi",
+        "name": "Old Delhi parathas",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Old Delhi. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Lodhi",
+        "name": "Lodhi Garden",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Lodhi on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Lodhi",
+        "name": "Lodhi Art District murals",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Lodhi on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Lodhi",
+        "name": "Safdarjung Tomb",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Lodhi. Leave extra time for queues."
+      },
+      {
+        "area": "Lodhi",
+        "name": "Lodhi Colony café",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Lodhi. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Central Delhi",
+        "name": "India Gate lawns",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Central Delhi. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Central Delhi",
+        "name": "Kartavya Path walk",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Central Delhi. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Central Delhi",
+        "name": "National Gallery of Modern Art",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Central Delhi. Leave extra time for queues."
+      },
+      {
+        "area": "Central Delhi",
+        "name": "Connaught Place chaat",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Central Delhi. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
+    "sku": "hyderabad",
+    "title": "Pearls & old lanes",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Old City",
+        "name": "Charminar exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Old City. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Old City",
+        "name": "Laad Bazaar walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore on foot in Old City. Purchases cost extra. Ask permission before photographing vendors."
+      },
+      {
+        "area": "Old City",
+        "name": "Charminar gallery",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Old City. Leave extra time for queues."
+      },
+      {
+        "area": "Old City",
+        "name": "Old City biryani",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Old City. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Tank Bund",
+        "name": "Hussain Sagar waterfront",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Tank Bund. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Tank Bund",
+        "name": "Tank Bund statues",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Tank Bund. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Tank Bund",
+        "name": "Lumbini Park",
+        "theme": "nature",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Tank Bund. Leave extra time for queues."
+      },
+      {
+        "area": "Tank Bund",
+        "name": "Necklace Road tea",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Tank Bund. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Golconda",
+        "name": "Golconda entrance view",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Golconda. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Golconda",
+        "name": "Fateh Darwaza exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Golconda. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Golconda",
+        "name": "Golconda Fort",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Golconda. Leave extra time for queues."
+      },
+      {
+        "area": "Golconda",
+        "name": "Golconda Irani chai",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Golconda. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
+    "sku": "kochi",
+    "title": "Harbour & spice trade",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Fort Kochi",
+        "name": "Fort Kochi Beach",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Fort Kochi. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Fort Kochi",
+        "name": "Chinese fishing nets viewpoint",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Use a public viewpoint in Fort Kochi. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Fort Kochi",
+        "name": "Indo-Portuguese Museum",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Fort Kochi. Leave extra time for queues."
+      },
+      {
+        "area": "Fort Kochi",
+        "name": "Princess Street café",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Fort Kochi. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Mattancherry",
+        "name": "Jew Town walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Mattancherry on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Mattancherry",
+        "name": "Mattancherry spice market",
+        "theme": "food",
+        "usd": 0,
+        "note": "Allow a snack break in Mattancherry. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Mattancherry",
+        "name": "Mattancherry Palace",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Mattancherry. Leave extra time for queues."
+      },
+      {
+        "area": "Mattancherry",
+        "name": "Jew Town tea",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Mattancherry. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Ernakulam",
+        "name": "Marine Drive promenade",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Ernakulam. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Ernakulam",
+        "name": "Rainbow Bridge",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Ernakulam. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Ernakulam",
+        "name": "Ernakulam ferry ride",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Ernakulam. Leave extra time for queues."
+      },
+      {
+        "area": "Ernakulam",
+        "name": "Broadway market lunch",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Ernakulam. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
+    "sku": "kolkata",
+    "title": "Bookshops & riverfront",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Maidan",
+        "name": "Maidan lawns",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Maidan. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Maidan",
+        "name": "Victoria Memorial exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Maidan. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Maidan",
+        "name": "Victoria Memorial galleries",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Maidan. Leave extra time for queues."
+      },
+      {
+        "area": "Maidan",
+        "name": "Park Street breakfast",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Maidan. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "College Street",
+        "name": "College Square",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore College Street on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "College Street",
+        "name": "College Street book market",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore on foot in College Street. Purchases cost extra. Ask permission before photographing vendors."
+      },
+      {
+        "area": "College Street",
+        "name": "Indian Coffee House lunch",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in College Street. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "College Street",
+        "name": "College Street sweet shop",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in College Street. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Prinsep Ghat",
+        "name": "Hooghly riverside path",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Prinsep Ghat. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Prinsep Ghat",
+        "name": "Prinsep Memorial",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Prinsep Ghat on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Prinsep Ghat",
+        "name": "Prinsep Ghat boat ride",
+        "theme": "nature",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Prinsep Ghat. Leave extra time for queues."
+      },
+      {
+        "area": "Prinsep Ghat",
+        "name": "Prinsep Ghat snacks",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Prinsep Ghat. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
+    "sku": "pune",
+    "title": "Wadas & food streets",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Shaniwar Peth",
+        "name": "Shaniwar Wada exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Shaniwar Peth. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Shaniwar Peth",
+        "name": "Kasba Peth walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Shaniwar Peth on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Shaniwar Peth",
+        "name": "Shaniwar Wada courtyard",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Shaniwar Peth. Leave extra time for queues."
+      },
+      {
+        "area": "Shaniwar Peth",
+        "name": "Peth misal breakfast",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Shaniwar Peth. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Deccan",
+        "name": "Sambhaji Garden",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Deccan on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Deccan",
+        "name": "Fergusson College Road walk",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Deccan. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Deccan",
+        "name": "Deccan café",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Deccan. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Deccan",
+        "name": "FC Road ice cream",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Deccan. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Camp",
+        "name": "Empress Garden entrance view",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Camp. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Camp",
+        "name": "MG Road Pune walk",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Camp. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Camp",
+        "name": "Empress Garden",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Camp. Leave extra time for queues."
+      },
+      {
+        "area": "Camp",
+        "name": "Camp bakery",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Camp. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
+    "sku": "coimbatore",
+    "title": "Lakes & textile lanes",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Town Hall",
+        "name": "Ukkadam Periyakulam lakefront",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Town Hall. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Town Hall",
+        "name": "Oppanakara Street walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Town Hall on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Town Hall",
+        "name": "Town Hall sweets",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Town Hall. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Town Hall",
+        "name": "Ukkadam breakfast",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Town Hall. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Race Course",
+        "name": "Race Course walking path",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Race Course. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Race Course",
+        "name": "Coimbatore Arts College Road walk",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Race Course. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Race Course",
+        "name": "Gedee Car Museum",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Race Course. Leave extra time for queues."
+      },
+      {
+        "area": "Race Course",
+        "name": "Race Course coffee",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Race Course. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "RS Puram",
+        "name": "Bharathi Park",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for RS Puram. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "RS Puram",
+        "name": "DB Road walk",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for RS Puram. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "RS Puram",
+        "name": "RS Puram dosa",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in RS Puram. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "RS Puram",
+        "name": "DB Road bakery",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in RS Puram. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
+    "sku": "mysuru",
+    "title": "Palace & bazaars",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Palace district",
+        "name": "Mysore Palace gate view",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Palace district. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Palace district",
+        "name": "Devaraja Market",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore on foot in Palace district. Purchases cost extra. Ask permission before photographing vendors."
+      },
+      {
+        "area": "Palace district",
+        "name": "Mysore Palace interior",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Palace district. Leave extra time for queues."
+      },
+      {
+        "area": "Palace district",
+        "name": "Mysore pak tasting",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Palace district. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Chamundi Hill",
+        "name": "Chamundi Hill viewpoint",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Use a public viewpoint in Chamundi Hill. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Chamundi Hill",
+        "name": "Nandi statue",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Chamundi Hill on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Chamundi Hill",
+        "name": "Hilltop breakfast",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Chamundi Hill. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Chamundi Hill",
+        "name": "Chamundi Hill refreshments",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Chamundi Hill. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Kukkarahalli",
+        "name": "Kukkarahalli Lake trail",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Kukkarahalli. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Kukkarahalli",
+        "name": "Kalamandira exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Kukkarahalli. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Kukkarahalli",
+        "name": "Rail Museum Mysuru",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Kukkarahalli. Leave extra time for queues."
+      },
+      {
+        "area": "Kukkarahalli",
+        "name": "Kukkarahalli tea",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Kukkarahalli. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
+    "sku": "madurai",
+    "title": "Temple towers & markets",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Temple quarter",
+        "name": "Meenakshi Temple tower view",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Temple quarter. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Temple quarter",
+        "name": "East Masi Street walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Temple quarter on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Temple quarter",
+        "name": "Thirumalai Nayakkar Palace",
+        "theme": "culture",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Temple quarter. Leave extra time for queues."
+      },
+      {
+        "area": "Temple quarter",
+        "name": "Madurai jigarthanda",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Temple quarter. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Tallakulam",
+        "name": "Gandhi Memorial Museum exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Tallakulam. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Tallakulam",
+        "name": "Tamukkam Grounds frontage",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Tallakulam. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Tallakulam",
+        "name": "Tallakulam idli breakfast",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Tallakulam. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Tallakulam",
+        "name": "Tallakulam café",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Tallakulam. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Teppakulam",
+        "name": "Vandiyur tank promenade",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Teppakulam. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Teppakulam",
+        "name": "Vandiyur temple exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Teppakulam. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Teppakulam",
+        "name": "Teppakulam snack stop",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Teppakulam. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Teppakulam",
+        "name": "Vandiyur evening tea",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Teppakulam. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
+    "sku": "ahmedabad",
+    "title": "Pols & riverfront",
+    "paise": 14900,
+    "stops": [
+      {
+        "area": "Old Ahmedabad",
+        "name": "Bhadra Fort exterior",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Use a public viewpoint in Old Ahmedabad. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Old Ahmedabad",
+        "name": "Teen Darwaza walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Old Ahmedabad on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Old Ahmedabad",
+        "name": "Manek Chowk dinner",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Old Ahmedabad. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Old Ahmedabad",
+        "name": "Old City farsan",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Old Ahmedabad. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Sabarmati",
+        "name": "Sabarmati Riverfront",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Choose a cooler part of the day for Sabarmati. Check access after rain and bring drinking water."
+      },
+      {
+        "area": "Sabarmati",
+        "name": "Gandhi Ashram grounds",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore Sabarmati on foot in daylight. Stick to public paths and check local access rules."
+      },
+      {
+        "area": "Sabarmati",
+        "name": "Riverfront cycling",
+        "theme": "nature",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Sabarmati. Leave extra time for queues."
+      },
+      {
+        "area": "Sabarmati",
+        "name": "Ashram Road thali",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Sabarmati. Ask about allergens and check the menu price before ordering."
+      },
+      {
+        "area": "Kankaria",
+        "name": "Kankaria Lake entrance view",
+        "theme": "nature",
+        "usd": 0,
+        "note": "Use a public viewpoint in Kankaria. The estimate covers the exterior only. Respect local photography restrictions."
+      },
+      {
+        "area": "Kankaria",
+        "name": "Maninagar market walk",
+        "theme": "culture",
+        "usd": 0,
+        "note": "Explore on foot in Kankaria. Purchases cost extra. Ask permission before photographing vendors."
+      },
+      {
+        "area": "Kankaria",
+        "name": "Kankaria Lakefront",
+        "theme": "nature",
+        "usd": 5,
+        "note": "Confirm admission, last entry and local rates before travelling to Kankaria. Leave extra time for queues."
+      },
+      {
+        "area": "Kankaria",
+        "name": "Maninagar chai",
+        "theme": "food",
+        "usd": 3,
+        "note": "Allow a snack break in Kankaria. Ask about allergens and check the menu price before ordering."
+      }
+    ]
+  },
+  {
     "sku": "kyoto",
     "title": "Gardens & tea houses",
     "paise": 24900,

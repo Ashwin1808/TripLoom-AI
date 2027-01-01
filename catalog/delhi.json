@@ -1,0 +1,68 @@
+{
+  "Old Delhi": [
+    [
+      "Red Fort exterior",
+      "culture",
+      0
+    ],
+    [
+      "Chandni Chowk walk",
+      "culture",
+      0
+    ],
+    [
+      "Red Fort museum visit",
+      "culture",
+      5
+    ],
+    [
+      "Old Delhi parathas",
+      "food",
+      3
+    ]
+  ],
+  "Lodhi": [
+    [
+      "Lodhi Garden",
+      "culture",
+      0
+    ],
+    [
+      "Lodhi Art District murals",
+      "culture",
+      0
+    ],
+    [
+      "Safdarjung Tomb",
+      "culture",
+      5
+    ],
+    [
+      "Lodhi Colony café",
+      "food",
+      3
+    ]
+  ],
+  "Central Delhi": [
+    [
+      "India Gate lawns",
+      "nature",
+      0
+    ],
+    [
+      "Kartavya Path walk",
+      "nature",
+      0
+    ],
+    [
+      "National Gallery of Modern Art",
+      "culture",
+      5
+    ],
+    [
+      "Connaught Place chaat",
+      "food",
+      3
+    ]
+  ]
+}

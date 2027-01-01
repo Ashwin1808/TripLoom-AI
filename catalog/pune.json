@@ -1,0 +1,68 @@
+{
+  "Shaniwar Peth": [
+    [
+      "Shaniwar Wada exterior",
+      "culture",
+      0
+    ],
+    [
+      "Kasba Peth walk",
+      "culture",
+      0
+    ],
+    [
+      "Shaniwar Wada courtyard",
+      "culture",
+      5
+    ],
+    [
+      "Peth misal breakfast",
+      "food",
+      3
+    ]
+  ],
+  "Deccan": [
+    [
+      "Sambhaji Garden",
+      "culture",
+      0
+    ],
+    [
+      "Fergusson College Road walk",
+      "nature",
+      0
+    ],
+    [
+      "Deccan café",
+      "food",
+      3
+    ],
+    [
+      "FC Road ice cream",
+      "food",
+      3
+    ]
+  ],
+  "Camp": [
+    [
+      "Empress Garden entrance view",
+      "culture",
+      0
+    ],
+    [
+      "MG Road Pune walk",
+      "nature",
+      0
+    ],
+    [
+      "Empress Garden",
+      "culture",
+      5
+    ],
+    [
+      "Camp bakery",
+      "food",
+      3
+    ]
+  ]
+}

@@ -7,7 +7,7 @@ import os
 alice,bob=Client(),Client()
 feed=alice.call('/api/cinema')
 assert feed['training'] and feed['provider']=='sandbox'
-assert len(feed['cities'])==22
+assert len(feed['cities'])==22 and set(feed['cities'])==set(alice.call('/api/destinations'))
 for city in feed['cities']:
     shows=alice.call('/api/cinema?city='+city+'&day=1')['shows']
     assert len(shows)==len({r['qid'] for r in shows})==16

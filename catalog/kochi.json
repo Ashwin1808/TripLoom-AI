@@ -1,0 +1,68 @@
+{
+  "Fort Kochi": [
+    [
+      "Fort Kochi Beach",
+      "nature",
+      0
+    ],
+    [
+      "Chinese fishing nets viewpoint",
+      "nature",
+      0
+    ],
+    [
+      "Indo-Portuguese Museum",
+      "culture",
+      5
+    ],
+    [
+      "Princess Street café",
+      "food",
+      3
+    ]
+  ],
+  "Mattancherry": [
+    [
+      "Jew Town walk",
+      "culture",
+      0
+    ],
+    [
+      "Mattancherry spice market",
+      "food",
+      0
+    ],
+    [
+      "Mattancherry Palace",
+      "culture",
+      5
+    ],
+    [
+      "Jew Town tea",
+      "food",
+      3
+    ]
+  ],
+  "Ernakulam": [
+    [
+      "Marine Drive promenade",
+      "nature",
+      0
+    ],
+    [
+      "Rainbow Bridge",
+      "nature",
+      0
+    ],
+    [
+      "Ernakulam ferry ride",
+      "culture",
+      5
+    ],
+    [
+      "Broadway market lunch",
+      "food",
+      3
+    ]
+  ]
+}

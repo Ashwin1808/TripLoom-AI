@@ -3,4 +3,9 @@
 set -eu
 cd "$(dirname "$0")"
 export TRIPLOOM_AI_PORT="${TRIPLOOM_AI_PORT:-8093}"
+if [ "${1:-}" = observe ]; then
+  shift
+  export GRAFANA_PORT="${GRAFANA_PORT:-3093}" PROMETHEUS_PORT="${PROMETHEUS_PORT:-9093}"
+  exec docker compose -p triploom-agent -f compose.yaml -f compose.mac.yaml -f compose.observability.yaml "$@"
+fi
 exec docker compose -p triploom-agent -f compose.yaml -f compose.mac.yaml "$@"

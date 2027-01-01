@@ -1,0 +1,68 @@
+{
+  "Marina": [
+    [
+      "Marina Beach promenade",
+      "nature",
+      0
+    ],
+    [
+      "Vivekananda House exterior",
+      "culture",
+      0
+    ],
+    [
+      "Chennai Lighthouse",
+      "culture",
+      5
+    ],
+    [
+      "Marina sundal",
+      "food",
+      3
+    ]
+  ],
+  "Mylapore": [
+    [
+      "Kapaleeshwarar Temple tank",
+      "nature",
+      0
+    ],
+    [
+      "South Mada Street walk",
+      "culture",
+      0
+    ],
+    [
+      "Mylapore tiffin",
+      "food",
+      3
+    ],
+    [
+      "Luz Corner filter coffee",
+      "food",
+      3
+    ]
+  ],
+  "Besant Nagar": [
+    [
+      "Elliot’s Beach",
+      "nature",
+      0
+    ],
+    [
+      "Schmidt Memorial exterior",
+      "culture",
+      0
+    ],
+    [
+      "Besant Nagar breakfast",
+      "food",
+      3
+    ],
+    [
+      "Beach Road ice cream",
+      "food",
+      3
+    ]
+  ]
+}
