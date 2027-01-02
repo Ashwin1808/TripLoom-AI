@@ -22,19 +22,37 @@ flowchart LR
 
 1. Open [Resend API keys](https://resend.com/api-keys) and create a sending key. For an initial personal test, use the email associated with that account and the default sender `onboarding@resend.dev`. To send from your own domain, [verify it](https://resend.com/domains) first. This build deliberately allows only your configured recipient.
 2. In the [Razorpay dashboard](https://dashboard.razorpay.com/), switch to **Test Mode**. Get your test key ID and matching secret under account settings and API keys. Check that auto-capture is enabled for test payments. Triploom checks for captured payments and leaves authorizations pending.
-3. Start Docker Desktop. From a clean existing checkout of V4, run
+3. Start Docker Desktop. In your existing Triploom folder, switch to V5 if needed and update the branch. The editor can open before Docker is running.
 
 ```bash
 cd ~/DevOps/triploom-live
 git fetch origin
 git switch learn/v5-box-office
-python3 office.py
-open http://localhost:8094
+git pull --ff-only
+python3 office.py --edit
 ```
+
+On macOS this opens the private `.env.office` in TextEdit. On other systems open the printed path in a plain-text editor. Paste values after each equals sign, one per line. Save with Command-S on your Mac. Keep the file as plain text with the original name.
+
+| Field | Value |
+| --- | --- |
+| BOX_LOGIN_EMAIL | Your Resend account email for the first test |
+| BOX_OTP_FROM | Keep `onboarding@resend.dev` unless you have a verified sender |
+| BOX_RESEND_KEY | Resend sending key beginning with `re_` |
+| BOX_KEY_ID | The complete Razorpay Test Mode **Key ID** beginning with `rzp_test_` |
+| BOX_KEY_SECRET | **Key Secret** paired with that ID |
+
+Run the launcher after saving. It checks the fields before starting Docker and adds private OTP and webhook secrets if missing.
+
+```bash
+python3 office.py && open http://localhost:8094
+```
+
+Use `python3 office.py --edit` again to change one value. It preserves existing settings. Use `--init` to create the file without opening an editor, or `--validate` to check formatting and generate missing internal secrets without starting Docker. Provider acceptance still requires a real email and test checkout. Keep `.env` for the database and local model.
 
 For a new installation, clone this branch into that directory before running the launcher. You need Python 3.10+, Docker Compose 2.24.4+ and an internet connection. The launcher reuses the current folder's model, Docker project and database when present. **V4 stops serving on this port during the update.** V4 password accounts stay in the database. V5 email identities are separate, so their history starts empty. The upgrade adds tables and columns. Keep the previous .env and take a database backup if the local data matters.
 
-Only enter keys at the launcher's private terminal prompts. Input stays hidden for keys. It writes `.env.office` with owner-only permissions, generates the OTP and webhook secrets locally, and builds the stack. This file and `.env` are Git-ignored. Keep Docker access private. Anyone with Docker access can read environment variables. Never share keys, OTPs, cookies, `docker inspect` output, or rendered Compose config. Use `python3 office.py --configure` to replace the local credentials and rotate the generated secrets.
+The settings file is plaintext, Git-ignored and restricted to your account (mode 600). Keep screen sharing off while editing. Anyone with Docker access can inspect container environment variables. Never share the files, keys, OTPs, cookies, `docker inspect` output or rendered Compose config. The optional legacy `python3 office.py --configure` replaces all settings via terminal prompts and rotates the generated secrets.
 
 ```bash
 python3 office.py --check
