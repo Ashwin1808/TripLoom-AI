@@ -1,3 +1,4 @@
+import {testCheckout,paymentState} from './checkout.mjs';
 import {icon} from './boxoffice.mjs';
 
 const ist=(iso,options)=>new Date(iso).toLocaleString('en-IN',{...options,timeZone:'Asia/Kolkata'});
@@ -9,7 +10,7 @@ const price=n=>n==null?'Check price':'₹'+n.toLocaleString('en-IN',{maximumFrac
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{/* optional on this device */}}
 
-export function listingsUI({el,api,node,button,login}){
+export function listingsUI({office,el,api,node,button,login}){
   document.body.classList.add('publicListings');
   for(const slot of document.querySelectorAll('[data-icon]'))slot.replaceWith(icon(slot.dataset.icon));
   const search=el('filterFilms'),city=el('location'),language=el('language'),rating=el('genre');
@@ -20,7 +21,7 @@ export function listingsUI({el,api,node,button,login}){
   const watch=f=>saved.has(f.id);
   let previous;
   const seatName=n=>String.fromCharCode(65+Math.floor((n-1)/6))+((n-1)%6+1);
-  const disclosure='Test booking · No real admission or charge';
+  const disclosure=office?'Razorpay test mode · Simulated seats · No admission':'Test booking · No real admission or charge';
   function stage(title){
     clearTimeout(expireDetail);
     const id=++detailId;
@@ -43,6 +44,18 @@ export function listingsUI({el,api,node,button,login}){
       if(id===detailId)el('boxError').textContent=err.message;
     }finally{panel.inert=false;btn.disabled=false}
   }
+  async function pay(t,btn){
+    btn.disabled=true;
+    el('boxError').textContent='';
+    try{
+      const result=await testCheckout({api,dialog:box,id:t.id,kind:'cinema'});
+      await tickets();
+      el('boxError').textContent=paymentState[result.state];
+    }catch(err){
+      if(!box.open)box.showModal();
+      el('boxError').textContent=err.message;
+    }finally{btn.disabled=false}
+  }
   function ticket(t){
     const card=node('section','','studioTicket');
     card.append(node('small',disclosure),node('h3',t.title),node('p',t.venue),
@@ -50,7 +63,7 @@ export function listingsUI({el,api,node,button,login}){
       node('b',price(t.paise/100)+' · '+(t.confirmed?'Test payment confirmed':'Held until '+time(t.expires)+' IST')));
     if(t.confirmed)card.append(node('small','Test receipt · '+t.id));
     else {
-      const confirm=button('Confirm test payment · '+price(t.paise/100),()=>action(confirm,'confirm',{id:t.id},receipt),'primary');
+      const confirm=office?button('Pay with Razorpay · Test · '+price(t.paise/100),()=>pay(t,confirm),'primary'):button('Confirm test payment · '+price(t.paise/100),()=>action(confirm,'confirm',{id:t.id},receipt),'primary');
       const release=button('Release seat',()=>action(release,'release',{id:t.id},tickets),'outline');
       card.append(confirm,release);
     }
@@ -63,10 +76,26 @@ export function listingsUI({el,api,node,button,login}){
   async function tickets(){
     const id=stage('My test bookings');
     try{
-      const {tickets}=await api('/api/studio/tickets');
+      const {tickets:records}=await api('/api/studio/tickets');
       if(id!==detailId)return;
-      panel.replaceChildren(...tickets.map(ticket));
-      if(!tickets.length)panel.append(node('p','No active holds or test receipts yet.'));
+      panel.replaceChildren(...records.map(ticket));
+      if(office){
+        const {orders}=await api('/api/checkout/history');
+        if(id!==detailId)return;
+        if(orders.length)panel.append(node('h3','Test payment history'));
+        for(const order of orders){
+          const card=node('section','','studioTicket');
+          card.append(node('b',order.description+' · '+price(order.paise/100)),node('p',paymentState[order.state]),node('small','Order · '+order.id));
+          const check=button('Check status',async()=>{
+            check.disabled=true;
+            try{await api('/api/checkout/'+order.id+'/check',{});if(id===detailId)await tickets()}
+            catch(err){el('boxError').textContent=err.message}
+            finally{check.disabled=false}
+          },'outline');
+          card.append(check);panel.append(card);
+        }
+      }
+      if(!records.length)panel.append(node('p','No active holds or test receipts yet.'));
     }catch(err){if(id===detailId)panel.textContent=err.message}
   }
   async function seats(film,s){
@@ -195,10 +224,10 @@ export function listingsUI({el,api,node,button,login}){
   el('showDate').parentElement.replaceWith(reload);
   search.setAttribute('aria-label','Search by film, primary language or rating');
   rating.setAttribute('aria-label','Filter by certification');language.setAttribute('aria-label','Filter by primary listed language');
-  el('switchFeed').href='/?mode=practice';el('switchFeed').textContent='Booking lab →';el('switchFeed').hidden=false;
+  el('switchFeed').href='/?mode=practice';el('switchFeed').textContent='Booking lab →';el('switchFeed').hidden=office;
   el('tickets').hidden=false;
   el('tickets').onclick=()=>login(tickets);
-  el('sources').textContent='Listings and artwork via District. Seat maps and checkout are Triploom simulations. No real tickets or charges.';
+  el('sources').textContent=office?'Listings and artwork via District. Triploom uses a separate simulated seat map with Razorpay test checkout. No real charges or tickets.':'Listings and artwork via District. Seat maps and checkout are Triploom simulations. No real tickets or charges.';
   el('guidePrivacy').textContent='Film facts from District · Local AI for recommendations and interpretation. Check AI answers against the listing.';
   async function load(){
     const id=++loadId;previous=null;guide.querySelector('h3').textContent='What are you in the mood for?';
@@ -227,7 +256,7 @@ export function listingsUI({el,api,node,button,login}){
       filters(language,'language','All languages');filters(rating,'rating','All ratings');
       const stamp=()=>{
         if(id!==loadId||!data)return;
-        el('feedLabel').replaceChildren('District',
+        el('feedLabel').replaceChildren(office?'Razorpay test · No admission':'District',
           ' · '+(Date.now()>=Date.parse(data.expiresAt)?'Refresh listings':'Checked '+time(data.fetchedAt)+' IST'));
       };
       stamp();expireList=setTimeout(stamp,Math.max(0,Date.parse(data.expiresAt)-Date.now()+50));

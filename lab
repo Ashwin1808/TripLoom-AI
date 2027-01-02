@@ -1,6 +1,8 @@
 #!/bin/sh
-# Isolated project and database, compatible with the previous Mac edition.
 set -eu
 cd "$(dirname "$0")"
 export TRIPLOOM_AI_PORT="${TRIPLOOM_AI_PORT:-8094}"
+if test -f .env.office; then
+  exec docker compose -p triploom-live --env-file .env --env-file .env.office -f compose.yaml -f compose.mac.yaml -f compose.office.yaml "$@"
+fi
 exec docker compose -p triploom-live -f compose.yaml -f compose.mac.yaml "$@"

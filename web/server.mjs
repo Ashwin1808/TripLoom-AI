@@ -1,3 +1,5 @@
+import {office,validateConfig} from './office-config.mjs';
+import {checkoutRoutes} from './razorpay.mjs';
 import {liveCinema} from './live.mjs';
 import { bookingRoutes } from './booking.mjs';
 import {registerRuns} from './runs.mjs';
@@ -11,6 +13,7 @@ import { db, transaction, limit, fail, initialize } from './db.mjs';
 import { routes, authenticated, identify } from './auth.mjs';
 
 const {APP_ORIGIN: origin, PLANNER_URL: planner, INTERNAL_TOKEN: token} = process.env;
+validateConfig();
 const allowed = new Set([origin]);
 if (!origin.startsWith('https://')) {
   if (process.env.NODE_ENV === 'production' || !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin))
@@ -28,14 +31,23 @@ const app = Fastify({
 await app.register(helmet,{
   contentSecurityPolicy:{useDefaults:false,directives:{
     defaultSrc:["'self'"], imgSrc:["'self'",'https://cdn.district.in','https://b.zmtcdn.com'], baseUri:["'none'"], objectSrc:["'none'"],
+    ...(office?{
+      scriptSrc:["'self'",'https://checkout.razorpay.com'],
+      connectSrc:["'self'",'https://*.razorpay.com'],
+      frameSrc:['https://*.razorpay.com'],
+      styleSrc:["'self'","'unsafe-inline'"],
+      imgSrc:["'self'",'data:','https://cdn.district.in','https://b.zmtcdn.com','https://*.razorpay.com']
+    }:{}),
     frameAncestors:["'none'"], formAction:["'self'"]
   }},
+  crossOriginOpenerPolicy:office?{policy:'same-origin-allow-popups'}:true,
   strictTransportSecurity: origin.startsWith('https://')
 });
 instrument(app);
 app.addHook('onRequest',async (req,reply)=>{
   reply.header('X-Request-Id',req.id).header('Cache-Control','no-store');
   if (!['GET','HEAD'].includes(req.method)) {
+    if(office&&req.method==='POST'&&req.routeOptions.url==='/hooks/razorpay')return;
     if (!allowed.has(req.headers.origin) || req.headers['x-triploom'] !== '1')
       fail(403,'Request origin rejected.');
     if (!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))
@@ -50,7 +62,7 @@ app.setErrorHandler((error,req,reply)=>{
 });
 app.setNotFoundHandler((req,reply)=>reply.code(404).send({error:'Not found.'}));
 for (const [name,type] of Object.entries({'index.html':'text/html; charset=utf-8','site.css':'text/css','inter.woff2':'font/woff2','compass.svg':'image/svg+xml',
-  'listings.mjs':'text/javascript','boxoffice.mjs':'text/javascript','walks.mjs':'text/javascript','store.mjs':'text/javascript','client.mjs':'text/javascript','lake.jpg':'image/jpeg','paris.jpg':'image/jpeg','rome.jpg':'image/jpeg','kyoto.jpg':'image/jpeg'})) {
+  'checkout.mjs':'text/javascript','listings.mjs':'text/javascript','boxoffice.mjs':'text/javascript','walks.mjs':'text/javascript','store.mjs':'text/javascript','client.mjs':'text/javascript','lake.jpg':'image/jpeg','paris.jpg':'image/jpeg','rome.jpg':'image/jpeg','kyoto.jpg':'image/jpeg'})) {
   const file = readFileSync(new URL(name,import.meta.url));
   app.get(name==='index.html'?'/':'/'+name,async (req,reply)=>reply.type(type).send(file));
 }
@@ -79,7 +91,8 @@ app.get('/readyz',async (req,reply)=>{
 });
 routes(app);
 shop(app);
-bookingRoutes(app,charge);
+if(office)checkoutRoutes(app);
+else bookingRoutes(app,charge);
 liveCinema(app,charge);
 const auth = {preHandler:authenticated};
 const validId = id => typeof id==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id);
@@ -172,4 +185,5 @@ app.post('/api/trips/:id/switch',auth,async req=>{
 
 await initialize();
 for (const signal of ['SIGTERM','SIGINT']) process.once(signal,async ()=>{await app.close();await db.end()});
-await app.listen({host:'0.0.0.0',port:8080});
+export {app};
+if(import.meta.main)await app.listen({host:'0.0.0.0',port:8080});

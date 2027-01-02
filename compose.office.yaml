@@ -1,0 +1,13 @@
+# Local V5 only. The legacy provider and payment-link paths remain disabled.
+services:
+  web:
+    environment:
+      OFFICE_MODE: test
+      NODE_ENV: development
+      BOX_LOGIN_EMAIL: ${BOX_LOGIN_EMAIL:?Run python3 office.py}
+      OTP_FROM: ${BOX_OTP_FROM:?Run python3 office.py}
+      RESEND_API_KEY: ${BOX_RESEND_KEY:?Run python3 office.py}
+      LOGIN_OTP_SECRET: ${LOGIN_OTP_SECRET:?Run python3 office.py}
+      BOX_KEY_ID: ${BOX_KEY_ID:?Run python3 office.py}
+      BOX_KEY_SECRET: ${BOX_KEY_SECRET:?Run python3 office.py}
+      BOX_WEBHOOK_SECRET: ${BOX_WEBHOOK_SECRET:?Run python3 office.py}

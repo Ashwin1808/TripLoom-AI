@@ -1,4 +1,5 @@
-export function installShop({el,node,button,api,cap,login}) {
+import {testCheckout,paymentState} from './checkout.mjs';
+export function installShop({office,el,node,button,api,cap,login}) {
   const dialog=el('store'), shelf=el('shelf'), error=el('shopError');
   const price=p=>'₹'+(p/100).toFixed(0);
   const run=async work=>{
@@ -65,6 +66,15 @@ export function installShop({el,node,button,api,cap,login}) {
         if(o.status==='paid'){
           const a=node('a','Download guide ↓');
           a.href=path+'/download';a.download=g.sku+'-guide.txt';card.append(a);
+        } else if(office){
+          const pay=button('Pay with Razorpay · Test',()=>run(async()=>{
+            pay.disabled=true;
+            try{
+              const result=await testCheckout({api,dialog,id:o.id,kind:'guide'});
+              await browse();error.textContent=paymentState[result.state];
+            }finally{pay.disabled=false}
+          }));
+          card.append(pay);
         } else {
           const simulate=o.provider==='sandbox';
           if(o.checkout_url) {

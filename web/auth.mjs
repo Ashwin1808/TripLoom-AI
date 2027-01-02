@@ -1,3 +1,5 @@
+import {otpRoutes} from './otp.mjs';
+import {emailLogin,mode} from './office-config.mjs';
 import { argon2, randomBytes, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { db, digest, fail, limit, transaction } from './db.mjs';
@@ -6,7 +8,7 @@ const derive = promisify(argon2);
 const random = () => randomBytes(32).toString('base64url');
 const sessionSeconds = 7*24*3600;
 const secure = process.env.APP_ORIGIN.startsWith('https://');
-const name = secure ? "__Host-triploom" : "triploom_"+new URL(process.env.APP_ORIGIN).port;
+const name = emailLogin ? (secure?'__Host-triploom-email':'triploom_email_'+new URL(process.env.APP_ORIGIN).port) : secure ? "__Host-triploom" : "triploom_"+new URL(process.env.APP_ORIGIN).port;
 const cookie = (value,ttl) => name+'='+value+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+ttl+(secure?'; Secure':'');
 let hashing = 0;
 
@@ -34,7 +36,7 @@ function token(req) {
 }
 export async function identify(req) {
   if (!token(req)) return null;
-  const {rows} = await db.query('SELECT id,username FROM users JOIN sessions ON owner=id WHERE token_hash=$1 AND expires>now()', [digest(token(req))]);
+  const {rows} = await db.query('SELECT id,username FROM users JOIN sessions ON owner=id WHERE token_hash=$1 AND expires>now() AND via_email=$2', [digest(token(req)),emailLogin]);
   return rows[0] || null;
 }
 export async function authenticated(req) {
@@ -42,9 +44,9 @@ export async function authenticated(req) {
   if (!req.user) fail(401,'Please sign in to continue.');
 }
 
-async function issue(client, owner, key) {
-  await client.query('INSERT INTO sessions VALUES($1,$2,now()+make_interval(secs=>$3))',
-    [digest(key),owner,sessionSeconds]);
+async function issue(client, owner, key,email=false) {
+  await client.query('INSERT INTO sessions(token_hash,owner,expires,via_email) VALUES($1,$2,now()+make_interval(secs=>$3),$4)',
+    [digest(key),owner,sessionSeconds,email]);
 }
 
 function credentials(body) {
@@ -57,8 +59,9 @@ function credentials(body) {
 
 export function routes(app) {
   app.decorateRequest('user',null);
-  app.get('/api/me', async req => ({hosted:process.env.AI_PROVIDER==="openai",username:(await identify(req))?.username ?? null}));
-  for (const action of ['register','login','recover']) {
+  app.get('/api/me', async req => ({emailLogin,officeMode:mode,hosted:process.env.AI_PROVIDER==="openai",username:(await identify(req))?.username ?? null}));
+  if(emailLogin)otpRoutes(app,{random,issue,cookie,sessionSeconds,digest});
+  else for (const action of ['register','login','recover']) {
     app.post('/api/'+action, async (req,reply) => {
       await limit('auth-ip:'+req.ip, 25, 600);
       const {username,password} = credentials(req.body);
@@ -67,7 +70,7 @@ export function routes(app) {
       const recovery = random();
       let result;
       if (action === 'login') {
-        const {rows:[user]} = await db.query('SELECT id,password_hash FROM users WHERE username=$1',[username]);
+        const {rows:[user]} = await db.query('SELECT id,password_hash FROM users WHERE username=$1 AND verified_email IS NULL',[username]);
         if (!await matches(password,user?.password_hash) || !user)
           fail(401,'Invalid username or password.');
         await transaction(async c => {
@@ -87,7 +90,7 @@ export function routes(app) {
             if (!row.rowCount) fail(409,'Username unavailable.');
           } else {
             if (typeof req.body.code !== 'string') fail(400,'Enter your recovery code.');
-            row = await c.query('UPDATE users SET password_hash=$1,recovery_hash=$2 WHERE username=$3 AND recovery_hash=$4 RETURNING id',
+            row = await c.query('UPDATE users SET password_hash=$1,recovery_hash=$2 WHERE username=$3 AND recovery_hash=$4 AND verified_email IS NULL RETURNING id',
               [encoded,digest(recovery),username,digest(req.body.code.trim())]);
             if (!row.rowCount) fail(401,'Invalid username or recovery code.');
             await c.query('DELETE FROM sessions WHERE owner=$1',[row.rows[0].id]);
@@ -105,7 +108,7 @@ export function routes(app) {
     reply.header('Set-Cookie',cookie('',0));
     return {ok:true};
   });
-  app.delete('/api/account',{preHandler:authenticated},async (req,reply) => {
+  if(!emailLogin)app.delete('/api/account',{preHandler:authenticated},async (req,reply) => {
     await limit('delete:'+req.user.id,5,600);
     const {rows:[user]} = await db.query('SELECT password_hash FROM users WHERE id=$1',[req.user.id]);
     if (typeof req.body?.password!=='string' || !await matches(req.body.password,user?.password_hash) || !user)

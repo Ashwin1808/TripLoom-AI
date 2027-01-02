@@ -1,6 +1,7 @@
 const el = id => document.getElementById(id);
 const modal = el('modal');
 const auth = el('auth');
+let office=false,emailLogin=false,challenge;
 let username, trip, pending, mode, timer, generation=0, busy=false;
 const cap = s=>s[0].toUpperCase()+s.slice(1);
 function node(tag,text,cls) {
@@ -33,7 +34,7 @@ async function api(path,body,method=body?'POST':'GET') {
   return data;
 }
 function panel(id,title) {
-  for (const name of ['auth','account','backup','library']) el(name).hidden=id!==name;
+  for (const name of ['auth','emailLogin','account','backup','library']) el(name).hidden=id!==name;
   el('formError').textContent='';
   el('heading').textContent=title;
   el('close').hidden=id==='backup';
@@ -53,7 +54,36 @@ function session(name) {
     home();
   }
 }
+const mailForm=el('emailLogin');
+function mailStep(id){
+  challenge=id;
+  const verify=!!id;
+  el('otpCode').hidden=el('retryOtp').hidden=!verify;
+  mailForm.elements.passcode.required=verify;
+  mailForm.elements.passcode.value='';
+  mailForm.elements.email.readOnly=verify;
+  el('sendOtp').textContent=verify?'Verify & sign in':'Email me a code';
+  el('otpHint').textContent=verify?'Check your inbox. The code expires in five minutes.':'Use your configured test inbox. We’ll email a six-digit code.';
+  (verify?mailForm.elements.passcode:mailForm.elements.email).focus();
+}
+el('retryOtp').onclick=()=>{el('formError').textContent='';mailStep(null)};
+mailForm.onsubmit=async e=>{
+  e.preventDefault();
+  el('formError').textContent='';
+  el('sendOtp').disabled=el('retryOtp').disabled=true;
+  try{
+    if(!challenge){
+      const {id}=await api('/api/otp/start',{email:mailForm.elements.email.value});
+      mailStep(id);
+    }else{
+      const data=await api('/api/otp/verify',{id:challenge,code:mailForm.elements.passcode.value});
+      session(data.username);finish();
+    }
+  }catch(err){el('formError').textContent=err.message}
+  finally{el('sendOtp').disabled=el('retryOtp').disabled=false}
+};
 function promptAuth(action) {
+  if(emailLogin){panel('emailLogin','Sign in by email');mailStep(null);return}
   mode=action;
   const title={login:'Sign in',register:'Create account',recover:'Reset password'}[mode];
   panel('auth',title);
@@ -92,15 +122,16 @@ auth.onsubmit=async e=>{
   } catch(e) { el('formError').textContent=e.message; }
   finally { el('submitAccount').disabled=false; }
 };
-modal.oncancel=e=>{if (!el('backup').hidden || el('submitAccount').disabled) e.preventDefault()};
+modal.oncancel=e=>{if (!el('backup').hidden || el('submitAccount').disabled || el('sendOtp').disabled) e.preventDefault()};
 modal.onclose=()=>{
   pending=null;
   el('recovery').textContent='';
+  mailForm.reset();challenge=null;
   el('remove').reset();
   auth.reset();
 };
 el('continue').onclick=finish;
-el('close').onclick=()=>{if (!el('submitAccount').disabled) modal.close()};
+el('close').onclick=()=>{if (!el('submitAccount').disabled&&!el('sendOtp').disabled) modal.close()};
 el('switch').onclick=()=>promptAuth(mode==='login'?'register':'login');
 el('forgot').onclick=()=>promptAuth('recover');
 el('login').onclick=()=>promptAuth('login');
@@ -340,6 +371,9 @@ for (const text of ['More food','More nature','More culture','Make it free','Mak
   el('chips').append(button(text,()=>ask(text)));
 try {
   const data=await api('/api/me');
+  office=data.officeMode==='test';emailLogin=data.emailLogin;
+  if(emailLogin)el('account').querySelector('details').hidden=true;
+  if(office)el('events').hidden=el('tour').hidden=true;
   session(data.username);
   const key=username && sessionStorage.getItem('agent:'+username);
   if(key){
@@ -358,14 +392,14 @@ function requireAccount(action){
   if(username) action();
   else {pending=action;promptAuth('login')}
 }
-installShop({el,node,button,api,cap,login:requireAccount});
+installShop({office,el,node,button,api,cap,login:requireAccount});
 
 import { walks } from './walks.mjs';
-walks({api,el,node,cap,button,signedIn:()=>!!username,login:requireAccount,city:()=>trip?.plan.state.city||'ooty'});
+if(!office)walks({api,el,node,cap,button,signedIn:()=>!!username,login:requireAccount,city:()=>trip?.plan.state.city||'ooty'});
 
 
 import { cinemaUI } from './boxoffice.mjs';
 import { listingsUI } from './listings.mjs';
-const practice=new URLSearchParams(window.location.search).get('mode')==='practice';
+const practice=!office&&new URLSearchParams(window.location.search).get('mode')==='practice';
 if(practice)cinemaUI({el,api,node,cap,button,login:requireAccount});
-else listingsUI({el,api,node,button,login:requireAccount});
+else listingsUI({office,el,api,node,button,login:requireAccount});

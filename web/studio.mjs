@@ -1,3 +1,4 @@
+import {office} from './office-config.mjs';
 import {db,digest,fail,limit} from './db.mjs';
 import {authenticated} from './auth.mjs';
 
@@ -35,7 +36,7 @@ export function studio(app,resolve){
     if(!ticket)fail(409,'Seat unavailable. Refresh the seat map.');
     return ticket;
   });
-  app.post('/api/studio/confirm',auth,async req=>{
+  if(!office)app.post('/api/studio/confirm',auth,async req=>{
     const {rows:[ticket]}=await db.query(`UPDATE studio_seats SET confirmed=true
       WHERE owner=$1 AND id::text=$2 AND (confirmed OR expires>now()) RETURNING ${fields}`,
       [req.user.id,req.body?.id]);

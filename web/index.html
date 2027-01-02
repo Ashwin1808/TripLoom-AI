@@ -113,6 +113,13 @@
 <dialog id="modal">
 <button id="close" aria-label="Close">×</button>
 <img class="accountLogo" src="/compass.svg" alt="" width="38" height="38"><h2 id="heading"></h2>
+<form id="emailLogin" hidden>
+<p id="otpHint">Use your configured test inbox. We’ll email a six-digit code.</p>
+<label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+<label hidden id="otpCode">Sign-in code<input name="passcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></label>
+<button class="primary" id="sendOtp">Email me a code</button>
+<button type="button" id="retryOtp" hidden>Change email or request a new code</button>
+</form>
 <form id="auth" hidden>
 <label>Username<input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="username" placeholder="Letters, numbers and underscores"></label>
 <label id="codeField" hidden>Recovery code<input name="code" autocomplete="off" spellcheck="false"></label>

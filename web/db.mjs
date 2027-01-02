@@ -63,6 +63,7 @@ export async function initialize() {
   setInterval(async () => {
     try {
       await db.query("DELETE FROM agent_runs WHERE state IN ('done','failed','cancelled') AND created<now()-interval '24 hours'");
+      await db.query('DELETE FROM login_codes WHERE expires<=now()');
       await db.query('DELETE FROM checkout_codes WHERE expires<=now()');
       await db.query('DELETE FROM sessions WHERE expires<=now()');
       await db.query('DELETE FROM limits WHERE expires<=now()');

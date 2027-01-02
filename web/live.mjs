@@ -1,3 +1,4 @@
+import {office} from './office-config.mjs';
 import {studio,screeningKey} from './studio.mjs';
 import {intent,answerFacts} from './filmguide.mjs';
 import {Counter} from 'prom-client';
@@ -38,7 +39,7 @@ export function liveCinema(app,charge) {
     if(typeof question!=='string'||!question.trim()||question.length>300)fail(400,'Enter a question up to 300 characters.');
     const q=question.toLowerCase();
     if(/\b(how (can|do) i (book|pay|cancel)|my tickets|my bookings|real tickets)\b/.test(q))
-      return {answer:'Open Showtimes, choose a time and a seat, then confirm the test payment. Use the ticket icon to find holds and receipts. No real seats or money are involved.'};
+      return {answer:office?'Choose Showtimes, hold a simulated seat and use Razorpay test checkout. Open the ticket icon to check your order. No real charge or admission.':'Open Showtimes, choose a time and a seat, then confirm the test payment. Use the ticket icon to find holds and receipts. No real seats or money are involved.'};
     const {films}=await lookup(()=>feed.listings(city));
     const {film:selected,matching,fields,screening,fresh}=intent(films,question,req.body.previous);
 

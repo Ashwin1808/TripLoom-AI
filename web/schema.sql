@@ -141,3 +141,26 @@ CREATE TABLE IF NOT EXISTS studio_seats (
   UNIQUE(screening,seat)
 );
 CREATE INDEX IF NOT EXISTS studio_owner ON studio_seats(owner,starts DESC);
+
+-- V5 identities never attach to an unverified legacy username.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS verified_email text UNIQUE;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS via_email boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS login_codes (
+  id uuid PRIMARY KEY, email text NOT NULL UNIQUE, proof text NOT NULL,
+  attempts smallint NOT NULL DEFAULT 0, expires timestamptz NOT NULL
+);
+
+-- A hold may expire or be released before its payment settles. Keep the
+-- immutable order snapshot even after a different owner takes that seat.
+CREATE TABLE IF NOT EXISTS checkout_orders (
+  id uuid PRIMARY KEY, owner uuid NOT NULL REFERENCES users, kind text NOT NULL CHECK(kind IN ('cinema','guide')),
+  paise integer NOT NULL CHECK(paise>0), description text NOT NULL,
+  state text NOT NULL CHECK(state IN ('creating','pending','paid','review','refunded')),
+  gateway_id text UNIQUE, payment_id text UNIQUE, created timestamptz DEFAULT now(),
+  updated timestamptz DEFAULT now(),
+  CHECK(state<>'paid' OR (gateway_id IS NOT NULL AND payment_id IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS checkout_owner ON checkout_orders(owner,created DESC);
+CREATE TABLE IF NOT EXISTS checkout_events (
+  event_id text PRIMARY KEY, kind text NOT NULL, received timestamptz DEFAULT now()
+);

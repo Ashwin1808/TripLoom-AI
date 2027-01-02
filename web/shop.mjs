@@ -1,10 +1,12 @@
+import {office,allowedInbox} from './office-config.mjs';
 import { randomInt,randomUUID,createHmac,timingSafeEqual } from 'node:crypto';
 import { writeFile,unlink } from 'node:fs/promises';
 import { db,transaction,limit,fail } from './db.mjs';
 import { authenticated } from './auth.mjs';
 import { traceHeaders } from './telemetry.mjs';
-import { provider,paymentLink,validateLink } from './payments.mjs';
+import { provider as legacy,paymentLink,validateLink } from './payments.mjs';
 
+const provider=office?'razorpay':legacy;
 const {INTERNAL_TOKEN:token,RESEND_API_KEY:mail,OTP_FROM:from,PLANNER_URL:planner} = process.env;
 const local = process.env.NODE_ENV==='development' && /^http:\/\/(localhost|127\.0\.0\.1):/.test(process.env.APP_ORIGIN);
 const proof = (id,code)=>createHmac('sha256',token).update('checkout:'+id+':'+code).digest('hex');
@@ -50,6 +52,7 @@ export function shop(app) {
     if (typeof email!=='string'||email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||typeof sku!=='string')
       fail(400,'Enter a valid email.');
     if (!(await db.query('SELECT 1 FROM guides WHERE sku=$1',[sku])).rowCount) fail(404,'Unknown item.');
+    if(office&&email.toLowerCase()!==allowedInbox)fail(403,'Use the inbox configured for this local test.');
     await limit('otp:'+req.user.id,4,600);
     await limit('email:'+email.toLowerCase(),5,3600);
     await limit('delivery:'+req.ip,20,600);
@@ -73,19 +76,19 @@ export function shop(app) {
       await c.query('DELETE FROM checkout_codes WHERE id=$1',[id]);
       const {rows}=await c.query(`INSERT INTO purchases(id,owner,sku,paise,provider,status)
         SELECT $1,$2,sku,paise,$4,$5 FROM guides WHERE sku=$3 ON CONFLICT DO NOTHING RETURNING *`,
-        [id,req.user.id,challenge.sku,provider,provider==='sandbox'?'pending':'creating']);
+        [id,req.user.id,challenge.sku,provider,office||provider==='sandbox'?'pending':'creating']);
       return rows[0] || false;
     });
     if (order===null) fail(400,'Code invalid, used or expired.');
     if (!mail) await unlink(file(id)).catch(()=>{});
     if (!order) fail(409,'Already ordered. Refresh your library.');
-    if (provider==='sandbox') return {id,status:'pending'};
+    if (office||provider==='sandbox') return {id,status:'pending'};
     // A timeout may mean Razorpay accepted the request. Never blindly POST twice.
     return sync(order,await paymentLink('',{amount:order.paise,currency:'INR',reference_id:id,
       description:'Triploom '+order.sku+' field guide',accept_partial:false}));
   });
 
-  app.post('/api/shop/orders/:id',auth,async req=>{
+  if(!office)app.post('/api/shop/orders/:id',auth,async req=>{
     await limit('refresh:'+req.user.id,30,60);
     const {rows:[order]}=await db.query('SELECT * FROM purchases WHERE owner=$1 AND id::text=$2 AND provider=$3',
       [req.user.id,req.params.id,provider]);

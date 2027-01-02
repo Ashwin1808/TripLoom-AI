@@ -534,3 +534,9 @@ article b{font-weight:560;color:var(--gold)}
 .filmReply,.filmFacts{white-space:pre-line;line-height:1.55;overflow-wrap:anywhere;margin:12px 0}
 .filmFacts summary,#answer summary{cursor:pointer}
 #guidePanel h3{overflow-wrap:anywhere}
+#emailLogin label{display:block;margin:16px 0 10px;font-size:14px}
+#emailLogin input{display:block;margin-top:8px;width:100%}
+#emailLogin input:read-only{color:var(--muted)}
+#otpCode input{letter-spacing:.4em;font-variant-numeric:tabular-nums}
+#retryOtp{font-size:13px;color:var(--gold);margin:18px 0 4px}
+#otpHint,.paymentStatus{font-size:14px;color:var(--muted);line-height:1.5}

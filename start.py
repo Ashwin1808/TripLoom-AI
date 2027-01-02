@@ -40,12 +40,16 @@ def check():
     # Match this checkout's actual assets. A green V2 readiness check isn't enough.
     for path in ["index.html", "site.css", "listings.mjs", "boxoffice.mjs", "client.mjs"]:
         if read("/" if path == "index.html" else "/" + path) != (ROOT / "web" / path).read_bytes():
-            raise ValueError(f"Running {path} differs from this V4 checkout.")
+            raise ValueError(f"Running {path} differs from this checkout.")
     health = json.loads(read("/readyz"))
     if health.get("ok") is not True or health.get("hosted") is not False:
         raise ValueError("Local inference is unavailable or hosted inference is enabled.")
     cities = json.loads(read("/api/live/cities"))["cities"]
-    print(f"PASS  Triploom V4  |  {health['model']} (local)  |  {len(cities)} city choices")
+    profile = json.loads(read("/api/me"))
+    release = "V5" if profile.get("officeMode") == "test" else "V4"
+    if (ROOT / ".env.office").exists() and release != "V5":
+        raise ValueError("V5 configuration exists. Run python3 office.py to activate it.")
+    print(f"PASS  Triploom {release}  |  {health['model']} (local)  |  {len(cities)} city choices")
     try:
         data = json.loads(read("/api/live/films?city=chennai"))
         print(f"District · {len(data['films'])} films in Chennai · retrieved {data['fetchedAt']}")
