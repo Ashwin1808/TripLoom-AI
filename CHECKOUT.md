@@ -27,11 +27,4 @@ The local default stores an OTP in a short-lived file in the web container's tmp
     RESEND_API_KEY=your_private_key
     OTP_FROM=verified-sender@your-domain.example
 
-To exercise Razorpay Payment Links, add both test settings from your dashboard. Keep the secret on the server. Do not paste credentials in chat or commit them.
-
-    RAZORPAY_KEY_ID=rzp_test_your_id
-    RAZORPAY_KEY_SECRET=your_test_secret
-
-After any change run `sh lab up -d --wait web`. Confirm **Razorpay test mode**, verify checkout, open **Pay on Razorpay**, use provider test instruments, then return and choose **Check payment**. Never enter card details or codes into the assistant. The gateway fetches status using authenticated HTTPS and checks link ID, reference, currency, amount and amount paid. It never accepts a browser claim of successful payment. Simulator and Razorpay entitlements are separated. Live keys are rejected. Both checkout paths require local development mode. The local checkout is for test transactions only.
-
-After a timeout during creation, reopen Shop and choose **Check payment**. The gateway looks up the original reference. If no matching link exists, inspect the test dashboard before intervening. A permanently failed creation can leave a creating order requiring operator reconciliation. Do not invent a payment or keep creating new links. This release uses manual reconciliation. A live rollout needs signed webhook ingestion, durable retry and reconciliation jobs, refund and tax handling, audited data retention and security review. Local account deletion cascades to test orders. Provider records remain outside the application.
+The V4 Mac launcher explicitly uses in-app simulated payments for the shop and booking lab. Razorpay test keys from older configurations are ignored by this overlay. Previous provider orders stay in the database separately from sandbox orders. Cinema listings use a separate local reservation system. No test purchase grants cinema admission.

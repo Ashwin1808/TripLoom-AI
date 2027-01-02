@@ -18,10 +18,76 @@ export function listingsUI({el,api,node,button,login}){
   let cities={},data,slide=0,watchOnly=false,loadId=0,detailId=0,guideId=0,expireDetail,expireGuide,expireList;
   const saved=new Set([].concat(read('triploom:live:saved',[])));
   const watch=f=>saved.has(f.id);
-  const external=(text,url,cls='')=>{
-    const a=node('a',text+' ↗',cls);
-    a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
-  };
+  let previous;
+  const seatName=n=>String.fromCharCode(65+Math.floor((n-1)/6))+((n-1)%6+1);
+  const disclosure='Test booking · No real admission or charge';
+  function stage(title){
+    clearTimeout(expireDetail);
+    const id=++detailId;
+    el('boxTitle').textContent=title;
+    el('boxError').textContent='';
+    panel.replaceChildren(node('p','Checking your reservation…'));
+    if(!box.open)box.showModal();
+    box.scrollTop=0;
+    return id;
+  }
+  async function action(btn,route,payload,done){
+    if(panel.inert)return;
+    const id=detailId;
+    panel.inert=true;
+    btn.disabled=true;
+    try{
+      const result=await api('/api/studio/'+route,payload);
+      if(id===detailId&&box.open)done(result);
+    }catch(err){
+      if(id===detailId)el('boxError').textContent=err.message;
+    }finally{panel.inert=false;btn.disabled=false}
+  }
+  function ticket(t){
+    const card=node('section','','studioTicket');
+    card.append(node('small',disclosure),node('h3',t.title),node('p',t.venue),
+      node('p',day(t.starts)+' · '+time(t.starts)+' IST · Seat '+seatName(t.seat)),
+      node('b',price(t.paise/100)+' · '+(t.confirmed?'Test payment confirmed':'Held until '+time(t.expires)+' IST')));
+    if(t.confirmed)card.append(node('small','Test receipt · '+t.id));
+    else {
+      const confirm=button('Confirm test payment · '+price(t.paise/100),()=>action(confirm,'confirm',{id:t.id},receipt),'primary');
+      const release=button('Release seat',()=>action(release,'release',{id:t.id},tickets),'outline');
+      card.append(confirm,release);
+    }
+    return card;
+  }
+  function receipt(t){
+    stage(t.confirmed?'Test receipt':'Review seat');
+    panel.replaceChildren(ticket(t),button('My test bookings',tickets,'outline'));
+  }
+  async function tickets(){
+    const id=stage('My test bookings');
+    try{
+      const {tickets}=await api('/api/studio/tickets');
+      if(id!==detailId)return;
+      panel.replaceChildren(...tickets.map(ticket));
+      if(!tickets.length)panel.append(node('p','No active holds or test receipts yet.'));
+    }catch(err){if(id===detailId)panel.textContent=err.message}
+  }
+  async function seats(film,s){
+    const id=stage('Choose a test seat');
+    const payload={city:city.value,id:film.id,key:s.key};
+    try{
+      const {taken}=await api('/api/studio/seats',payload);
+      if(id!==detailId)return;
+      const grid=node('div','','seats cinemaSeats');
+      for(let n=1;n<=36;n++){
+        const btn=button(seatName(n),()=>action(btn,'seats',{...payload,seat:n},receipt),taken.includes(n)?'taken':'');
+        btn.disabled=taken.includes(n);
+        grid.append(btn);
+      }
+      panel.replaceChildren(node('small',disclosure),node('h2',film.title),
+        node('p',s.venue),node('p',day(s.starts)+' · '+time(s.starts)+' IST · '+price(s.price)),
+        node('p','Tap a seat to hold it for up to five minutes. This map is simulated.','providerNote'),
+        node('div','SCREEN','studioScreen'),grid,button('Refresh seats',()=>seats(film,s),'outline'),
+        button('Back to showtimes',()=>show(film),'outline'));
+    }catch(err){if(id===detailId)panel.replaceChildren(node('p',err.message),button('Showtimes',()=>show(film),'outline'))}
+  }
   const poster=(film,eager=true)=>{
     const img=new Image();
     img.alt='';img.referrerPolicy='no-referrer';img.loading=eager?'eager':'lazy';
@@ -69,7 +135,7 @@ export function listingsUI({el,api,node,button,login}){
     for(const label of [current.rating,visibleAudio(current)].filter(Boolean))details.append(node('span',label));
     const actions=node('div','','actions'),book=button('Showtimes',()=>show(current),'primary');
     book.prepend(icon('ticket'));
-    actions.append(book,external('District',current.url,'secondary'));
+    actions.append(book,button('Story & cast',()=>{question.value='Story and cast of '+current.title;toggle(true);el('findFilm').requestSubmit()},'secondary'));
     content.replaceChildren(badge,node('h1',current.title),details,actions);
     dots.replaceChildren();
     films.forEach((film,i)=>{
@@ -130,12 +196,12 @@ export function listingsUI({el,api,node,button,login}){
   search.setAttribute('aria-label','Search by film, primary language or rating');
   rating.setAttribute('aria-label','Filter by certification');language.setAttribute('aria-label','Filter by primary listed language');
   el('switchFeed').href='/?mode=practice';el('switchFeed').textContent='Booking lab →';el('switchFeed').hidden=false;
-  el('tickets').hidden=true;
-  el('sources').replaceChildren('City listings and artwork via ',external('District','https://www.district.in/movies/'),
-    '. The language filter uses the first listed language. Selected film pages may show additional versions. Confirm prices and availability on District. Your purchases and tickets stay with the provider.');
-  el('guidePrivacy').textContent+=' District handles seats and payment.';
+  el('tickets').hidden=false;
+  el('tickets').onclick=()=>login(tickets);
+  el('sources').textContent='Listings and artwork via District. Seat maps and checkout are Triploom simulations. No real tickets or charges.';
+  el('guidePrivacy').textContent='Film facts from District · Local AI for recommendations and interpretation. Check AI answers against the listing.';
   async function load(){
-    const id=++loadId;
+    const id=++loadId;previous=null;guide.querySelector('h3').textContent='What are you in the mood for?';
     clearTimeout(expireList);clearTimeout(expireGuide);guideId++;answer.replaceChildren();data=null;
     hero.hidden=true;lineup.removeAttribute('data-city');lineup.setAttribute('aria-busy','true');
     el('askGuide').disabled=reload.disabled=true;el('guidePanel').hidden=true;
@@ -161,14 +227,14 @@ export function listingsUI({el,api,node,button,login}){
       filters(language,'language','All languages');filters(rating,'rating','All ratings');
       const stamp=()=>{
         if(id!==loadId||!data)return;
-        el('feedLabel').replaceChildren(external('District',data.source),
+        el('feedLabel').replaceChildren('District',
           ' · '+(Date.now()>=Date.parse(data.expiresAt)?'Refresh listings':'Checked '+time(data.fetchedAt)+' IST'));
       };
       stamp();expireList=setTimeout(stamp,Math.max(0,Date.parse(data.expiresAt)-Date.now()+50));
       el('guidePlace').textContent=cities[city.value]+' · District listings';
       question.placeholder='Try “'+data.films[0].title+' after 6 pm”';
-      const prompts=['Recommend a movie',data.films[0].title+' after 6 pm','Cheapest '+data.films[0].title];
-      el('suggestions').replaceChildren(...prompts.map(p=>button(p,()=>{question.value=p;el('findFilm').requestSubmit()})));
+      const prompts=['Recommend a movie',data.films[0].title+' after 6 pm','Story of '+data.films[0].title];
+      suggest(prompts);
       el('askGuide').disabled=false;
       for(const ctl of [language,rating,only])ctl.disabled=false;
       lineup.dataset.city=data.city;slide=0;draw();
@@ -178,9 +244,8 @@ export function listingsUI({el,api,node,button,login}){
       el('movieCount').textContent='–';
       el('nowShowing').textContent='Now showing';
       const empty=node('div','','empty');
-      const selected=city.value&&cities[city.value]?city.value+'-movie-tickets':'';
       empty.append(node('h3','Couldn’t verify the film list'),node('p','Try another city or refresh in a minute.'),
-        external('Check District','https://www.district.in/movies/'+selected,'outline'));
+        button('Retry',()=>load(),'outline'));
       lineup.replaceChildren(empty);
     }finally{
       if(id===loadId){lineup.setAttribute('aria-busy','false');reload.disabled=false}
@@ -200,10 +265,15 @@ export function listingsUI({el,api,node,button,login}){
     copy.append(node('h2',film.title),node('p',tags),node('small',languages.join(', ')||visibleAudio(film)));
     top.append(poster(film),copy);
     const days=node('div','','daysLive'),venues=node('div','','venues');
-    const note=node('p','Select a time to continue on District. Confirm language, seats and final price there.','providerNote');
+    const note=node('p','Select a priced show for a simulated seat map and test checkout. No real admission or charge.','providerNote');
     const source=node('div','','sourceBar');
-    source.append(node('small','Checked '+time(fetchedAt)+' IST'),external('All shows on District',film.url));
+    source.append(node('small','Checked '+time(fetchedAt)+' IST'));
     panel.replaceChildren(top,source);
+    if(data.synopsis||data.cast.length){
+      const info=node('details','','filmFacts');
+      info.append(node('summary','Story & cast'),node('p',data.synopsis),node('p',data.cast.join(' · ')),node('small',data.directors.length?'Directed by '+data.directors.join(', '):''));
+      panel.append(info);
+    }
     const refresh=button('Refresh showtimes',()=>show(film),'outline');
     function stale(){
       toolbar.hidden=true;
@@ -211,7 +281,7 @@ export function listingsUI({el,api,node,button,login}){
       venues.replaceChildren(node('p','Refresh to check current availability.'),refresh);
     }
     if(!sessions.length){
-      panel.append(node('p','No upcoming shows were published for this version. Check other dates and formats on District.'),refresh);
+      panel.append(node('p','No upcoming shows were published for this version. Try another film.'),refresh);
       return;
     }
     const dates=[...new Set(sessions.map(s=>day(s.starts)))];
@@ -238,20 +308,20 @@ export function listingsUI({el,api,node,button,login}){
         groups.get(s.venue).push(s);
       }
       venues.replaceChildren();
-      if(!groups.size)venues.append(node('p','No matching shows. Change the filters or check District for more dates.'));
+      if(!groups.size)venues.append(node('p','No matching shows. Change the filters or refresh later.'));
       const sorted=[...groups].sort(([a],[b])=>Number(b===preferred?.venue)-Number(a===preferred?.venue));
       for(const [name,shows] of sorted){
         const row=node('section','','venue'),slots=node('div','','timesLive');
         row.append(node('h3',name),slots);
         for(const s of shows){
-          const sold=s.status==='Sold out';
-          const btn=sold?node('span','','sold'):external('',s.url||film.url,'showLink');
+          const sold=s.status==='Sold out'||!s.price;
+          const btn=sold?node('span','','sold'):node('button','','showLink');
           const extra=[s.format,price(s.price),s.status==='Listed'?'':s.status].filter(Boolean);
-          btn.replaceChildren(node('b',time(s.starts)+(sold?'':' ↗')),node('small',extra.join(' · ')));
+          btn.replaceChildren(node('b',time(s.starts)),node('small',extra.join(' · ')));
           if(s.starts===preferred?.starts&&s.venue===preferred.venue)btn.classList.add('highlight');
           if(!sold){
-            btn.setAttribute('aria-label',name+' · '+time(s.starts)+' · '+extra.join(' · ')+' · Continue on District');
-            btn.onclick=e=>{if(Date.now()>=Math.min(Date.parse(expiresAt),Date.parse(s.starts))){e.preventDefault();stale()}};
+            btn.setAttribute('aria-label',name+' · '+time(s.starts)+' · '+extra.join(' · ')+' · Choose a test seat');
+            btn.onclick=e=>{if(Date.now()>=Math.min(Date.parse(expiresAt),Date.parse(s.starts))){e.preventDefault();stale();return}login(()=>seats(film,s));};
           }
           slots.append(btn);
         }
@@ -265,18 +335,21 @@ export function listingsUI({el,api,node,button,login}){
     clearTimeout(expireDetail);
     el('boxTitle').textContent='Showtimes · '+cities[city.value];
     el('boxError').textContent='';
-    panel.replaceChildren(node('p','Checking '+film.title+' on District…'),external('Open District',film.url));
+    panel.replaceChildren(node('p','Checking '+film.title+' on District…'));
     if(!box.open)box.showModal();
     box.scrollTop=0;
     try{
       const result=await api('/api/live/shows?'+new URLSearchParams({city:city.value,id:film.id}));
       if(id===detailId&&box.open)schedule(result,film,preferred);
     }catch(err){
-      if(id===detailId)panel.replaceChildren(node('p',err.message),external('All shows on District',film.url,'outline'));
+      if(id===detailId)panel.replaceChildren(node('p',err.message),button('Retry',()=>show(film),'outline'));
     }
   }
   el('closeBox').onclick=()=>box.close();
   box.onclose=()=>{detailId++;clearTimeout(expireDetail)};
+  function suggest(prompts){
+    el('suggestions').replaceChildren(...prompts.map(p=>button(p,()=>{question.value=p;el('findFilm').requestSubmit()})));
+  }
   function toggle(active){
     guide.hidden=!active;el('askGuide').setAttribute('aria-expanded',String(active));
     if(active)question.focus({preventScroll:true});
@@ -284,7 +357,7 @@ export function listingsUI({el,api,node,button,login}){
   el('askGuide').onclick=()=>toggle(guide.hidden);
   el('hideGuide').onclick=()=>toggle(false);
   el('travel').addEventListener('click',()=>toggle(false));
-  el('cinema').addEventListener('signedout',()=>{toggle(false);guideId++;clearTimeout(expireGuide);answer.replaceChildren();question.value=''});
+  el('cinema').addEventListener('signedout',()=>{toggle(false);previous=null;guide.querySelector('h3').textContent='What are you in the mood for?';suggest(['Recommend a movie','Now showing']);question.placeholder='Ask about movies';guideId++;clearTimeout(expireGuide);answer.replaceChildren();question.value=''});
   document.addEventListener('keydown',e=>{
     if(el('cinema').hidden||box.open||el('modal').open)return;
     if(e.key==='Escape')toggle(false);
@@ -294,13 +367,35 @@ export function listingsUI({el,api,node,button,login}){
     e.preventDefault();
     login(async()=>{
       const id=++guideId;
+      const asked=question.value;
       clearTimeout(expireGuide);
       el('findFilm').inert=el('suggestions').inert=true;
       answer.textContent='Checking the listed films and screening times…';
       try{
-        const result=await api('/api/live/ask',{question:question.value,city:city.value});
+        const result=await api('/api/live/ask',{question:question.value,city:city.value,previous});
         if(id!==guideId)return;
-        if(!result.match){answer.textContent=result.answer;return}
+        question.value='';
+        guide.querySelector('h3').textContent=asked;
+        if(result.film){
+          previous=result.film.id;
+          question.placeholder='Ask about '+result.film.title+'…';
+          suggest(['Story','Cast & director','Runtime','Cheapest show']);
+        }
+        if(!result.match){
+          answer.replaceChildren();
+          if(result.film)answer.append(node('b',result.film.title),node('small',result.mode==='summary'?' · AI interpretation':' · Listing details'));
+          answer.append(node('p',result.answer,'filmReply'));
+          if(result.evidence){
+            const source=node('details','');
+            source.append(node('summary','Check listing facts'),node('p',result.evidence,'filmReply'));
+            answer.append(source);
+          }
+          if(result.film){
+            answer.append(button('View showtimes →',()=>show(result.film)));
+            question.placeholder='Ask about '+result.film.title+'…';
+          }
+          return;
+        }
         const {match,film}=result,card=node('div','','guideMatch'),description=node('div','');
         description.append(node('small',result.mode==='model'?'AI pick':'Catalog match'),node('b',film.title),
           node('p',match.venue),node('p',[day(match.starts),time(match.starts)+' IST',price(match.price)].join(' · ')));

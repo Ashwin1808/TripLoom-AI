@@ -1,6 +1,14 @@
 # Triploom V4 · Cinema listings and local AI
 
-Find films and published screening times in 14 Indian cities. Triploom helps you compare theatres and hands off to District for seat selection, final availability, payment and the actual ticket. The separate booking lab practices reservations against synthetic inventory.
+Find films and published screening times in 14 Indian cities. Compare theatres, ask the movie guide and complete a simulated reservation entirely inside Triploom. District supplies public listings. Triploom maintains its own local seat map and test receipts. No cinema admission or payment is issued.
+
+For an existing V4 checkout, run the following from the same folder. Keep your private .env and database volume. The web service adds the studio_seats table on startup.
+
+```bash
+git pull --ff-only origin learn/v4-live
+sh lab up --build --wait
+python3 start.py --check
+```
 
 ## Start on a Mac
 
@@ -21,8 +29,8 @@ The launcher checks for an existing installation, validates local model weights 
 ## Try a screening
 
 1. Choose Chennai or Bengaluru. Press **/** to search by title. Filters use the primary language and rating displayed on the provider card. Your city and bookmarks stay in this browser profile.
-2. Open **Showtimes**. Search by theatre or filter for after 6 pm. Compare the date, time in IST, venue, format and listed price. Follow a time to District to verify the actual offer. Some screenings only have a film-level link.
-3. Sign in to **Ask Triploom**. Use one of the suggestions based on a current title or enter a title followed by “after 6 pm” or “under ₹250”. Check the suggested time in the theatre list before leaving Triploom.
+2. Open **Showtimes**. Search by theatre or filter for after 6 pm. Compare the date, time in IST, venue, format and listed price. Select a priced show, sign in and choose one of 36 simulated seats. A seat is held for five minutes or until showtime, whichever comes first. Confirm the test payment or release the hold. Reopen the ticket icon to find your holds and test receipts.
+3. Sign in to **Ask Triploom**. Ask for the story of a listed film, then “Who directed it?” or “Cheapest show”. Try “Compare” with two exact movie titles. The assistant remembers the selected movie in the current tab until refresh, city change or logout. Source details vary by title.
 4. For the original simulated checkout, open [Booking lab](http://localhost:8094/?mode=practice). The label above the film banner identifies practice inventory. Local accounts, seat locks and the database work here. Test purchases have no admission value. [Shop checkout and OTP guide](CHECKOUT.md).
 
 ## How a request travels
@@ -31,16 +39,15 @@ The launcher checks for an existing installation, validates local model weights 
 flowchart LR
     B["Browser"] --> W["Node.js gateway"]
     W --> D["District public movie and screening metadata"]
-    B --> X["District checkout"]
     W --> DB[("PostgreSQL accounts, trips and practice bookings")]
     W --> P["Python planner"]
     P --> L["Local Qwen via llama.cpp"]
     P --> J["Java travel catalog"]
 ```
 
-The live tab reads public structured data on District city and film pages when requested. The gateway validates the city, movie ID, event status, timestamps and outbound links. It shares simultaneous requests, caches city results for five minutes and showtimes for 90 seconds, and backs off for 30 seconds on source errors. Reloads during a cache window can return the same data. The interface shows the fetch time, hides expired showtime links and offers a refresh. It never substitutes the practice feed during an outage.
+The live tab reads public structured data on District city and film pages when requested. The gateway validates the city, movie ID, event status, timestamps and published prices. It shares simultaneous requests, caches city results for five minutes and showtimes for 90 seconds, and backs off for 30 seconds on source errors. Reloads during a cache window can return the same data. The interface shows the fetch time, hides expired showtimes and offers a refresh. It never substitutes the practice feed during an outage.
 
-The Python agent asks Qwen to choose from up to 24 candidate titles and receives a constrained index. The server verifies sessions and applies price and time filters to the chosen movie. A catalog fallback is labeled separately if the model is unavailable. The model cannot take payment, place a hold on a cinema seat or see a customer's provider account.
+Direct factual answers come from listing metadata. For interpretive questions the local model receives the retrieved film facts and the question. Check its answer against the expandable evidence. For recommendations the Python agent asks Qwen to choose from up to 24 candidate titles and receives a constrained index. The server verifies sessions and applies price and time filters to the chosen movie. A catalog fallback is labeled separately if the model is unavailable. The model cannot take payment, place a hold on a cinema seat or see a customer's provider account.
 
 ### Coverage and limits
 
@@ -77,9 +84,15 @@ python3 start.py --check
 
 This targets only the `triploom-live` project and retains the database volume and built images. Keep the existing `.env` and model files. If images are missing, use `python3 start.py`. If allocation still fails, inspect `docker network ls` and `docker compose ls -a` before deciding which projects to take offline.
 
+### Native booking checks
+
+PostgreSQL enforces one seat per screening through a unique constraint. A conditional upsert lets another customer claim an expired hold. Confirmation checks ownership and expiration. These tables are independent of the original practice cinema.
+
+With V4 running locally, run `BASE_URL=http://127.0.0.1:8094 python3 tests/studio.py` to race two disposable accounts for the same seat and verify only one succeeds. The test needs an upcoming, priced screening for the first title in Chennai.
+
 ### Tests
 
-With Node.js 24 run `node --test tests/listings.mjs` for deterministic parsing, failure and cache checks. For an opt-in external smoke test, use a running local Qwen stack with Python Playwright and Chromium installed. It creates a disposable local account and checks the handoff URLs without opening checkout. It needs the featured title to have a published upcoming show. Availability may change.
+With Node.js 24 run `node --test tests/listings.mjs` for deterministic parsing, failure and cache checks. For an opt-in external smoke test, use a running local Qwen stack with Python Playwright and Chromium installed. It creates a disposable local account and tests the in-app seat map and checkout. It needs the featured title to have a published upcoming show. Availability may change.
 
 ```bash
 BASE_URL=http://127.0.0.1:8094 WITH_MODEL=1 python3 tests/live_browser.py

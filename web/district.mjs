@@ -54,17 +54,6 @@ export function parseListings(html,city){
 
 const strings=v=>[].concat(v||[]).map(t=>clean(t,48)).filter(Boolean).slice(0,10);
 const availability=new Map([['InStock','Listed'],['LimitedAvailability','Limited'],['SoldOut','Sold out'],['OutOfStock','Sold out']]);
-function externalSeatURL(offer,film) {
-  // The provider's own link is opened by the customer. Never follow it on the server.
-  try{
-    const url=new URL(offer.url);
-    if(url.origin!==host||url.username||url.password||url.hash||!/^\/movies\/seat-layout\/[a-z0-9-]+$/i.test(url.pathname))return '';
-    if(url.searchParams.get('contentid')!==film.id.slice(2)||!url.searchParams.get('encsessionid'))return '';
-    for(const k of url.searchParams.keys())if(url.searchParams.getAll(k).length!==1||!['contentid','encsessionid','freeseating','fromsessions','type'].includes(k))return '';
-    return url.href;
-  }catch{return ''}
-}
-
 export function parseSchedule(html,film,now=Date.now()){
   const docs=[...structured(html)];
   const info=docs.find(x=>x['@type']==='Movie'&&x.url===film.url);
@@ -76,13 +65,16 @@ export function parseSchedule(html,film,now=Date.now()){
     if(!venue||!Number.isFinite(time)||!/(?:Z|[+-]\d\d:\d\d)$/.test(event.startDate)||time<=now)continue;
     const offer=event.offers||{},status=availability.get(clean(offer.availability).split('/').at(-1))||'Check availability';
     const price=offer.priceCurrency==='INR'&&Number.isFinite(offer.price)&&offer.price>0?offer.price:null;
-    const format=clean(event.videoFormat,30),url=status==='Sold out'?'':externalSeatURL(offer,film);
+    const format=clean(event.videoFormat,30);
     const key=[venue,time,format].join('|');
-    if(!sessions.has(key))sessions.set(key,{venue,starts:new Date(time).toISOString(),format,price,status,url});
+    if(!sessions.has(key))sessions.set(key,{venue,starts:new Date(time).toISOString(),format,price,status});
   }
   if(!info&&!sessions.size)throw Error('Movie identity could not be verified');
   const duration=clean(info?.duration).match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/);
-  return {languages:strings(info?.inLanguage),genres:strings(info?.genre),
+  const people=v=>strings([].concat(v||[]).map(p=>p?.name||p));
+  const synopsis=clean(info?.description,1500).split(/Accessibility through Audio Description/i)[0].trim();
+  return {synopsis,cast:people(info?.actor||info?.actors),directors:people(info?.director),
+    released:clean(info?.datePublished,30),languages:strings(info?.inLanguage),genres:strings(info?.genre),
     minutes:duration?Number(duration[1]||0)*60+Number(duration[2]||0):null,
     sessions:[...sessions.values()].sort((a,b)=>a.starts.localeCompare(b.starts))};
 }

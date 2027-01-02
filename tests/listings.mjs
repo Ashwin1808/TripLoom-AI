@@ -29,13 +29,13 @@ test('only upcoming scheduled sessions for the same title survive',()=>{
     tag({...event,workPresented:{url:'https://example.org'},startDate:'2026-07-01T20:00:00+05:30'});
   const data=parseSchedule(schedule,film,now);
   assert.equal(data.minutes,90);
-  assert.deepEqual(data.sessions,[{venue:'Venue',starts:'2026-07-01T13:30:00.000Z',format:'',price:170,status:'Listed',url:ticket}]);
+  assert.deepEqual(data.sessions,[{venue:'Venue',starts:'2026-07-01T13:30:00.000Z',format:'',price:170,status:'Listed'}]);
 });
-test('untrusted checkout links and sold-out seats never generate a direct link',()=>{
+test('provider checkout URLs never reach Triploom sessions',()=>{
   const parse=patch=>parseSchedule(tag({...event,offers:{...event.offers,...patch}}),film,now).sessions[0];
   for(const url of [ticket.replace('123','999'),ticket+'&contentid=999',ticket.replace('district.in','example.org'),ticket+'&next=abc'])
-    assert.equal(parse({url}).url,'');
-  assert.equal(parse({availability:'https://schema.org/SoldOut'}).url,'');
+    assert.equal(parse({url}).url,undefined);
+  assert.equal(parse({availability:'https://schema.org/SoldOut'}).status,'Sold out');
   assert.equal(parse({priceCurrency:'USD'}).price,null);
 });
 test('single shared request, cache expiry, outage backoff and recovery',async()=>{
@@ -57,4 +57,14 @@ test('single shared request, cache expiry, outage backoff and recovery',async()=
   at+=300001;fail=true;
   await assert.rejects(feed.listings('chennai'));
   assert.equal(requests,5);
+});
+
+test('film details use only the matching movie and omit accessibility boilerplate',()=>{
+  const info={...movie,description:'Two travellers meet. Accessibility through Audio Description',
+    actor:[{name:'Lead'}],director:{name:'Director'},genre:'Romance'};
+  const d=parseSchedule(tag({...info,url:'https://example.org',description:'Wrong'})+tag(info),film,now);
+  assert.equal(d.synopsis,'Two travellers meet.');
+  assert.deepEqual(d.cast,['Lead']);
+  assert.deepEqual(d.directors,['Director']);
+  assert.deepEqual(d.genres,['Romance']);
 });

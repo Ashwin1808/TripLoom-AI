@@ -525,3 +525,12 @@ article b{font-weight:560;color:var(--gold)}
 }
 
 .featureTag .film{fill:none}
+.timesLive button:hover,.timesLive button:focus-visible{border-color:var(--gold)}
+.studioTicket{padding:20px;border:1px solid #42414a;border-radius:15px;background:#23232b;margin:15px 0}
+.studioTicket small,.studioTicket b{display:block;margin:12px 0;overflow-wrap:anywhere}
+.studioTicket b,.filmFacts summary,#answer summary{color:var(--gold)}
+.studioTicket .outline,#screen>.outline{margin:10px 6px 0 0}
+.studioScreen{border-top:3px solid #a8c6f3;border-radius:50%;margin:25px auto 0;width:70%;text-align:center;padding:12px;letter-spacing:.3em;font-size:10px;color:#acb8cf}
+.filmReply,.filmFacts{white-space:pre-line;line-height:1.55;overflow-wrap:anywhere;margin:12px 0}
+.filmFacts summary,#answer summary{cursor:pointer}
+#guidePanel h3{overflow-wrap:anywhere}

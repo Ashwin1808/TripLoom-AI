@@ -127,3 +127,17 @@ CREATE TABLE IF NOT EXISTS ticket_payments (
   created timestamptz NOT NULL DEFAULT now(),
   updated timestamptz NOT NULL DEFAULT now()
 );
+
+-- Triploom's own simulated inventory. No provider seat or payment identifiers.
+CREATE TABLE IF NOT EXISTS studio_seats (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  screening text NOT NULL,
+  seat smallint NOT NULL CHECK (seat BETWEEN 1 AND 36),
+  owner uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  title text NOT NULL, venue text NOT NULL, starts timestamptz NOT NULL,
+  paise int NOT NULL CHECK (paise > 0),
+  expires timestamptz NOT NULL,
+  confirmed boolean NOT NULL DEFAULT false,
+  UNIQUE(screening,seat)
+);
+CREATE INDEX IF NOT EXISTS studio_owner ON studio_seats(owner,starts DESC);

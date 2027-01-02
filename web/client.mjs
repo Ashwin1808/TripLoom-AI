@@ -244,15 +244,9 @@ function show(data) {
   el('days').replaceChildren();
   route.forEach(([area,pair],i)=>{
     const card=node('article','');
-    const directions=node('a','Directions ↗','directions');
-    const params=new URLSearchParams({api:1,origin:pair[0][0]+', '+city,destination:pair[1][0]+', '+city});
-    directions.href='https://www.google.com/maps/dir/?'+params;
-    directions.target='_blank';directions.rel='noopener noreferrer';
-    card.append(directions,node('small','DAY 0'+(i+1)+'　/　'+money(pair[0][2]+pair[1][2])),node('h3',area));
+    card.append(node('small','DAY 0'+(i+1)+'　/　'+money(pair[0][2]+pair[1][2])),node('h3',area));
     for(const [name,tag,cost] of pair){
-      const line=node('p',''),link=node('a',name+' ↗');
-      link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+', '+area+', '+city);
-      link.target='_blank';link.rel='noopener noreferrer';
+      const line=node('p',''),link=node('span',name);
       line.append(link,node('b',cost?money(cost):'Free'));
       card.append(line);
       if(trip.plan.notes?.[name]) card.append(node('small',cap(tag)+' · '+trip.plan.notes[name]));
@@ -262,10 +256,7 @@ function show(data) {
   const forecast=el('weather');
   forecast.replaceChildren();
   if (weather?.length) {
-    const source=node('a','Forecast by Open-Meteo');
-    source.href='https://open-meteo.com/';
-    source.target='_blank';
-    source.rel='noopener noreferrer';
+    const source=node('span','Forecast by Open-Meteo');
     forecast.append(source,node('small',' · saved with this itinerary'));
     for (const day of weather)
       forecast.append(node('p',day.day+'　'+day.high+'°C high　'+day.rain+'% chance of precipitation'));

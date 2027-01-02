@@ -104,7 +104,7 @@ export function cinemaUI({el,api,node,cap,button,login}){
     const top=node('div','','filmDetail');
     const info=node('div','');
     info.append(node('h2',s.title),node('p',[s.year,duration(s.minutes),s.genre,s.language].join(' · ')),
-      node('p',features[s.qid]),link('Film facts on Wikidata','https://www.wikidata.org/wiki/'+s.qid));
+      node('p',features[s.qid]));
     top.append(image(s,false,true),info);
     const book=button('Book tickets · '+price(s),()=>open(s),'primary');
     book.disabled=!s.available;

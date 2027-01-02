@@ -1,3 +1,5 @@
+import {studio,screeningKey} from './studio.mjs';
+import {intent,answerFacts} from './filmguide.mjs';
 import {Counter} from 'prom-client';
 import {locations,makeFeed} from './district.mjs';
 import {authenticated} from './auth.mjs';
@@ -14,10 +16,11 @@ function cityName(value) {
 }
 async function lookup(fn) {
   try{return await fn()}
-  catch {fail(503,'District listings are unavailable. Retry shortly or check the source directly.')}
+  catch {fail(503,'District listings are unavailable. Please retry in a minute.')}
 }
 
 export function liveCinema(app,charge) {
+  studio(app,(city,id)=>lookup(()=>feed.schedule(cityName(city),id)));
   app.get('/api/live/cities',async()=>({cities:locations}));
   app.get('/api/live/films',async req=>{
     const city=cityName(req.query.city);
@@ -28,26 +31,46 @@ export function liveCinema(app,charge) {
     if(typeof id!=='string'||!/^MV\d{1,12}$/.test(id))fail(400,'Choose a movie from this city.');
     const data=await lookup(()=>feed.schedule(city,id));
     if(!data)fail(404,'This title is no longer listed in the selected city.');
-    return data;
+    return {...data,sessions:data.sessions.map(s=>({...s,key:screeningKey(city,id,s)}))};
   });
   app.post('/api/live/ask',{preHandler:authenticated},async req=>{
     const {city:requested,question}=req.body||{},city=cityName(requested);
     if(typeof question!=='string'||!question.trim()||question.length>300)fail(400,'Enter a question up to 300 characters.');
-    const {films}=await lookup(()=>feed.listings(city));
     const q=question.toLowerCase();
-    const titleMatches=films.filter(f=>q.includes(f.title.toLowerCase())&&
-      (f.title.length>=3||q.split(/\s+/).includes(f.title.toLowerCase())))
-      .sort((a,b)=>b.title.length-a.title.length);
+    if(/\b(how (can|do) i (book|pay|cancel)|my tickets|my bookings|real tickets)\b/.test(q))
+      return {answer:'Open Showtimes, choose a time and a seat, then confirm the test payment. Use the ticket icon to find holds and receipts. No real seats or money are involved.'};
+    const {films}=await lookup(()=>feed.listings(city));
+    const {film:selected,matching,fields,screening,fresh}=intent(films,question,req.body.previous);
+
     const languages=new Set(['english','hindi','tamil','telugu','malayalam','kannada','bengali','marathi','punjabi','gujarati',...films.map(f=>f.language.toLowerCase()).filter(Boolean)]);
     const asked=[...languages].filter(lang=>q.includes(lang));
-    const candidates=(titleMatches.length?titleMatches.slice(0,1):films).filter(f=>!asked.length||asked.includes(f.language.toLowerCase()));
-    if(!candidates.length)return {answer:'No matching primary language is listed. Check District for other dubbed versions.'};
-    if(/\b(seats?|sold out|availability|tickets? left|reserve|cancel|pay)\b/.test(q))
-      return {answer:'Only District can confirm seat availability or handle a booking. Open a film to choose a show.'};
+    const candidates=selected?[selected]:films.filter(f=>!asked.length||asked.includes(f.language.toLowerCase()));
+    if(!candidates.length)return {answer:'No matching primary language is listed in this city.'};
+    if(!matching.length&&/\b(list|which movies|what movies|what films|now showing|playing now|how many movies)\b/.test(q)){
+      const list=films.filter(f=>!asked.length||asked.includes(f.language.toLowerCase()));
+      return {answer:list.length+' listed in '+locations[city]+' · '+list.map(f=>f.title).join(', ')};
+    }
+    if(matching.length>1&&/\b(compare|versus|vs|difference|between)\b/.test(q)){
+      await transaction(c=>charge(req.user.id,c));
+      const rows=await Promise.all(matching.slice(0,2).map(async f=>{
+        const d=await lookup(()=>feed.schedule(city,f.id));
+        return [f.title,d?.genres.join(', '),d?.minutes&&d.minutes+' min',d?.languages.join(', '),f.rating,d?.synopsis].filter(Boolean).join(' · ');
+      }));
+      return {answer:rows.join('\n\n')};
+    }
+    if(!selected&&!fresh && (fields.length||!screening))
+      return {answer:'Which movie? Try a listed title like “'+films[0].title+'”. I can look up the story, cast, runtime, languages and shows, or recommend a film.'};
+    if(selected&&(fields.length||(!screening&&!fresh&&q.trim()!==selected.title.toLowerCase()))){
+      await transaction(c=>charge(req.user.id,c));
+      const d=await lookup(()=>feed.schedule(city,selected.id));
+      if(!d)return {answer:'This film is no longer listed.'};
+      return answerFacts(req,selected,d,fields);
+    }
     const price=q.match(/(under|below|up to|within|max|less than)\s*(?:₹|rs\.?|inr)?\s*(\d+)/);
-    const after=q.match(/after\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/);
-    if(/\b(?:tomorrow|next week|yesterday)\b/.test(q))return {answer:'Follow the District link for other dates. I can only verify the currently published sessions.'};
-    if((price||after||q.includes('cheapest'))&&!titleMatches.length)
+    const after=q.match(/(?:after|before)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/);
+    const date=/\btomorrow\b/.test(q)?1:/\b(today|tonight)\b/.test(q)?0:null;
+    const istDay=ms=>new Date(ms+19800000).toISOString().slice(0,10);
+    if((price||after||q.includes('cheapest'))&&!selected)
       return {answer:'Include a movie title to filter its actual showtimes by price or time, for example “'+films[0].title+' after 6 pm”.'};
     if(after&&(+after[1]>12||+after[1]<1||+(after[2]||0)>59))return {answer:'Use a time like 6 pm or 7:30 pm.'};
     await transaction(c=>charge(req.user.id,c));
@@ -67,11 +90,16 @@ export function liveCinema(app,charge) {
     const clock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Kolkata'});
     const minutes=s=>{const [h,m]=clock.format(new Date(s.starts)).split(':');return Number(h)*60+Number(m)};
     const threshold=after?((+after[1]%12)+(after[3]==='pm'?12:0))*60+Number(after[2]||0):null;
-    let results=details.sessions.filter(s=>['Listed','Limited'].includes(s.status)&&
+    if(asked.length&&!asked.some(l=>[film.language,...details.languages].some(t=>t.toLowerCase()===l)))
+      return {film,answer:'This language is not listed for '+film.title+'.'};
+    let results=details.sessions.filter(s=>
+      (date===null||istDay(Date.parse(s.starts))===istDay(Date.now()+date*86400000))&&
+      (!/\b(evening|tonight)\b/.test(q)||minutes(s)>=1080)&&
+      (!/\bmorning\b/.test(q)||minutes(s)<720)&&['Listed','Limited'].includes(s.status)&&
       (!price||(s.price!=null&&(s.price<+price[2]||(['up to','within','max'].includes(price[1])&&s.price===+price[2]))))&&
-      (!after||minutes(s)>threshold));
+      (!after||(after[0].startsWith('before')?minutes(s)<threshold:minutes(s)>threshold)));
     if(q.includes('cheapest')) results=results.filter(s=>s.price!=null).sort((a,b)=>a.price-b.price);
-    if(!results.length)return {answer:'No matching upcoming screening found for '+film.title+'. Check all formats on District.'};
+    if(!results.length)return {film,answer:'No matching upcoming screening found. Try a different time or budget.'};
     const {venue,starts,price:cost}=results[0];
     return {film,mode,match:{venue,starts,price:cost},fetchedAt:details.fetchedAt,expiresAt:details.expiresAt};
   });

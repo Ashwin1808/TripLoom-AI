@@ -8,6 +8,9 @@ services:
       - "127.0.0.1:${TRIPLOOM_AI_PORT:-8090}:8080"
     environment:
       APP_ORIGIN: http://localhost:${TRIPLOOM_AI_PORT:-8090}
+      # Keep all local checkouts inside Triploom, even with legacy provider keys.
+      RAZORPAY_KEY_ID: ""
+      RAZORPAY_KEY_SECRET: ""
 
   inference:
     image: !reset null
