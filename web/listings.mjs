@@ -44,26 +44,43 @@ export function listingsUI({office,el,api,node,button,login}){
       if(id===detailId)el('boxError').textContent=err.message;
     }finally{panel.inert=false;btn.disabled=false}
   }
-  async function pay(t,btn){
+  const openTicket=id=>location.assign('/tickets/'+id);
+  async function pay(t,btn,whatsapp){
+    panel.inert=true;
+    btn.textContent='Waiting for payment confirmation…';
     btn.disabled=true;
     el('boxError').textContent='';
     try{
-      const result=await testCheckout({api,dialog:box,id:t.id,kind:'cinema'});
+      const result=await testCheckout({api,dialog:box,id:t.id,kind:'cinema',whatsapp});
+      if(result.state==='paid')return openTicket(t.id);
       await tickets();
       el('boxError').textContent=paymentState[result.state];
     }catch(err){
       if(!box.open)box.showModal();
       el('boxError').textContent=err.message;
-    }finally{btn.disabled=false}
+    }finally{
+      panel.inert=false;btn.disabled=false;
+      btn.textContent='Pay with Razorpay · Test · '+price(t.paise/100);
+    }
   }
   function ticket(t){
     const card=node('section','','studioTicket');
     card.append(node('small',disclosure),node('h3',t.title),node('p',t.venue),
       node('p',day(t.starts)+' · '+time(t.starts)+' IST · Seat '+seatName(t.seat)),
       node('b',price(t.paise/100)+' · '+(t.confirmed?'Test payment confirmed':'Held until '+time(t.expires)+' IST')));
-    if(t.confirmed)card.append(node('small','Test receipt · '+t.id));
+    if(t.confirmed)card.append(office?button('View ticket',()=>openTicket(t.id),'primary'):node('small','Test receipt · '+t.id));
     else {
-      const confirm=office?button('Pay with Razorpay · Test · '+price(t.paise/100),()=>pay(t,confirm),'primary'):button('Confirm test payment · '+price(t.paise/100),()=>action(confirm,'confirm',{id:t.id},receipt),'primary');
+      const opt=node('input','');
+      opt.type='checkbox';
+      if(office){
+        card.append(node('small','We’ll email your PDF ticket to your verified inbox after payment.'));
+        if(t.whatsapp){
+          const label=node('label','','sendWhatsApp');
+          label.append(opt,'Also send this PDF by WhatsApp to '+t.whatsapp);
+          card.append(label);
+        }
+      }
+      const confirm=office?button('Pay with Razorpay · Test · '+price(t.paise/100),()=>pay(t,confirm,opt.checked),'primary'):button('Confirm test payment · '+price(t.paise/100),()=>action(confirm,'confirm',{id:t.id},receipt),'primary');
       const release=button('Release seat',()=>action(release,'release',{id:t.id},tickets),'outline');
       card.append(confirm,release);
     }
@@ -82,17 +99,26 @@ export function listingsUI({office,el,api,node,button,login}){
       if(office){
         const {orders}=await api('/api/checkout/history');
         if(id!==detailId)return;
-        if(orders.length)panel.append(node('h3','Test payment history'));
+        const history=node('details','','paymentHistory');
+        history.append(node('summary','Test payment history'));
+        if(orders.length)panel.append(history);
+        history.open=orders.some(o=>o.state==='review'||(o.state==='pending'&&!records.some(t=>t.id===o.id)));
         for(const order of orders){
           const card=node('section','','studioTicket');
           card.append(node('b',order.description+' · '+price(order.paise/100)),node('p',paymentState[order.state]),node('small','Order · '+order.id));
           const check=button('Check status',async()=>{
             check.disabled=true;
-            try{await api('/api/checkout/'+order.id+'/check',{});if(id===detailId)await tickets()}
+            try{
+              const result=await api('/api/checkout/'+order.id+'/check',{});
+              if(id!==detailId)return;
+              if(order.kind==='cinema'&&result.state==='paid')return openTicket(order.id);
+              await tickets();
+              el('boxError').textContent=paymentState[result.state];
+            }
             catch(err){el('boxError').textContent=err.message}
             finally{check.disabled=false}
           },'outline');
-          card.append(check);panel.append(card);
+          card.append(check);history.append(card);
         }
       }
       if(!records.length)panel.append(node('p','No active holds or test receipts yet.'));
@@ -227,6 +253,11 @@ export function listingsUI({office,el,api,node,button,login}){
   el('switchFeed').href='/?mode=practice';el('switchFeed').textContent='Booking lab →';el('switchFeed').hidden=office;
   el('tickets').hidden=false;
   el('tickets').onclick=()=>login(tickets);
+  if(office){
+    el('tickets').title='My bookings';
+    el('tickets').setAttribute('aria-label','My bookings');
+    if(location.hash==='#bookings')login(tickets);
+  }
   el('sources').textContent=office?'Listings and artwork via District. Triploom uses a separate simulated seat map with Razorpay test checkout. No real charges or tickets.':'Listings and artwork via District. Seat maps and checkout are Triploom simulations. No real tickets or charges.';
   el('guidePrivacy').textContent='Film facts from District · Local AI for recommendations and interpretation. Check AI answers against the listing.';
   async function load(){

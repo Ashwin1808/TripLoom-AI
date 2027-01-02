@@ -1,4 +1,5 @@
 import {office,validateConfig} from './office-config.mjs';
+import {ticketRoutes} from './ticket-delivery.mjs';
 import {checkoutRoutes} from './razorpay.mjs';
 import {liveCinema} from './live.mjs';
 import { bookingRoutes } from './booking.mjs';
@@ -91,7 +92,7 @@ app.get('/readyz',async (req,reply)=>{
 });
 routes(app);
 shop(app);
-if(office)checkoutRoutes(app);
+if(office){checkoutRoutes(app);ticketRoutes(app)}
 else bookingRoutes(app,charge);
 liveCinema(app,charge);
 const auth = {preHandler:authenticated};

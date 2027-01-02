@@ -23,6 +23,13 @@ FIELDS = {
     "BOX_KEY_ID": (r"rzp_test_[A-Za-z0-9]+", "Copy the full Key ID starting with rzp_test_ from Razorpay Test Mode."),
     "BOX_KEY_SECRET": (r"[A-Za-z0-9_-]{12,}", "Use the matching Razorpay Key Secret in this field."),
 }
+WHATSAPP = {
+    "WA_PHONE_ID": (r"[0-9]{5,30}", "Use the Meta sender phone number ID."),
+    "WA_TOKEN": (r"[a-zA-Z0-9._-]{20,2048}", "Use a WhatsApp Cloud API access token."),
+    "WA_TO": (r"[1-9][0-9]{7,14}", "Use your opted-in recipient with country code, digits only."),
+    "WA_TEMPLATE": (r"[a-z0-9_]{1,128}", "Use an approved PDF ticket template name."),
+    "WA_LANGUAGE": (r"[a-z]{2,3}(_[A-Z]{2})?", "Use the template locale, e.g. en_US."),
+}
 INTERNAL = ("LOGIN_OTP_SECRET", "BOX_WEBHOOK_SECRET")
 
 
@@ -57,7 +64,7 @@ def validate():
             continue
         name, sep, value = line.partition("=")
         name, value = name.strip(), value.strip()
-        if not sep or name not in (*FIELDS, *INTERNAL) or name in fields:
+        if not sep or name not in (*FIELDS, *INTERNAL, *WHATSAPP) or name in fields:
             raise SystemExit(f".env.office line {number} has an unknown, malformed or duplicate field. "
                              "Use one NAME=value per line.")
         # Older versions wrote quoted values.
@@ -66,6 +73,9 @@ def validate():
         fields[name] = value
     errors = [f"{name} — {hint}" for name, (_, hint) in FIELDS.items()
               if not valid(name, fields.get(name, ""))]
+    if any(fields.get(name) for name in WHATSAPP):
+        errors.extend(f"{name} — {hint}" for name, (pattern, hint) in WHATSAPP.items()
+                      if not re.fullmatch(pattern, fields.get(name, "")))
     for name in INTERNAL:
         if name in fields and not valid(name, fields[name]):
             errors.append(f"{name} — Remove the entire damaged line to regenerate it.")
@@ -98,6 +108,18 @@ BOX_KEY_SECRET=
 """)
     check_file()
     print(f"Private settings file: {config}")
+
+
+def add_whatsapp_fields():
+    init_file()
+    names = {line.partition("=")[0].strip() for line in config.read_text(encoding="utf-8-sig").splitlines()}
+    missing = [name for name in WHATSAPP if name not in names]
+    if missing:
+        with config.open("a", encoding="utf-8") as env:
+            print("\n# Optional WhatsApp Business. Leave all five blank to use email only.", file=env)
+            print("# WA_TO is your own recipient number with country code, digits only.", file=env)
+            for name in missing:
+                print(name + "=", file=env)
 
 
 def edit():
@@ -141,6 +163,7 @@ def configure():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--whatsapp", action="store_true", help="Add optional WhatsApp fields and open the settings file")
     actions.add_argument("--edit", action="store_true", help="Create if missing and open .env.office on macOS")
     actions.add_argument("--init", action="store_true", help="Create .env.office without opening an editor")
     actions.add_argument("--validate", action="store_true", help="Check local format and fill missing internal secrets")
@@ -148,6 +171,9 @@ def main():
     actions.add_argument("--check", action="store_true", help="Check the running test deployment only")
     args = parser.parse_args()
     os.chdir(start.ROOT)
+    if args.whatsapp:
+        add_whatsapp_fields()
+        return edit()
     if args.init:
         return init_file()
     if args.edit or (not args.check and not args.validate and not args.configure and not config.exists()):

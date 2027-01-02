@@ -540,3 +540,7 @@ article b{font-weight:560;color:var(--gold)}
 #otpCode input{letter-spacing:.4em;font-variant-numeric:tabular-nums}
 #retryOtp{font-size:13px;color:var(--gold);margin:18px 0 4px}
 #otpHint,.paymentStatus{font-size:14px;color:var(--muted);line-height:1.5}
+
+.sendWhatsApp{display:flex;align-items:center;gap:10px;cursor:pointer;margin:14px 0}
+.sendWhatsApp input{accent-color:var(--gold);width:18px;height:18px;flex:none}
+.paymentHistory summary{cursor:pointer;font-weight:600;padding:14px 0;color:var(--muted)}

@@ -49,6 +49,12 @@ def check():
     release = "V5" if profile.get("officeMode") == "test" else "V4"
     if (ROOT / ".env.office").exists() and release != "V5":
         raise ValueError("V5 configuration exists. Run python3 office.py to activate it.")
+    if release == "V5":
+        for url, name in [("/tickets/check", "ticket.html"), ("/ticket.mjs", "ticket.mjs"),
+                          ("/ticket.css", "ticket.css"), ("/checkout.mjs", "checkout.mjs")]:
+            if read(url) != (ROOT / "web" / name).read_bytes():
+                raise ValueError(f"Running {name} differs from the ticket update. Run python3 office.py.")
+        print("PASS  Ticket page and checkout match this version.")
     print(f"PASS  Triploom {release}  |  {health['model']} (local)  |  {len(cities)} city choices")
     try:
         data = json.loads(read("/api/live/films?city=chennai"))

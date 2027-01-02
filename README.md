@@ -9,6 +9,9 @@ flowchart LR
     U["Browser"] --> W["Node.js gateway"]
     W --> P[("PostgreSQL 17")]
     W --> E["Resend email OTP"]
+    P --> Q["Ticket delivery worker in the gateway"]
+    Q --> E2["Resend PDF ticket"]
+    Q --> M["WhatsApp Business with opt-in"]
     W --> D["District public listings"]
     W --> R["Razorpay test Orders and Payments"]
     U --> C["Embedded Razorpay checkout"]
@@ -66,9 +69,30 @@ Look for **PASS Triploom V5**. The startup check verifies application mode and c
 - Choose **Sign in** and enter the configured address. Read the actual six-digit email in your inbox. Codes expire in five minutes, stop working after five incorrect attempts and can only be used once. Wait a minute between requests. There is a 12 per day per inbox limit for login messages. Resend limits also apply.
 - Choose a city and a priced screening. The show details are published data from [District](https://www.district.in/movies/). The 36-seat map is a simulation. Choose a seat, then select **Pay with Razorpay · Test** before the five-minute hold ends.
 - Use only [Razorpay test instruments](https://razorpay.com/docs/payments/payments/test-card-details/). The checkout opens inside Triploom using the official SDK. Some provider authentication methods may require a separate bank verification step. Never use real card details or a real banking OTP.
-- Check the ticket icon for your receipt and payment history. Compare the amount, receipt and captured status with the test dashboard. If the browser closed, use **Check status**. No webhook tunnel is needed for this check.
+- Wait for **Booking confirmed**. Each new confirmed cinema payment queues a PDF for your verified email, even if you close the page after confirmation. Use **Download PDF** for a local copy. The QR contains a test reference only. Anyone you share the file with can read its details.
+- To open a previous payment, choose **My bookings** (the ticket icon) → **View ticket** → **Send email**. Updating Triploom leaves existing bookings in place and sends no retroactive messages. If the browser closed before verification, expand **Test payment history** and choose **Check status** before considering another payment. No webhook tunnel is needed for this check.
 - Under **Shop**, choose a guide, verify the same email with a fresh checkout OTP and complete a test payment. Verify that the download becomes available. A pending or failed payment cannot unlock a guide.
 - Try closing checkout, a failed test payment, reopening a pending order and signing out. Check that the app keeps the correct state and previous sessions cannot access orders after logout.
+
+## Optional WhatsApp ticket delivery
+
+Email uses your existing Resend settings. Without WhatsApp Business, use **Share ticket** on devices with a share sheet. Choose WhatsApp if installed. On desktop you can attach the downloaded PDF manually or copy the details.
+
+For automatic sending, use a [Meta WhatsApp Cloud API account](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started/) and an opted-in test recipient you control. A personal WhatsApp account alone cannot send through the API. Meta messaging fees may apply even when Razorpay is in test mode.
+
+1. In WhatsApp Manager, create a utility template with a **document** header and one positional body variable. Use this text or an approved equivalent in your template language. “Your Triploom test booking {{1}} is confirmed. The attached PDF does not grant cinema admission.” Use a sample PDF with fictional details for review. Wait for approval.
+2. Run `python3 office.py --whatsapp`. This appends any missing optional fields to your private `.env.office` and opens TextEdit on a Mac. Enter all five values in that file. Keep credentials out of chats, commits and screenshots.
+
+| Field | Value |
+| --- | --- |
+| `WA_PHONE_ID` | Meta sender phone number ID |
+| `WA_TOKEN` | Cloud API token authorized for whatsapp_business_messaging |
+| `WA_TO` | Your opted-in recipient number with country code, digits only. For a Meta test sender, verify this recipient in the API setup. |
+| `WA_TEMPLATE` | Approved template name |
+| `WA_LANGUAGE` | Approved language code, e.g. `en_US` |
+
+3. Save and run `python3 office.py`. Check the masked number before selecting **Also send this PDF by WhatsApp** during seat review. It starts unchecked for each checkout. To send a previous ticket, open it and choose **Send PDF** beside WhatsApp. The browser cannot supply a different destination. This single-recipient setup is for your local account only.
+4. Check the actual inbox or WhatsApp conversation. An accepted status means the provider accepted the API request. Triploom does not track delivery or read receipts. If the send fails, check the provider dashboard and your configuration, then retry from the ticket. Leave all five values empty and restart to turn off WhatsApp delivery.
 
 ## How payment confirmation works
 
@@ -78,9 +102,23 @@ The checkout callback is checked using the stored order ID and HMAC signature. T
 
 The optional signed webhook is `POST /hooks/razorpay`. It validates raw request bytes with BOX_WEBHOOK_SECRET, deduplicates by event type and payment, and verifies the payment using the same gateway API. Supported events are payment.captured, order.paid, payment.refunded and refund.processed. Razorpay cannot reach localhost directly. No public endpoint or webhook is registered by this installer. Test webhook handling with the isolated suite below. For local checkout use the callback and manual status check.
 
+## How the PDF reaches your inbox
+
+PostgreSQL commits the confirmed seat, paid order and delivery jobs in one transaction. A unique order and channel pair prevents duplicate jobs when the callback and webhook race. An in-process worker claims jobs with `FOR UPDATE SKIP LOCKED` and rechecks the paid seat, owner, configured address and destination before contacting a provider. The download, email attachment and WhatsApp document use the same PDF generator. The ticket includes embedded Noto fonts under the [SIL Open Font License](web/fonts/NOTO-LICENSE.txt).
+
+Resend gets a stable idempotency key for up to three attempts on temporary failures. An interrupted WhatsApp send requires an explicit retry because the first request might have reached Meta. The application limits manual resends and cancels waiting jobs on refund reconciliation. An in-flight or already sent PDF cannot be recalled. Tickets and downloads require an active owner session and a confirmed paid seat.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /tickets/:id` | Ticket page with no personal data in its HTML |
+| `GET /api/tickets/:id` | Confirmed booking, QR reference and delivery status |
+| `GET /api/tickets/:id/pdf` | Download the PDF for the signed-in owner |
+| `POST /api/tickets/:id/send` | Request an email or WhatsApp copy to the configured destination |
+
 ## Reproduce the engineering checks
 
 ```bash
+python3 tests/test_office_env.py
 node --test tests/config.mjs tests/listings.mjs tests/payments.mjs
 k6 run tests/local-visits.js
 ```
@@ -92,6 +130,7 @@ For the integration suite, use Node 24.7+, install web dependencies with `(cd we
 ```bash
 NODE_ENV=development PGDATABASE=officeqa node tests/office.mjs
 NODE_ENV=development PGDATABASE=officeqa BROWSER_QA=1 node tests/office.mjs
+NODE_ENV=development PGDATABASE=officeqa BROWSER_QA=1 EMAIL_ONLY_QA=1 node tests/office.mjs
 ```
 
 These tests replace outbound APIs and the checkout SDK with local fixtures. Provider acceptance requires the inbox and dashboard checks above.

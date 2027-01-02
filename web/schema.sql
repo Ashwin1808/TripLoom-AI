@@ -164,3 +164,21 @@ CREATE INDEX IF NOT EXISTS checkout_owner ON checkout_orders(owner,created DESC)
 CREATE TABLE IF NOT EXISTS checkout_events (
   event_id text PRIMARY KEY, kind text NOT NULL, received timestamptz DEFAULT now()
 );
+
+-- A confirmed test order owns a single delivery job per channel. Replaying a
+-- webhook never requeues mail. A deliberate resend creates a new dispatch ID.
+ALTER TABLE studio_seats ADD COLUMN IF NOT EXISTS poster text;
+ALTER TABLE studio_seats ADD COLUMN IF NOT EXISTS show_format text;
+ALTER TABLE checkout_orders ADD COLUMN IF NOT EXISTS whatsapp_target text;
+CREATE TABLE IF NOT EXISTS ticket_dispatch (
+  order_id uuid REFERENCES checkout_orders(id),
+  channel text CHECK(channel IN ('email','whatsapp')),
+  dispatch_id uuid UNIQUE NOT NULL DEFAULT gen_random_uuid(),
+  target_hash text NOT NULL,
+  state text NOT NULL DEFAULT 'queued' CHECK(state IN ('queued','sending','accepted','failed','cancelled')),
+  attempts int NOT NULL DEFAULT 0,
+  requested timestamptz NOT NULL DEFAULT now(),
+  available timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY(order_id,channel)
+);
+CREATE INDEX IF NOT EXISTS dispatch_due ON ticket_dispatch(available) WHERE state IN ('queued','sending');

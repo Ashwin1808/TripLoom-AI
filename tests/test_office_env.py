@@ -52,6 +52,30 @@ class SettingsTest(unittest.TestCase):
                 self.assertEqual(saved.count(b"LOGIN_OTP_SECRET="), 1)
                 self.assertEqual(saved.count(b"BOX_WEBHOOK_SECRET="), 1)
 
+    def test_optional_whatsapp(self):
+        self.write(legacy=True)
+        office.validate()
+        saved = self.path.read_bytes()
+        with redirect_stdout(StringIO()):
+            office.add_whatsapp_fields()
+            office.add_whatsapp_fields()
+        self.assertTrue(self.path.read_bytes().startswith(saved))
+        self.assertEqual(self.path.read_text().count("WA_TOKEN="), 1)
+        office.validate()
+        self.fields["WA_TOKEN"] = "private_token_" * 3
+        self.write()
+        with self.assertRaisesRegex(SystemExit, "WA_PHONE_ID") as error:
+            office.validate()
+        self.assertNotIn(self.fields["WA_TOKEN"], str(error.exception))
+        self.fields.update(WA_PHONE_ID="12345000001", WA_TO="15550100009",
+                           WA_TEMPLATE="triploom_test_ticket", WA_LANGUAGE="en_US")
+        self.write()
+        office.validate()
+        self.fields["WA_TO"] = "+1 555"
+        self.write()
+        with self.assertRaisesRegex(SystemExit, "WA_TO"):
+            office.validate()
+
     def test_preserve_legacy_credentials(self):
         self.fields.update({k: "a" * 63 + str(i) for i,k in enumerate(office.INTERNAL)})
         self.write(legacy=True)

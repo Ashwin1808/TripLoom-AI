@@ -1,5 +1,5 @@
 import {otpRoutes} from './otp.mjs';
-import {emailLogin,mode} from './office-config.mjs';
+import {emailLogin,mode,allowedInbox} from './office-config.mjs';
 import { argon2, randomBytes, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { db, digest, fail, limit, transaction } from './db.mjs';
@@ -36,7 +36,7 @@ function token(req) {
 }
 export async function identify(req) {
   if (!token(req)) return null;
-  const {rows} = await db.query('SELECT id,username FROM users JOIN sessions ON owner=id WHERE token_hash=$1 AND expires>now() AND via_email=$2', [digest(token(req)),emailLogin]);
+  const {rows} = await db.query('SELECT id,username FROM users JOIN sessions ON owner=id WHERE token_hash=$1 AND expires>now() AND via_email=$2 AND (NOT $2 OR verified_email=$3)', [digest(token(req)),emailLogin,allowedInbox]);
   return rows[0] || null;
 }
 export async function authenticated(req) {

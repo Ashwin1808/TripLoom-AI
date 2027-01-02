@@ -11,3 +11,8 @@ services:
       BOX_KEY_ID: ${BOX_KEY_ID:?Run python3 office.py}
       BOX_KEY_SECRET: ${BOX_KEY_SECRET:?Run python3 office.py}
       BOX_WEBHOOK_SECRET: ${BOX_WEBHOOK_SECRET:?Run python3 office.py}
+      WA_PHONE_ID: "${WA_PHONE_ID:-}"
+      WA_TOKEN: "${WA_TOKEN:-}"
+      WA_TO: "${WA_TO:-}"
+      WA_TEMPLATE: "${WA_TEMPLATE:-}"
+      WA_LANGUAGE: "${WA_LANGUAGE:-}"

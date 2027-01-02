@@ -5,6 +5,7 @@ export TRIPLOOM_AI_PORT="${TRIPLOOM_AI_PORT:-8094}"
 if test -f .env.office; then
   # Keep malformed credentials out of Compose's diagnostic messages.
   python3 office.py --validate >/dev/null
+  unset WA_PHONE_ID WA_TOKEN WA_TO WA_TEMPLATE WA_LANGUAGE
   unset BOX_LOGIN_EMAIL BOX_OTP_FROM BOX_RESEND_KEY BOX_KEY_ID BOX_KEY_SECRET LOGIN_OTP_SECRET BOX_WEBHOOK_SECRET
   exec docker compose -p triploom-live --env-file .env --env-file .env.office -f compose.yaml -f compose.mac.yaml -f compose.office.yaml "$@"
 fi

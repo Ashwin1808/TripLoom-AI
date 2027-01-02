@@ -1,8 +1,9 @@
 // Orders + Standard Checkout. This module only runs in the isolated test profile.
 import {createHmac,timingSafeEqual} from 'node:crypto';
-import {db,transaction,limit,fail} from './db.mjs';
+import {enqueueTickets} from './ticket-delivery.mjs';
+import {db,transaction,limit,fail,digest} from './db.mjs';
 import {authenticated} from './auth.mjs';
-import {keyId,keySecret,hookSecret} from './office-config.mjs';
+import {keyId,keySecret,hookSecret,wa} from './office-config.mjs';
 
 const payId=s=>typeof s==='string'&&/^pay_[A-Za-z0-9]{1,60}$/.test(s);
 const orderId=s=>typeof s==='string'&&/^order_[A-Za-z0-9]{1,60}$/.test(s);
@@ -38,18 +39,23 @@ async function begin(req){
   await limit('order:'+req.user.id,12,60);
   const kind=req.body?.kind;
   if(!['guide','cinema'].includes(kind))fail(400,'Select a valid item.');
+  const optedIn=kind==='cinema'&&req.body?.whatsapp===true;
+  if(optedIn&&!wa)fail(409,'WhatsApp is unavailable. Refresh and try again.');
+  const target=optedIn?digest(wa.to):null;
   const {order,fresh}=await transaction(async c=>{
     const sql=kind==='cinema'?
       "SELECT id,paise,title AS label FROM studio_seats WHERE owner=$1 AND id::text=$2 AND NOT confirmed AND expires>clock_timestamp()+interval '15 seconds' FOR UPDATE":
       "SELECT id,paise,sku AS label FROM purchases WHERE owner=$1 AND id::text=$2 AND provider='razorpay' AND status='pending' FOR UPDATE";
     const {rows:[item]}=await c.query(sql,[req.user.id,req.params.id]);
     if(!item)fail(409,'Hold or order unavailable. Refresh your bookings or shop.');
-    const {rows:[inserted]}=await c.query(`INSERT INTO checkout_orders(id,owner,kind,paise,description,state)
-      VALUES($1,$2,$3,$4,$5,'creating') ON CONFLICT(id) DO NOTHING RETURNING *`,
-      [item.id,req.user.id,kind,item.paise,(kind==='cinema'?'Test screening · ':'Field guide · ')+item.label]);
+    const {rows:[inserted]}=await c.query(`INSERT INTO checkout_orders(id,owner,kind,paise,description,state,whatsapp_target)
+      VALUES($1,$2,$3,$4,$5,'creating',$6) ON CONFLICT(id) DO NOTHING RETURNING *`,
+      [item.id,req.user.id,kind,item.paise,(kind==='cinema'?'Test screening · ':'Field guide · ')+item.label,target]);
     if(inserted)return {order:inserted,fresh:true};
     const {rows:[existing]}=await c.query('SELECT * FROM checkout_orders WHERE id=$1 AND owner=$2 AND kind=$3',[item.id,req.user.id,kind]);
     if(!existing)fail(409,'Conflicting order.');
+    if(kind==='cinema'&&target!==existing.whatsapp_target)
+      await c.query("UPDATE checkout_orders SET whatsapp_target=$2 WHERE id=$1 AND state IN ('creating','pending')",[item.id,target]);
     return {order:existing,fresh:false};
   });
   if(!fresh&&order.state!=='creating')return view(order);
@@ -102,6 +108,8 @@ async function settle(order,id,event){
     }
     const {rows:[result]}=await c.query(`UPDATE checkout_orders SET state=$2,payment_id=$3,updated=now()
       WHERE id=$1 RETURNING *`,[locked.id,state,id]);
+    if(locked.kind==='cinema'&&state==='paid')await enqueueTickets(c,result);
+    if(state==='refunded')await c.query("UPDATE ticket_dispatch SET state='cancelled' WHERE order_id=$1 AND state IN ('sending','queued')",[locked.id]);
     return view(result);
   });
 }

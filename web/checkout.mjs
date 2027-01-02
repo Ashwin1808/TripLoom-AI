@@ -20,9 +20,9 @@ export const paymentState={
   refunded:'Refund recorded. This purchase is no longer valid.',
   paid:'Test payment verified.'
 };
-export async function testCheckout({api,dialog,id,kind}){
+export async function testCheckout({api,dialog,id,kind,whatsapp=false}){
   const path='/api/checkout/'+id;
-  const order=await api(path+'/start',{kind});
+  const order=await api(path+'/start',{kind,whatsapp});
   if(order.state!=='pending')return order;
   await sdk();
   return new Promise((resolve,reject)=>{
@@ -37,7 +37,15 @@ export async function testCheckout({api,dialog,id,kind}){
     const checkout=new window.Razorpay({
       key:order.key,amount:order.amount,currency:order.currency,order_id:order.order_id,
       name:'Triploom',description:order.description,redirect:false,theme:{color:'#bd8100'},
-      handler:result=>done(()=>api(path+'/verify',result)),
+      handler:result=>done(async()=>{
+        let purchase=await api(path+'/verify',result);
+        // Authorization may precede capture. Only recheck the existing payment.
+        for(let i=0;kind==='cinema'&&purchase.state==='pending'&&i<3;i++){
+          await new Promise(resolve=>setTimeout(resolve,2000));
+          purchase=await api(path+'/check',{});
+        }
+        return purchase;
+      }),
       modal:{ondismiss:()=>done(()=>api(path+'/check',{}))}
     });
     dialog.close();
