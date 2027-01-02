@@ -35,10 +35,10 @@ def install(app):
 
     @app.middleware("http")
     async def trace_turn(request, call_next):
-        if request.url.path != "/plan":
+        if request.url.path not in ("/plan","/film","/concierge"):
             return await call_next(request)
         parent = propagate.extract(request.headers)
-        with tracer.start_as_current_span("POST /plan", context=parent, kind=trace.SpanKind.SERVER,
+        with tracer.start_as_current_span("POST "+request.url.path, context=parent, kind=trace.SpanKind.SERVER,
                                           record_exception=False) as span:
             response = await call_next(request)
             span.set_attribute("http.response.status_code",response.status_code)

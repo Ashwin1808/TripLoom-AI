@@ -182,3 +182,17 @@ CREATE TABLE IF NOT EXISTS ticket_dispatch (
   PRIMARY KEY(order_id,channel)
 );
 CREATE INDEX IF NOT EXISTS dispatch_due ON ticket_dispatch(available) WHERE state IN ('queued','sending');
+
+-- V6 keeps contiguous seats on one order. Existing holds are single seats.
+ALTER TABLE studio_seats ADD COLUMN IF NOT EXISTS seat_count smallint NOT NULL DEFAULT 1
+  CHECK (seat_count BETWEEN 1 AND 6 AND (seat-1)%6+seat_count<=6);
+ALTER TABLE studio_seats ADD COLUMN IF NOT EXISTS film_id text;
+CREATE INDEX IF NOT EXISTS by_film_customer ON studio_seats(film_id,owner) WHERE confirmed;
+CREATE TABLE IF NOT EXISTS movie_reviews (
+  film_id text NOT NULL, author uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  score smallint NOT NULL CHECK(score BETWEEN 1 AND 10), headline varchar(90) NOT NULL,
+  body varchar(2400) NOT NULL, spoiler boolean NOT NULL,
+  created timestamptz NOT NULL DEFAULT now(), updated timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY(film_id,author)
+);
+CREATE INDEX IF NOT EXISTS review_feed ON movie_reviews(film_id,updated DESC);

@@ -4,7 +4,7 @@ COPY requirements.txt .
 RUN --mount=type=secret,id=corp_ca if [ -f /run/secrets/corp_ca ]; then export PIP_CERT=/run/secrets/corp_ca; fi; \
     pip install --prefix=/install --no-cache-dir --only-binary=:all: -r requirements.txt
 FROM python:3.12-slim
-RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends && \
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends && \
     rm -rf /var/lib/apt/lists/* && python -m pip uninstall -y pip
 WORKDIR /app
 COPY --from=deps /install/ /usr/local/

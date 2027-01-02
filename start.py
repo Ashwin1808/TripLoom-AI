@@ -38,7 +38,7 @@ def read(path):
 
 def check():
     # Match this checkout's actual assets. A green V2 readiness check isn't enough.
-    for path in ["index.html", "site.css", "listings.mjs", "boxoffice.mjs", "client.mjs"]:
+    for path in ["index.html", "site.css", "listings.mjs", "movie.mjs", "boxoffice.mjs", "client.mjs"]:
         if read("/" if path == "index.html" else "/" + path) != (ROOT / "web" / path).read_bytes():
             raise ValueError(f"Running {path} differs from this checkout.")
     health = json.loads(read("/readyz"))
@@ -46,10 +46,17 @@ def check():
         raise ValueError("Local inference is unavailable or hosted inference is enabled.")
     cities = json.loads(read("/api/live/cities"))["cities"]
     profile = json.loads(read("/api/me"))
-    release = "V5" if profile.get("officeMode") == "test" else "V4"
-    if (ROOT / ".env.office").exists() and release != "V5":
-        raise ValueError("V5 configuration exists. Run python3 office.py to activate it.")
-    if release == "V5":
+    release = "V6" if profile.get("officeMode") == "test" else "V4"
+    if (ROOT / ".env.office").exists() and release != "V6":
+        raise ValueError("V6 configuration exists. Run python3 office.py to activate it.")
+    if release == "V6":
+        cinema = health.get("cinema", {})
+        if profile.get("version") != 6 or cinema.get("version") != 6:
+            raise ValueError("The web and planner must both run V6. Rebuild with python3 office.py.")
+        for component in ("indexInitialized", "encoderLoaded", "redis"):
+            if not cinema.get(component):
+                raise ValueError(f"AI dependency failed ({component}). Check sh lab logs --tail=50 planner library cache.")
+        print("PASS  Cinema agent V6, MiniLM loaded, pgvector initialized, Redis connected.")
         for url, name in [("/tickets/check", "ticket.html"), ("/ticket.mjs", "ticket.mjs"),
                           ("/ticket.css", "ticket.css"), ("/checkout.mjs", "checkout.mjs")]:
             if read(url) != (ROOT / "web" / name).read_bytes():

@@ -3,7 +3,7 @@ import {createHmac,timingSafeEqual} from 'node:crypto';
 import {enqueueTickets} from './ticket-delivery.mjs';
 import {db,transaction,limit,fail,digest} from './db.mjs';
 import {authenticated} from './auth.mjs';
-import {keyId,keySecret,hookSecret,wa} from './office-config.mjs';
+import {keyId,keySecret,hookSecret,wa,phoneFor} from './office-config.mjs';
 
 const payId=s=>typeof s==='string'&&/^pay_[A-Za-z0-9]{1,60}$/.test(s);
 const orderId=s=>typeof s==='string'&&/^order_[A-Za-z0-9]{1,60}$/.test(s);
@@ -40,7 +40,7 @@ async function begin(req){
   const kind=req.body?.kind;
   if(!['guide','cinema'].includes(kind))fail(400,'Select a valid item.');
   const optedIn=kind==='cinema'&&req.body?.whatsapp===true;
-  if(optedIn&&!wa)fail(409,'WhatsApp is unavailable. Refresh and try again.');
+  if(optedIn&&!phoneFor(req.user))fail(409,'WhatsApp is unavailable. Refresh and try again.');
   const target=optedIn?digest(wa.to):null;
   const {order,fresh}=await transaction(async c=>{
     const sql=kind==='cinema'?

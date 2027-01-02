@@ -9,7 +9,7 @@ const ist=(date,options)=>new Date(date).toLocaleString('en-IN',{timeZone:'Asia/
 export function ticketData(t){
   return {
     id:t.id,ref:'TL-'+t.id.slice(0,8).toUpperCase(),title:t.title,venue:t.venue,poster:t.poster,
-    format:t.show_format,seat:String.fromCharCode(65+Math.floor((t.seat-1)/6))+((t.seat-1)%6+1),
+    format:t.show_format,seat:Array.from({length:t.seat_count||1},(_,i)=>String.fromCharCode(65+Math.floor((t.seat-1)/6))+((t.seat-1)%6+1+i)).join(', '),
     date:ist(t.starts,{weekday:'short',day:'numeric',month:'short',year:'numeric'}),
     time:ist(t.starts,{hour:'numeric',minute:'2-digit'}).toUpperCase()+' IST',
     amount:(t.paise/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),
@@ -91,8 +91,8 @@ export function ticketPdf(t){
     label(t.title,41,83,390,24,ink,true,'left',55);
     label(t.venue,41,141,392,13,dim,false,'left',47);
     line(41,195,430,195);
-    for(const [x,w,k,v] of [[41,146,'DATE',t.date],[191,130,'TIME',t.time],[350,70,'SEAT',t.seat]]){
-      label(k,x,214,w,9,dim,true);label(v,x,233,w,14,ink,true);
+    for(const [x,w,k,v] of [[41,146,'DATE',t.date],[191,120,'TIME',t.time],[316,122,'SEAT',t.seat]]){
+      label(k,x,214,w,9,dim,true);label(v,x,233,w,k==='SEAT'&&v.length>7?10:14,ink,true);
     }
     doc.dash(4,{space:4});line(458,68,458,276);doc.undash();
     for(const x of [20,660])doc.circle(x,276,8).fill(ink);
@@ -103,7 +103,7 @@ export function ticketPdf(t){
     label('BOOKING ID',470,230,178,9,dim,true,'center');
     label(t.ref,470,245,178,14,ink,true,'center');
     label('Razorpay test payment verified   /   ₹'+t.amount,41,298,366,11,ink,true);
-    label('Simulated seat. No real charge.',390,298,248,10,dim,false,'right');
+    label('Simulated inventory. No real charge.',390,298,248,10,dim,false,'right');
     doc.end();
   });
 }

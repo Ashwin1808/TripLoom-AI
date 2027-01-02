@@ -67,13 +67,17 @@ export function parseSchedule(html,film,now=Date.now()){
     const price=offer.priceCurrency==='INR'&&Number.isFinite(offer.price)&&offer.price>0?offer.price:null;
     const format=clean(event.videoFormat,30);
     const key=[venue,time,format].join('|');
-    if(!sessions.has(key))sessions.set(key,{venue,starts:new Date(time).toISOString(),format,price,status});
+    const lat=Number(event.location.geo?.latitude),lon=Number(event.location.geo?.longitude);
+    const point=lat>=6&&lat<=38&&lon>=68&&lon<=98?{geo:{lat,lon}}:{};
+    if(!sessions.has(key))sessions.set(key,{venue,starts:new Date(time).toISOString(),format,price,status,...point});
   }
   if(!info&&!sessions.size)throw Error('Movie identity could not be verified');
   const duration=clean(info?.duration).match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/);
   const people=v=>strings([].concat(v||[]).map(p=>p?.name||p));
   const synopsis=clean(info?.description,1500).split(/Accessibility through Audio Description/i)[0].trim();
-  return {synopsis,cast:people(info?.actor||info?.actors),directors:people(info?.director),
+  const clips=[].concat(info?.trailer||[],info?.video||[]);
+  const trailer=clips.map(v=>String(v?.embedUrl||v?.url||v).match(/^https:\/\/(?:www\.)?(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([\w-]{11})(?:[?&]|$)/)?.[1]).find(Boolean);
+  return {synopsis,trailer,cast:people(info?.actor||info?.actors),directors:people(info?.director),
     released:clean(info?.datePublished,30),languages:strings(info?.inLanguage),genres:strings(info?.genre),
     minutes:duration?Number(duration[1]||0)*60+Number(duration[2]||0):null,
     sessions:[...sessions.values()].sort((a,b)=>a.starts.localeCompare(b.starts))};

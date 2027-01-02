@@ -30,7 +30,7 @@ export async function answerFacts(req,film,d,fields){
     languages:d.languages.join(', ')||film.language,genres:d.genres.join(', '),
     rating:film.rating,released:d.released
   };
-  const labels={synopsis:'Story',cast:'Cast',directors:'Directed by',duration:'Runtime',languages:'Languages',genres:'Genre',rating:'Certificate',released:'Released'};
+  const labels={synopsis:'Story',cast:'Cast',directors:'Directed by',duration:'Runtime',languages:'Languages',genres:'Genre',rating:'Certificate',released:'Released',audience:'Triploom audience'};
   if(fields.length)return {film,answer:fields.map(k=>labels[k]+' · '+(facts[k]||'Not provided in this listing.')).join('\n\n')};
   const summary=Object.entries(facts).filter(([,v])=>v).map(([k,v])=>labels[k]+' · '+v).join('\n');
   const passage=film.title+'\n'+summary;

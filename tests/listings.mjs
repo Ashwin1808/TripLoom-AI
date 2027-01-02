@@ -68,3 +68,13 @@ test('film details use only the matching movie and omit accessibility boilerplat
   assert.deepEqual(d.directors,['Director']);
   assert.deepEqual(d.genres,['Romance']);
 });
+
+test('only extract YouTube IDs and finite Indian cinema coordinates',()=>{
+  const time={...event,location:{...event.location,geo:{latitude:13.08,longitude:80.27}}};
+  const info={...movie,trailer:{embedUrl:'https://www.youtube.com/embed/example1234?rel=0'}};
+  const d=parseSchedule(tag(info)+tag(time),film,now);
+  assert.equal(d.trailer,'example1234');
+  assert.deepEqual(d.sessions[0].geo,{lat:13.08,lon:80.27});
+  const invalid=parseSchedule(tag({...movie,video:'https://example.org/watch?v=example1234'}),film,now);
+  assert.equal(invalid.trailer,undefined);
+});

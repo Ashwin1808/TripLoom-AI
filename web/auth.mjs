@@ -1,5 +1,5 @@
 import {otpRoutes} from './otp.mjs';
-import {emailLogin,mode,allowedInbox} from './office-config.mjs';
+import {emailLogin,mode,inboxes} from './office-config.mjs';
 import { argon2, randomBytes, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { db, digest, fail, limit, transaction } from './db.mjs';
@@ -36,7 +36,7 @@ function token(req) {
 }
 export async function identify(req) {
   if (!token(req)) return null;
-  const {rows} = await db.query('SELECT id,username FROM users JOIN sessions ON owner=id WHERE token_hash=$1 AND expires>now() AND via_email=$2 AND (NOT $2 OR verified_email=$3)', [digest(token(req)),emailLogin,allowedInbox]);
+  const {rows} = await db.query('SELECT id,username,verified_email FROM users JOIN sessions ON owner=id WHERE token_hash=$1 AND expires>now() AND via_email=$2 AND (NOT $2 OR verified_email=ANY($3::text[]))', [digest(token(req)),emailLogin,inboxes]);
   return rows[0] || null;
 }
 export async function authenticated(req) {
@@ -59,7 +59,7 @@ function credentials(body) {
 
 export function routes(app) {
   app.decorateRequest('user',null);
-  app.get('/api/me', async req => ({emailLogin,officeMode:mode,hosted:process.env.AI_PROVIDER==="openai",username:(await identify(req))?.username ?? null}));
+  app.get('/api/me', async req => ({version:emailLogin?6:4,emailLogin,officeMode:mode,hosted:process.env.AI_PROVIDER==="openai",username:(await identify(req))?.username ?? null}));
   if(emailLogin)otpRoutes(app,{random,issue,cookie,sessionSeconds,digest});
   else for (const action of ['register','login','recover']) {
     app.post('/api/'+action, async (req,reply) => {

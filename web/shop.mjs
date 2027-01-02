@@ -1,4 +1,4 @@
-import {office,allowedInbox} from './office-config.mjs';
+import {office} from './office-config.mjs';
 import { randomInt,randomUUID,createHmac,timingSafeEqual } from 'node:crypto';
 import { writeFile,unlink } from 'node:fs/promises';
 import { db,transaction,limit,fail } from './db.mjs';
@@ -52,7 +52,7 @@ export function shop(app) {
     if (typeof email!=='string'||email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||typeof sku!=='string')
       fail(400,'Enter a valid email.');
     if (!(await db.query('SELECT 1 FROM guides WHERE sku=$1',[sku])).rowCount) fail(404,'Unknown item.');
-    if(office&&email.toLowerCase()!==allowedInbox)fail(403,'Use the inbox configured for this local test.');
+    if(office&&email.toLowerCase()!==req.user.verified_email)fail(403,'Use the inbox configured for this local test.');
     await limit('otp:'+req.user.id,4,600);
     await limit('email:'+email.toLowerCase(),5,3600);
     await limit('delivery:'+req.ip,20,600);

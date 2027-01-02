@@ -35,9 +35,9 @@ await app.register(helmet,{
     ...(office?{
       scriptSrc:["'self'",'https://checkout.razorpay.com'],
       connectSrc:["'self'",'https://*.razorpay.com'],
-      frameSrc:['https://*.razorpay.com'],
+      frameSrc:['https://*.razorpay.com','https://www.youtube-nocookie.com'],
       styleSrc:["'self'","'unsafe-inline'"],
-      imgSrc:["'self'",'data:','https://cdn.district.in','https://b.zmtcdn.com','https://*.razorpay.com']
+      imgSrc:["'self'",'data:','https://cdn.district.in','https://b.zmtcdn.com','https://*.razorpay.com','https://image.tmdb.org']
     }:{}),
     frameAncestors:["'none'"], formAction:["'self'"]
   }},
@@ -63,7 +63,7 @@ app.setErrorHandler((error,req,reply)=>{
 });
 app.setNotFoundHandler((req,reply)=>reply.code(404).send({error:'Not found.'}));
 for (const [name,type] of Object.entries({'index.html':'text/html; charset=utf-8','site.css':'text/css','inter.woff2':'font/woff2','compass.svg':'image/svg+xml',
-  'checkout.mjs':'text/javascript','listings.mjs':'text/javascript','boxoffice.mjs':'text/javascript','walks.mjs':'text/javascript','store.mjs':'text/javascript','client.mjs':'text/javascript','lake.jpg':'image/jpeg','paris.jpg':'image/jpeg','rome.jpg':'image/jpeg','kyoto.jpg':'image/jpeg'})) {
+  'movie.mjs':'text/javascript','checkout.mjs':'text/javascript','listings.mjs':'text/javascript','boxoffice.mjs':'text/javascript','walks.mjs':'text/javascript','store.mjs':'text/javascript','client.mjs':'text/javascript','lake.jpg':'image/jpeg','paris.jpg':'image/jpeg','rome.jpg':'image/jpeg','kyoto.jpg':'image/jpeg'})) {
   const file = readFileSync(new URL(name,import.meta.url));
   app.get(name==='index.html'?'/':'/'+name,async (req,reply)=>reply.type(type).send(file));
 }

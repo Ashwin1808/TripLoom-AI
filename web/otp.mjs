@@ -1,6 +1,6 @@
 import {randomInt,randomUUID,createHmac,timingSafeEqual} from 'node:crypto';
 import {db,limit,transaction,fail} from './db.mjs';
-import {validEmail,otpSecret,allowedInbox} from './office-config.mjs';
+import {validEmail,otpSecret,inboxes} from './office-config.mjs';
 
 function proof(id,code){
   return createHmac('sha256',otpSecret).update('login|'+id+'|'+code).digest();
@@ -19,7 +19,7 @@ export function otpRoutes(app,{random,issue,cookie,sessionSeconds,digest}){
     const email=typeof req.body?.email==='string'?req.body.email.trim().toLowerCase():'';
     if(!validEmail(email))fail(400,'Enter a valid email address.');
     await limit('mail-ip:'+req.ip,20,600);
-    if(email!==allowedInbox)fail(403,'Use the inbox registered for this local test.');
+    if(!inboxes.includes(email))fail(403,'Use the inbox registered for this local test.');
     await limit('mail-wait:'+email,1,60);
     await limit('mail-day:'+email,12,86400);
     await limit('mail-global',120,60);
@@ -43,7 +43,7 @@ export function otpRoutes(app,{random,issue,cookie,sessionSeconds,digest}){
     const username=await transaction(async c=>{
       const {rows:[challenge]}=await c.query(`SELECT email,proof FROM login_codes
         WHERE id=$1 AND expires>clock_timestamp() AND attempts<5 FOR UPDATE`,[id]);
-      if(!challenge)return;
+      if(!challenge||!inboxes.includes(challenge.email))return;
       if(!timingSafeEqual(Buffer.from(challenge.proof,'hex'),proof(id,code))){
         // Return normally so the failed attempt commits.
         await c.query('UPDATE login_codes SET attempts=attempts+1 WHERE id=$1',[id]);

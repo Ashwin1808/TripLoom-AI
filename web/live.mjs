@@ -1,10 +1,12 @@
+import {reviews} from './reviews.mjs';
+import {createHmac} from 'node:crypto';
 import {office} from './office-config.mjs';
 import {studio,screeningKey} from './studio.mjs';
 import {intent,answerFacts} from './filmguide.mjs';
 import {Counter} from 'prom-client';
 import {locations,makeFeed} from './district.mjs';
 import {authenticated} from './auth.mjs';
-import {fail,transaction} from './db.mjs';
+import {db,limit,fail,transaction} from './db.mjs';
 import {traceHeaders} from './telemetry.mjs';
 
 const requests=new Counter({name:'triploom_listing_requests_total',help:'Public cinema feed lookups',labelNames:['kind','outcome']});
@@ -22,6 +24,43 @@ async function lookup(fn) {
 
 export function liveCinema(app,charge) {
   studio(app,(city,id)=>lookup(()=>feed.schedule(cityName(city),id)));
+  reviews(app,async(city,id)=>(await lookup(()=>feed.listings(cityName(city)))).films.find(f=>f.id===id));
+  const token=process.env.INTERNAL_TOKEN;
+  async function planner(req,path,body,ms){
+    const r=await fetch(process.env.PLANNER_URL+path,{method:'POST',redirect:'error',
+      signal:AbortSignal.timeout(ms),headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...traceHeaders(req)},
+      body:JSON.stringify(body)});
+    if(!r.ok)throw Error('Planner unavailable');
+    return r.json();
+  }
+  async function details(city,id){
+    if(typeof id!=='string'||!/^MV\d{1,12}$/.test(id))fail(400,'Choose a listed movie.');
+    const data=await lookup(()=>feed.schedule(city,id));
+    if(!data)fail(404,'Movie no longer listed.');
+    return data;
+  }
+  app.get('/api/live/details',async req=>{
+    const city=cityName(req.query.city);
+    await limit('movie-details:'+req.ip,60,60);
+    const {sessions,...movie}=await details(city,req.query.id);
+    if(!office)return movie;
+    try{return {...movie,...await planner(req,'/film',movie,12500)}}
+    catch{return {...movie,sources:['District'],partial:true}}
+  });
+  // The graph can only read this snapshot. It never receives a session cookie.
+  app.get('/internal/screenings/:city/:id',async req=>{
+    if(!office||req.headers.authorization!=='Bearer '+token)fail(403,'Internal route.');
+    const city=cityName(req.params.city),id=req.params.id;
+    const data=await details(city,id);
+    const sessions=data.sessions.filter(s=>s.price&&['Limited','Listed'].includes(s.status))
+      .slice(0,350).map(s=>({...s,key:screeningKey(city,id,s),taken:[]}));
+    const byKey=new Map(sessions.map(s=>[s.key,s]));
+    const {rows}=await db.query(`SELECT screening,generate_series(seat,seat+seat_count-1) AS n
+      FROM studio_seats WHERE screening=ANY($1) AND (confirmed OR expires>now())`,[[...byKey.keys()]]);
+    for(const r of rows)byKey.get(r.screening).taken.push(r.n);
+    const {rows:[audience]}=await db.query('SELECT round(avg(score),1)::float AS average,count(*)::int AS count FROM movie_reviews WHERE film_id=$1',[id]);
+    return {...data,sessions,audience};
+  });
   app.get('/api/live/cities',async()=>({cities:locations}));
   app.get('/api/live/films',async req=>{
     const city=cityName(req.query.city);
@@ -43,6 +82,24 @@ export function liveCinema(app,charge) {
     const {films}=await lookup(()=>feed.listings(city));
     const {film:selected,matching,fields,screening,fresh}=intent(films,question,req.body.previous);
 
+    if(office&&/\b(reviews?|audience|audience rating|user rating|triploom rating)\b/.test(q))fields.push('audience');
+    if(office&&matching.length<2&&!/\b(now showing|list movies|what movies are playing)\b/i.test(q)){
+      await transaction(c=>charge(req.user.id,c));
+      const {location,thread}=req.body;
+      const session=createHmac('sha256',token).update(JSON.stringify([req.user.id,city,
+        typeof thread==='string'?thread.slice(0,48):'default'])).digest('hex');
+      try{
+        const out=await planner(req,'/concierge',{city,question,session,location,
+          films:films.slice(0,120).map(({id,title,language,more})=>({id,title,language,more})),
+          selected:matching[0]?.id||null,fields},85000);
+        if(out.answer)return {...out,agent:true,film:films.find(f=>f.id===out.id)};
+      }catch{/* Keep V5 listing facts available when the graph is offline. */}
+      if(selected){
+        const d=await lookup(()=>feed.schedule(city,selected.id));
+        if(d&&fields.length)return answerFacts(req,selected,d,fields);
+      }
+      return {answer:'The cinema assistant is unavailable. Open a movie to see its details, reviews and showtimes.'};
+    }
     const languages=new Set(['english','hindi','tamil','telugu','malayalam','kannada','bengali','marathi','punjabi','gujarati',...films.map(f=>f.language.toLowerCase()).filter(Boolean)]);
     const asked=[...languages].filter(lang=>q.includes(lang));
     const candidates=selected?[selected]:films.filter(f=>!asked.length||asked.includes(f.language.toLowerCase()));

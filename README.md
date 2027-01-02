@@ -1,36 +1,109 @@
-# Triploom V5 · Local box office
+# Triploom V6 · Cinema concierge
 
-Try passwordless email sign-in and Razorpay Standard Checkout with your own **test** account. Your Mac runs the app on port 8094. You can try a movie reservation or unlock a downloadable travel guide.
+Browse city listings, open a film, watch an available trailer, rate it and ask a local AI for nearby shows. Compare the options, select adjacent seats and check out with Razorpay in test mode.
 
-**No money moves. A seat belongs only to this local database. A Triploom test receipt cannot admit anyone to a cinema.** Public listings do not give us permission to allocate an exhibitor's seats. This build rejects production mode and live keys.
+**Local learning release.** The listings come from public pages. The inventory belongs to Triploom's practice database. There is no cinema admission or real charge. Real OTP and ticket email require Resend. The app rejects live merchant credentials and production mode.
+
+[Start the AI and DevOps labs](LEARN.md) · [Validation and limitations](VALIDATION.md) · [Test checkout](#verify-the-entire-flow)
 
 ```mermaid
 flowchart LR
-    U["Browser"] --> W["Node.js gateway"]
-    W --> P[("PostgreSQL 17")]
-    W --> E["Resend email OTP"]
-    P --> Q["Ticket delivery worker in the gateway"]
-    Q --> E2["Resend PDF ticket"]
-    Q --> M["WhatsApp Business with opt-in"]
-    W --> D["District public listings"]
-    W --> R["Razorpay test Orders and Payments"]
-    U --> C["Embedded Razorpay checkout"]
-    C --> R
-    W --> A["Python AI planner"]
-    A --> L["Local Qwen"]
-    A --> J["Java travel catalog"]
+    Browser -->|localhost 8094| Web[Node.js gateway and cinema UI]
+    Browser -->|click to play| YouTube[YouTube embed]
+    Web -->|city listings| District[District public pages]
+    Web --> Orders[(PostgreSQL 17 · accounts, orders, reviews)]
+    Web -->|orders and capture checks| Razorpay[Razorpay Test]
+    Web --> Worker[Ticket worker in gateway]
+    Web -->|OTP| Resend
+    Worker --> Resend
+    Worker -->|opt in| Meta[WhatsApp Business]
+    Web --> Agent[FastAPI + LangGraph]
+    Agent -->|read inventory| Web
+    Agent --> Qwen[Local Qwen via llama.cpp]
+    Agent --> Redis[(Redis · cache and memory)]
+    Agent --> MiniLM[Local MiniLM]
+    MiniLM --> Index[(pgvector · film passages and IMDb)]
+    Agent --> Sources[TMDB, Wikidata, YouTube, OSM]
+    Agent -. optional metrics .-> Langfuse
+    Agent -->|trip planning| Java[Java city catalog]
 ```
 
-## Set up your private test
+## Upgrade from V5 on a Mac
 
-1. Open [Resend API keys](https://resend.com/api-keys) and create a sending key. For an initial personal test, use the email associated with that account and the default sender `onboarding@resend.dev`. To send from your own domain, [verify it](https://resend.com/domains) first. This build deliberately allows only your configured recipient.
-2. In the [Razorpay dashboard](https://dashboard.razorpay.com/), switch to **Test Mode**. Get your test key ID and matching secret under account settings and API keys. Check that auto-capture is enabled for test payments. Triploom checks for captured payments and leaves authorizations pending.
-3. Start Docker Desktop. In your existing Triploom folder, switch to V5 if needed and update the branch. The editor can open before Docker is running.
+Keep your local `.env`, `.env.office` and `models/`. Start Docker Desktop. Back up any important orders first. The new columns have defaults for old bookings. The application database keeps its volume and the vector database uses a new one. Never run `down -v` to upgrade.
 
 ```bash
 cd ~/DevOps/triploom-live
 git fetch origin
-git switch learn/v5-box-office
+git switch learn/v6-cinema-agent
+git pull --ff-only
+python3 office.py
+```
+
+Wait for **PASS Triploom V6** and open [localhost on 8094](http://localhost:8094). The launcher verifies the web assets, AI version, model, encoder, initial index setup and Redis. For a first installation use the setup section below. A downloaded ZIP already contains this branch, so skip Git commands.
+
+The default is Qwen2.5 1.5B or your previous model. Use `python3 office.py --large` to switch to quantized Qwen2.5 7B (4.68 GB model download). Start with the smaller model on memory-constrained Macs. Allow headroom for Docker, the model context and two databases. Use `python3 office.py --small` to switch back. Both modes use a separate 384-dimensional [MiniLM encoder](https://huggingface.co/Xenova/all-MiniLM-L6-v2) verified by SHA-256. The 7B option limits planner concurrency to one.
+
+## Try it
+
+1. Pick a city and click a poster. The details page includes available metadata, cast, crew, release date, languages, runtime, story, local recommendations and ratings. Click **Watch trailer** for in-page playback where supported. A direct link such as `#film/chennai/MV…` requires a current listing.
+2. Sign in and choose **Write a review**. Score the film from 1 to 10, add a headline and review, and flag spoilers. Each account can edit or remove its own review. Triploom scores, rating distribution and test booking badges come from the local database. IMDb ratings, when imported and matched, appear separately.
+3. In Chennai, ask **Find a Tamil thriller tomorrow after 6 pm under ₹300**. Follow up with **Nearest one**, **Story and cast, no spoilers**, **Show me two adjacent seats** and **Book them**. The city picker determines the search area. Select a listed title if no match is found. Try **Check more movies** for the next batch or **New search** to reset. Prices are per seat unless marked as a total. Language metadata applies to the movie and can vary across individual shows.
+4. Select a result, review the highlighted block and press **Hold**. Only this click creates the temporary reservation. A single seat clicked manually starts a hold immediately. The gateway rechecks price and availability. Payment needs a separate user action. **My bookings** reopens confirmed test tickets and pending orders.
+
+## Connect optional sources
+
+```bash
+python3 office.py --connections
+# Save your private file in TextEdit, then start the app again.
+python3 office.py
+```
+
+None of the following keys is required for basic listings or local AI. Empty fields turn off optional integrations. Keep credentials out of Git, screenshots and chat. Review terms and quotas before use.
+
+| Source | Local use and setting |
+| --- | --- |
+| [District](https://www.district.in/movies/) | On-demand public structured listings across 14 configured Indian cities. Cached for five minutes, show data for 90 seconds. Page changes, blocking or expired listings can interrupt service. This is not a partner API. |
+| [TMDB](https://developer.themoviedb.org/docs/faq) | `TMDB_TOKEN` takes a v4 API Read Access Token. Adds matching character names, portraits, artwork, crew, trailers and related titles. Non-commercial terms and attribution apply. This product uses the TMDB API but is not endorsed or certified by TMDB. |
+| [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) | Keyless entity and credit lookup using a linked identifier or unambiguous title and year. |
+| [YouTube](https://developers.google.com/youtube/v3) | Listing and TMDB trailer IDs work without a search key. `YOUTUBE_API_KEY` enables fallback search and regional embedding checks. Restrict the key to the YouTube Data API. Search results can be unofficial. Playback depends on rights, network and the viewer’s region. No video files are copied. |
+| [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Venue coordinates come from the listing first. Overpass can match missing coordinates by name near the city centre. Distances are approximate straight lines. The browser requests location only after a click, rounds it and sends it to the local planner. No GPS coordinates go to Overpass or Redis. |
+| [IMDb datasets](https://developer.imdb.com/non-commercial-datasets/) | Optional personal, non-commercial import of movie basics and ratings. No IMDb files are distributed. See the command below. |
+| [Langfuse](https://langfuse.com/docs) | To opt into external tracing, set both `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` with `LANGFUSE_REGION` set to `eu` or `us`. Sends generated identifiers, timestamps, model mode, retrieval path, tool choices and an evidence-present score. No questions, account details, provider payloads or payment information are in these events. Presence of evidence does not establish accuracy. |
+| Extra testers | `BOX_EXTRA_INBOXES` permits up to ten comma-separated addresses with no spaces. Requires a verified sender domain. Each account receives its own PDF. WhatsApp is restricted to the primary account and configured opt-in number. |
+
+If your use qualifies under IMDb’s terms, run the following after startup. Allow several GB of free disk and extra RAM for temporary files. The import reads two compressed datasets, streams rows through PostgreSQL COPY, joins scores and atomically replaces the movie snapshot. An import error rolls back the transaction. Rerun to refresh. Matching uses an external ID or unique title and year.
+
+```bash
+sh lab exec -T planner python library.py --personal-use
+```
+
+## Application boundaries
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/live/cities` and `GET /api/live/films?city=chennai` | List configured cities and current titles |
+| `GET /api/live/details` and `GET /api/live/shows` | Pass `city` and `id` from a listing for enriched details or available show data |
+| `GET /api/reviews/:film` | Public alias, rating distribution and paged reviews sorted by recent, highest or lowest |
+| `POST` and `DELETE /api/reviews/:film` | Signed-in author writes or removes a review |
+| `POST /api/live/ask` | Authenticated conversation with an account, city and thread-specific memory key |
+| `POST /api/studio/seats` | Read simulated inventory or hold 1–6 adjacent seats for up to five minutes |
+| `POST /api/checkout/:id/start`, `/verify` and `/check` | Create a test order, verify its signature and reconcile captured payment |
+| `GET /healthz`, `/serving` and `/readyz` | Process, database and application dependencies |
+
+The planner exposes private `/film` and `/concierge` routes. Its only gateway tool reads screening snapshots, occupied seat numbers and aggregate review scores. It gets no browser cookie, order DB credentials or checkout keys. It checks up to six films at a time and 350 available shows per film. Qwen proposes a tool. Rules enforce explicit constraints and read-only behavior. MiniLM ranks films using cosine distance in pgvector. For recommendations Qwen can select a line of evidence. Facts and prices are returned from records. Redis remembers structured preferences and the selected show for 30 minutes, subject to eviction. The browser keeps six recent turns in memory until reset, sign-out or page reload.
+
+
+## Set up your private test
+
+1. Open [Resend API keys](https://resend.com/api-keys) and create a sending key. For an initial personal test, use the email associated with that account and the default sender `onboarding@resend.dev`. To send from your own domain, [verify it](https://resend.com/domains) first. The default allows only the configured inbox.
+2. In the [Razorpay dashboard](https://dashboard.razorpay.com/), switch to **Test Mode**. Get your test key ID and matching secret under account settings and API keys. Check that auto-capture is enabled for test payments. Triploom checks for captured payments and leaves authorizations pending.
+3. Start Docker Desktop. In your existing Triploom folder, switch to V6 if needed and update the branch. The editor can open before Docker is running.
+
+```bash
+cd ~/DevOps/triploom-live
+git fetch origin
+git switch learn/v6-cinema-agent
 git pull --ff-only
 python3 office.py --edit
 ```
@@ -53,16 +126,16 @@ python3 office.py && open http://localhost:8094
 
 Use `python3 office.py --edit` again to change one value. It preserves existing settings. Use `--init` to create the file without opening an editor, or `--validate` to check formatting and generate missing internal secrets without starting Docker. Provider acceptance still requires a real email and test checkout. Keep `.env` for the database and local model.
 
-For a new installation, clone this branch into that directory before running the launcher. You need Python 3.10+, Docker Compose 2.24.4+ and an internet connection. The launcher reuses the current folder's model, Docker project and database when present. **V4 stops serving on this port during the update.** V4 password accounts stay in the database. V5 email identities are separate, so their history starts empty. The upgrade adds tables and columns. Keep the previous .env and take a database backup if the local data matters.
+For a fresh installation, use `git clone --branch learn/v6-cinema-agent https://github.com/Ashwin1808/TripLoom-AI.git ~/DevOps/triploom-live` with an empty target directory. You need Python 3.10+, Docker Compose 2.24.4+ and an internet connection. The launcher reuses the current folder's model, Docker project and database when present. **V4 stops serving on this port during the update.** V4 password accounts stay in the database. V4 and V6 identities are separate. V5 verified accounts retain their bookings. The upgrade adds tables and columns. Keep the previous .env and take a database backup if the local data matters.
 
-The settings file is plaintext, Git-ignored and restricted to your account (mode 600). Keep screen sharing off while editing. Anyone with Docker access can inspect container environment variables. Never share the files, keys, OTPs, cookies, `docker inspect` output or rendered Compose config. The optional legacy `python3 office.py --configure` replaces all settings via terminal prompts and rotates the generated secrets.
+The settings file is plaintext, Git-ignored and restricted to your account (mode 600). Keep screen sharing off while editing. Anyone with Docker access can inspect container environment variables. Never share the files, keys, OTPs, cookies, `docker inspect` output or rendered Compose config. The optional legacy `python3 office.py --configure` replaces the private office settings, drops optional connections and rotates the OTP and webhook secrets. Use the editor to keep existing values.
 
 ```bash
 python3 office.py --check
 sh lab ps
 ```
 
-Look for **PASS Triploom V5**. The startup check verifies application mode and connectivity. It does not send mail or create payment orders. If you see username/password sign-in or “Confirm test payment” you are using the [V4 practice profile](V4.md). Running the old launcher without .env.office selects that profile. Use `python3 office.py` for V5. The practice cinema and walks are disabled in V5 to isolate the payment flow.
+Look for **PASS Triploom V6**. The startup check verifies application mode and connectivity. It does not send mail or create payment orders. If you see username/password sign-in or “Confirm test payment” you are using the [V4 practice profile](V4.md). Running the old launcher without .env.office selects that profile. Use `python3 office.py` for V6. The practice cinema and walks are disabled in V6 to isolate the payment flow.
 
 ## Verify the entire flow
 

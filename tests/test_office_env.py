@@ -76,6 +76,29 @@ class SettingsTest(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "WA_TO"):
             office.validate()
 
+    def test_connections_private_and_optional(self):
+        self.write(legacy=True)
+        office.validate()
+        saved = self.path.read_bytes()
+        with redirect_stdout(StringIO()):
+            office.add_connections()
+            office.add_connections()
+        self.assertTrue(self.path.read_bytes().startswith(saved))
+        self.assertEqual(self.path.read_text().count("TMDB_TOKEN="), 1)
+        office.validate()
+        self.fields.update(LANGFUSE_PUBLIC_KEY="pk-lf-fixture", BOX_EXTRA_INBOXES="other@example.test")
+        self.write()
+        with self.assertRaisesRegex(SystemExit, "Langfuse") as error:
+            office.validate()
+        self.assertNotIn("fixture", str(error.exception))
+        self.fields.update(LANGFUSE_SECRET_KEY="sk-lf-fixture", LANGFUSE_REGION="us")
+        self.write()
+        office.validate()
+        self.fields.update(BOX_EXTRA_INBOXES="not an inbox")
+        self.write()
+        with self.assertRaisesRegex(SystemExit, "BOX_EXTRA_INBOXES"):
+            office.validate()
+
     def test_preserve_legacy_credentials(self):
         self.fields.update({k: "a" * 63 + str(i) for i,k in enumerate(office.INTERNAL)})
         self.write(legacy=True)

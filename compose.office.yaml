@@ -1,4 +1,4 @@
-# Local V5 only. The legacy provider and payment-link paths remain disabled.
+# Local V6 only. The legacy provider and payment-link paths remain disabled.
 services:
   web:
     environment:
@@ -16,3 +16,52 @@ services:
       WA_TO: "${WA_TO:-}"
       WA_TEMPLATE: "${WA_TEMPLATE:-}"
       WA_LANGUAGE: "${WA_LANGUAGE:-}"
+      BOX_EXTRA_INBOXES: "${BOX_EXTRA_INBOXES:-}"
+  planner:
+    networks: [knowledge]
+    volumes: ["./models/encoder:/encoder:ro"]
+    tmpfs: !override ["/tmp:size=64m", "/library:uid=10001,gid=10001,size=1g,mode=0700"]
+    depends_on:
+      library: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    environment:
+      CINEMA_AGENT: "1"
+      TOKENIZERS_PARALLELISM: "false"
+      VECTOR_HOST: library
+      VECTOR_PASSWORD: ${CINEMA_DB_PASSWORD:?Run python3 office.py}
+      REDIS_URL: redis://cache:6379/0
+      NO_PROXY: web,library,cache,catalog,inference,standby,collector,localhost,127.0.0.1
+      no_proxy: web,library,cache,catalog,inference,standby,collector,localhost,127.0.0.1
+      TMDB_TOKEN: "${TMDB_TOKEN:-}"
+      YOUTUBE_API_KEY: "${YOUTUBE_API_KEY:-}"
+      LANGFUSE_REGION: "${LANGFUSE_REGION:-eu}"
+      LANGFUSE_PUBLIC_KEY: "${LANGFUSE_PUBLIC_KEY:-}"
+      LANGFUSE_SECRET_KEY: "${LANGFUSE_SECRET_KEY:-}"
+  cache:
+    image: redis:7.4-alpine
+    networks: [knowledge]
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  library:
+    image: pgvector/pgvector:pg17
+    networks: [knowledge]
+    restart: unless-stopped
+    volumes: ["cinemaindex:/var/lib/postgresql/data"]
+    environment:
+      POSTGRES_DB: cinema
+      POSTGRES_USER: cinema
+      POSTGRES_PASSWORD: ${CINEMA_DB_PASSWORD:?Run python3 office.py}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "cinema", "-d", "cinema", "-h", "127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+networks:
+  knowledge: {internal: true}
+volumes:
+  cinemaindex: {}

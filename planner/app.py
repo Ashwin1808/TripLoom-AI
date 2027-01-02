@@ -82,6 +82,16 @@ class Chat(BaseModel):
 async def lifespan(app):
     async with httpx.AsyncClient(timeout=5, follow_redirects=False) as client:
         app.state.client = client
+        app.state.cinema = {}
+        if os.getenv("VECTOR_HOST"):
+            import library
+            try:
+                await asyncio.to_thread(library.initialize)
+                app.state.cinema["index"] = True
+                await asyncio.to_thread(library.encoder)
+                app.state.cinema["encoder"] = True
+            except Exception:
+                print("Movie index unavailable. Using live listings.")
         yield
         if redis:
             await redis.aclose()
@@ -113,7 +123,16 @@ async def ready():
             r.raise_for_status()
     except httpx.HTTPError:
         raise HTTPException(503)
-    return {"ok":True,"model":LABEL,"hosted":HOSTED}
+    status = {"ok":True,"model":LABEL,"hosted":HOSTED}
+    if os.getenv("CINEMA_AGENT") == "1" and not HOSTED:
+        # Supplemental dependencies degrade without taking checkout offline.
+        try:
+            cache_ok = bool(redis and await redis.ping())
+        except RedisError:
+            cache_ok = False
+        status["cinema"] = {"version":6, "redis":cache_ok, "indexInitialized":bool(app.state.cinema.get("index")),
+                            "encoderLoaded":bool(app.state.cinema.get("encoder"))}
+    return status
 
 
 async def complete(system, data, *, schema=SCHEMA, stage=None):
@@ -489,3 +508,7 @@ async def cinema(request: Screenings, authorization: str = Header("")):
             return {"index":int(index)}
         except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError, IndexError):
             raise HTTPException(503) from None
+
+if os.getenv("CINEMA_AGENT")=="1" and not HOSTED:
+    from concierge import install
+    install(app,redis,complete,TOKEN,capacity)

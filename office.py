@@ -12,6 +12,7 @@ import sys
 import warnings
 
 import start
+import encoder
 
 config = start.ROOT / ".env.office"
 EMAIL = r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}"
@@ -31,6 +32,14 @@ WHATSAPP = {
     "WA_LANGUAGE": (r"[a-z]{2,3}(_[A-Z]{2})?", "Use the template locale, e.g. en_US."),
 }
 INTERNAL = ("LOGIN_OTP_SECRET", "BOX_WEBHOOK_SECRET")
+CONNECTIONS = {
+    "TMDB_TOKEN": r"[A-Za-z0-9_.-]{20,2048}",
+    "YOUTUBE_API_KEY": r"[a-zA-Z0-9_-]{16,128}",
+    "LANGFUSE_PUBLIC_KEY": r"pk-lf-[a-zA-Z0-9_-]+",
+    "LANGFUSE_SECRET_KEY": r"sk-lf-[a-zA-Z0-9_-]+",
+    "LANGFUSE_REGION": r"us|eu",
+    "BOX_EXTRA_INBOXES": EMAIL + "(?:," + EMAIL + "){0,9}",
+}
 
 
 def check_file():
@@ -64,7 +73,7 @@ def validate():
             continue
         name, sep, value = line.partition("=")
         name, value = name.strip(), value.strip()
-        if not sep or name not in (*FIELDS, *INTERNAL, *WHATSAPP) or name in fields:
+        if not sep or name not in (*FIELDS, *INTERNAL, *WHATSAPP, *CONNECTIONS) or name in fields:
             raise SystemExit(f".env.office line {number} has an unknown, malformed or duplicate field. "
                              "Use one NAME=value per line.")
         # Older versions wrote quoted values.
@@ -73,6 +82,11 @@ def validate():
         fields[name] = value
     errors = [f"{name} — {hint}" for name, (_, hint) in FIELDS.items()
               if not valid(name, fields.get(name, ""))]
+    for name, pattern in CONNECTIONS.items():
+        if fields.get(name) and not re.fullmatch(pattern, fields[name]):
+            errors.append(f"{name} — Check the format or leave blank.")
+    if bool(fields.get("LANGFUSE_PUBLIC_KEY")) != bool(fields.get("LANGFUSE_SECRET_KEY")):
+        errors.append("Set both Langfuse keys or leave both empty.")
     if any(fields.get(name) for name in WHATSAPP):
         errors.extend(f"{name} — {hint}" for name, (pattern, hint) in WHATSAPP.items()
                       if not re.fullmatch(pattern, fields.get(name, "")))
@@ -92,7 +106,7 @@ def validate():
 def init_file():
     if not config.exists() and not config.is_symlink():
         with os.fdopen(os.open(config, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as env:
-            env.write(f"""# Triploom V5 | Private local settings. Never share this file.
+            env.write(f"""# Triploom V6 | Private local settings. Never share this file.
 # Paste just the values after = and save as plain text.
 # Use your Resend account email. Keep the default sender for your first test.
 BOX_LOGIN_EMAIL=
@@ -122,13 +136,38 @@ def add_whatsapp_fields():
                 print(name + "=", file=env)
 
 
+def add_connections():
+    init_file()
+    names = {line.partition("=")[0].strip() for line in config.read_text(encoding="utf-8-sig").splitlines()}
+    missing = [name for name in CONNECTIONS if name not in names]
+    if missing:
+        with config.open("a", encoding="utf-8") as env:
+            print("\n# Optional cinema sources. Leave unused fields empty.", file=env)
+            print("# TMDB uses an API Read Access Token. Langfuse region is eu (default) or us.", file=env)
+            print("# Extra inboxes require verified Resend domain. Comma separated, no spaces.", file=env)
+            for name in missing:
+                print(name + "=", file=env)
+
+
+def switch_model(large):
+    path = Path(".env")
+    settings = {"MODEL_SIZE": "7B" if large else "1.5B",
+                "MAX_INFLIGHT": "1" if large else "2",
+                "LOCAL_FILE": "qwen7b.gguf" if large else "qwen.gguf"}
+    keep = [line for line in path.read_text().splitlines() if line.partition("=")[0].strip() not in settings]
+    tmp = path.with_name(".env." + secrets.token_hex(8))
+    with os.fdopen(os.open(tmp, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o600), "w") as out:
+        print(*keep, *(k+"="+v for k,v in settings.items()), sep="\n", file=out)
+    os.replace(tmp, path)
+
+
 def edit():
     init_file()
     if sys.platform == "darwin":
         subprocess.run(["open", "-a", "TextEdit", str(config)], check=True)
     else:
         print("Open this file in your local plain-text editor.")
-    print("Save your changes, then run python3 office.py to validate and start V5.")
+    print("Save your changes, then run python3 office.py to validate and start V6.")
 
 
 def prompt(label, name, private=False, default=""):
@@ -169,8 +208,14 @@ def main():
     actions.add_argument("--validate", action="store_true", help="Check local format and fill missing internal secrets")
     actions.add_argument("--configure", action="store_true", help="Replace settings via terminal prompts and rotate internal secrets")
     actions.add_argument("--check", action="store_true", help="Check the running test deployment only")
+    actions.add_argument("--connections", action="store_true", help="Edit optional cinema and tracing settings")
+    actions.add_argument("--large", action="store_true", help="Download, verify and use Qwen2.5 7B")
+    actions.add_argument("--small", action="store_true", help="Switch to Qwen2.5 1.5B")
     args = parser.parse_args()
     os.chdir(start.ROOT)
+    if args.connections:
+        add_connections()
+        return edit()
     if args.whatsapp:
         add_whatsapp_fields()
         return edit()
@@ -188,15 +233,18 @@ def main():
         start.check_docker()
         options = Path(".env").read_text().splitlines() if Path(".env").exists() else []
         if "AI_PROVIDER=openai" in options or os.getenv("AI_PROVIDER", "local") != "local":
-            raise SystemExit("The V5 local test profile requires local AI.")
-        large = "LOCAL_FILE=qwen7b.gguf" in options
+            raise SystemExit("The V6 local test profile requires local AI.")
+        large = args.large or ("LOCAL_FILE=qwen7b.gguf" in options and not args.small)
         if not large:
             start.reuse_weights()
         start.run(sys.executable, "setup.py", *(["--large"] if large else []))
+        encoder.prepare()
+        if args.large or args.small:
+            switch_model(large)
         start.run("sh", "lab", "up", "--build", "--wait")
     profile = json.loads(start.read("/api/me"))
-    if not profile.get("emailLogin") or profile.get("officeMode") != "test":
-        raise SystemExit("Wrong profile. Run python3 office.py in the V5 folder.")
+    if profile.get("version") != 6 or not profile.get("emailLogin") or profile.get("officeMode") != "test":
+        raise SystemExit("Wrong profile. Run python3 office.py in the V6 folder.")
     start.check()
     print("Email OTP and Razorpay test mode configured. Verify delivery and checkout in your browser.")
 

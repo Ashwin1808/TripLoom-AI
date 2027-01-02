@@ -544,3 +544,121 @@ article b{font-weight:560;color:var(--gold)}
 .sendWhatsApp{display:flex;align-items:center;gap:10px;cursor:pointer;margin:14px 0}
 .sendWhatsApp input{accent-color:var(--gold);width:18px;height:18px;flex:none}
 .paymentHistory summary{cursor:pointer;font-weight:600;padding:14px 0;color:var(--muted)}
+
+/* Film view */
+#cinema.reading>:not(.moviePage,#guidePanel){display:none}
+.moviePage{padding:0 0 90px}
+.crumb{display:inline-flex;gap:5px;align-items:center;padding:17px 0;font-size:13px;color:#b8bac5}
+.crumb .icon{width:16px}
+.filmBanner{position:relative;isolation:isolate;display:flex;align-items:center;gap:clamp(22px,4vw,56px);padding:clamp(28px,4vw,60px);overflow:hidden;background:#17181d;border-radius:20px}
+.filmBanner>img,.filmBanner:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.filmBanner:before{content:"";z-index:-1;background:linear-gradient(90deg,#13141afa 5%,#13141aea 36%,#13141ace 56%,#13141a29),linear-gradient(0deg,#121218a0,transparent)}
+.filmBanner .softBackdrop{filter:blur(16px);transform:scale(1.2)}
+.filmCover,.face{position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#3a3644,#20202a);color:#ffda71;text-align:center;font-weight:700}
+.filmCover{width:clamp(165px,16vw,225px);aspect-ratio:2/3;border-radius:13px;flex:none;box-shadow:0 10px 40px #0005}
+.filmCover img,.face img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
+.filmCopy{max-width:720px;min-width:0;overflow-wrap:anywhere}
+.filmCopy h1{font-size:clamp(32px,4.3vw,65px);line-height:1.08;letter-spacing:-.055em;margin:13px 0 16px}
+.kicker{color:var(--gold);letter-spacing:.14em;font-size:11px}
+.filmCopy p{font-size:15px;color:#dadbe1}
+.filmScores,.filmButtons,.reviewControls,.reviewLine{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.filmScores{margin:16px 0 26px;font-size:14px;color:#f6f4ed}
+.filmScores button,.reviewLine b{color:var(--gold);font-weight:670}
+.filmScores span{padding-right:16px;border-right:1px solid #ffffff30}
+.filmBody{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(370px,1fr);gap:clamp(20px,4vw,60px);padding:38px 2%}
+.story,.reviews{min-width:0;overflow-wrap:anywhere}
+.filmBody h2{font-size:23px;margin-bottom:16px;letter-spacing:-.04em}
+.story h2:not(:first-of-type){padding-top:23px;margin-top:24px;border-top:1px solid var(--border)}
+.story p,.reviews p{font-size:15px;line-height:1.7;color:#c5c7d1}
+.story>small{display:block;margin-top:15px}
+.story .creditLine{margin-top:24px;color:#a0a3b0;font-size:12px}
+.people{display:flex;gap:17px;overflow:auto;scrollbar-width:thin;scrollbar-color:#393a46 transparent;padding:4px 0 14px}
+.people>div{flex:0 0 108px;text-align:center}
+.people b,.people small{display:block;line-height:1.4;margin-top:5px}
+.people small{font-size:12px}
+.face{margin:0 auto 12px;width:86px;height:86px;border-radius:50%;font-size:22px}
+.people>div:nth-child(even) .face{background:linear-gradient(145deg,#254342,#171b29);color:#a3e2d6}
+.trailerSlot:not(:empty){padding-bottom:28px}
+.trailerSlot iframe{display:block;aspect-ratio:16/9;width:100%;border:0;border-radius:12px}
+.trailerSlot button{margin:12px 12px 0 0}
+.reviews{border:1px solid var(--border);padding:23px;background:#17181e;border-radius:16px;align-self:start}
+.reviews h2{margin-bottom:8px}
+.reviews p{font-size:14px;white-space:pre-wrap}
+.reviewControls,.reviewLine{justify-content:space-between}
+.reviewControls{margin:18px 0 2px}
+.reviewControls button{font-size:13px;padding:9px 15px}
+.reviewControls select{background:transparent;color:#cbccd5;border:0;font:inherit;font-size:13px;cursor:pointer}
+.reviewControls option{background:#181a21}
+.reviewForm,.oneReview{border-top:1px solid #ffffff1c;margin-top:19px;padding-top:19px;display:grid;gap:12px}
+.reviewForm textarea{background:var(--bg);color:white;border:1px solid var(--border);border-radius:10px;font:inherit;padding:12px;width:100%;resize:vertical}
+.reviewForm input[type=checkbox]{width:auto;accent-color:var(--gold)}
+.reviewForm .reviewError,.removeReview{color:#ffa79e;text-align:left;font-size:13px}
+.reviewForm .reviewError:empty{display:none}
+.ratingScale{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.ratingScale button,.seatCount button{height:36px;background:#282932;color:#eee;border-radius:6px;font-size:13px}
+.ratingScale button.lit,.seatCount button.lit,.cinemaSeats button.proposed{background:var(--gold);color:#18150b}
+.oneReview h3{font-size:17px;margin-bottom:6px}
+.oneReview summary{color:var(--gold);cursor:pointer;margin-bottom:12px}
+.seatCount{display:flex;align-items:center;gap:7px;margin:18px 0;justify-content:center}
+.seatCount button{width:32px}
+#guidePanel{width:min(415px,94vw);overscroll-behavior:contain}
+#answer .showChoice{display:grid;gap:3px;color:#ededf2}
+.showChoice small{font-weight:450;color:#b7b9c4}
+.showChoice strong{color:var(--gold);font-size:13px}
+#answer .receiptSource{display:block;margin-top:14px;color:#b4b6c2}
+#answer .conversation{margin:0 0 12px;color:#b8b9c6;font-size:12px}
+.conversation summary{cursor:pointer}
+.conversation p{margin:5px 0 12px;white-space:pre-line}
+@media(max-width:900px){
+  .filmBody{grid-template-columns:1fr;gap:28px;padding-inline:0}
+  .filmBanner{padding:22px}.filmCover{width:138px}
+}
+@media(max-width:660px){
+  .filmBanner{display:grid;grid-template-columns:98px minmax(0,1fr);gap:10px 16px;padding:22px 17px}
+  .filmBanner:before{background:linear-gradient(90deg,#14141cee,#14141cb0),linear-gradient(0deg,#13141afc,transparent)}
+  .filmCover{width:98px;grid-row:1/4;border-radius:9px}
+  .filmCopy{display:contents}
+  .filmCopy h1{margin:0;font-size:clamp(21px,6vw,30px);overflow-wrap:anywhere}
+  .filmCopy p,.filmScores{font-size:12px}
+  .kicker{font-size:9px;align-self:end}
+  .filmScores,.filmCopy .filmButtons{grid-column:1/-1;gap:8px}
+  .filmScores{margin:8px 0}.filmButtons>*{font-size:12px;flex:auto;padding:10px 8px;gap:5px}
+  .people>div{flex-basis:82px;font-size:12px}.face{width:72px;height:72px}
+  .filmBody{padding:24px 0}.reviews{padding:15px}.reviewControls{gap:6px}
+  .filmBody h2{font-size:21px}.story p{font-size:14px}
+  .seatCount{gap:4px}.seatCount button{width:27px}
+}
+.moviePage .oneReview{border-radius:0;background:transparent;border-inline:0;border-bottom:0;padding:20px 0 0}
+.oneReview h3{margin:0 0 6px}.oneReview p{display:block;margin:0}
+.filmCopy p{margin:0}.people b{color:#f4f4f6;font-weight:570}
+.moviePage .filmButtons .play{width:17px;fill:currentColor}
+.moviePage .reviewForm input,.moviePage .reviewForm textarea{min-width:0}
+.moviePage .reviewForm{grid-template-columns:minmax(0,1fr)}
+.moviePage .reviewForm label{display:flex;gap:8px;align-items:center}
+.moviePage .reviewForm label input{margin:0;height:auto}
+@media(max-width:660px){
+  .people>div{flex-basis:92px}
+  .people{gap:14px}
+  .filmCopy p{align-self:start}
+  .filmBody{padding:28px 2px}
+  .ratingScale{grid-template-columns:repeat(5,1fr);gap:5px}
+}
+.ratingBreakdown{font-size:13px;margin:12px 0;color:#d1d1dc}
+.ratingBreakdown summary{cursor:pointer;color:var(--gold);font-weight:550}
+.ratingBreakdown div{display:grid;grid-template-columns:24px 1fr 45px;align-items:center;gap:10px;margin:8px 0;text-align:right}
+.ratingBreakdown progress{width:100%;height:9px;accent-color:var(--gold)}
+@media(min-height:580px){
+  .publicListings #guidePanel:not([hidden]){display:flex;flex-direction:column;max-height:min(810px,92dvh)}
+  .publicListings #guidePanel>:not(#answer){flex:none}
+  .publicListings #guidePanel h3{max-height:67px;overflow:auto}
+  .publicListings #answer{min-height:0;overflow:auto;scrollbar-width:thin;margin-bottom:0}
+  .publicListings #suggestions{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;padding:0 0 6px}
+  .publicListings #suggestions button{white-space:nowrap}
+}
+/* The local inventory is six continuous seats in each row. */
+.publicListings .cinemaSeats{grid-template-columns:repeat(6,minmax(0,1fr))}
+.publicListings .cinemaSeats button:nth-child(6n + 4){grid-column:auto}
+.publicListings .cinemaSeats .proposed:disabled{opacity:1}
+@media(min-height:720px){
+  .publicListings #suggestions{flex-wrap:wrap;padding-bottom:0}
+}

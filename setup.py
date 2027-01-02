@@ -47,9 +47,9 @@ else:
         for name in ["POSTGRES_PASSWORD", "APP_PASSWORD", "INTERNAL_TOKEN"]:
             print(name + "=" + secrets.token_hex(32), file=env)
     print("Created private .env")
-# Monitoring uses its own credentials, including for existing installations.
+# Give monitoring and the isolated movie index independent credentials on upgrade.
 existing = Path(".env").read_text().splitlines()
-for key in ("METRICS_TOKEN","GRAFANA_PASSWORD"):
+for key in ("METRICS_TOKEN","GRAFANA_PASSWORD","CINEMA_DB_PASSWORD"):
     if not any(line.startswith(key+"=") for line in existing):
         with open(".env","a") as env:
             print("\n"+key+"="+secrets.token_hex(32),file=env)

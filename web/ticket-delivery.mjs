@@ -1,25 +1,26 @@
 import {readFileSync} from 'node:fs';
 import {authenticated} from './auth.mjs';
 import {db,digest,fail,limit,transaction} from './db.mjs';
-import {allowedInbox,wa} from './office-config.mjs';
+import {allowedInbox,wa,inboxes,phoneFor} from './office-config.mjs';
 import {ticketData,ticketPdf,ticketEmail,matrix} from './ticket-file.mjs';
 
 // The order, its seat and its delivery jobs commit together. Network I/O happens
 // outside this transaction, even if checkout and the webhook arrive together.
 export async function enqueueTickets(client,order){
-  const jobs=[['email',digest(allowedInbox)]];
-  if(wa&&order.whatsapp_target===digest(wa.to))jobs.push(['whatsapp',order.whatsapp_target]);
+  const {rows:[user]}=await client.query('SELECT verified_email FROM users WHERE id=$1',[order.owner]);
+  const jobs=[['email',digest(user.verified_email)]];
+  if(phoneFor(user)&&order.whatsapp_target===digest(wa.to))jobs.push(['whatsapp',order.whatsapp_target]);
   for(const [channel,target] of jobs)await client.query(`INSERT INTO ticket_dispatch(order_id,channel,target_hash)
     VALUES($1,$2,$3) ON CONFLICT DO NOTHING`,[order.id,channel,target]);
 }
 
 async function confirmed(client,id,owner,lock=false){
-  const {rows:[row]}=await client.query(`SELECT o.id,o.created,s.title,s.venue,s.starts,s.seat,s.paise,s.poster,s.show_format
+  const {rows:[row]}=await client.query(`SELECT o.id,o.created,s.title,s.venue,s.starts,u.verified_email,s.seat,s.seat_count,s.paise,s.poster,s.show_format
     FROM checkout_orders o JOIN studio_seats s ON s.id=o.id AND s.owner=o.owner AND s.paise=o.paise
     JOIN users u ON u.id=o.owner
     WHERE o.id=$1 AND o.owner=$2 AND o.kind='cinema' AND o.state='paid' AND s.confirmed
-      AND u.verified_email=$3`+(lock?' FOR UPDATE OF o':''),[id,owner,allowedInbox]);
-  return row?ticketData(row):null;
+      AND u.verified_email=ANY($3::text[])`+(lock?' FOR UPDATE OF o':''),[id,owner,inboxes]);
+  return row?{...ticketData(row),inbox:row.verified_email}:null;
 }
 async function owned(req,client=db,lock=false){
   const {id}=req.params;
@@ -28,7 +29,7 @@ async function owned(req,client=db,lock=false){
   return t;
 }
 const filename=t=>'Triploom-'+t.ref+'.pdf';
-const target=channel=>channel==='email'?allowedInbox:wa?.to;
+const target=(channel,email)=>channel==='email'?email:email===allowedInbox?wa?.to:undefined;
 async function post(url,token,body,extra={}){
   const json=!(body instanceof FormData);
   const r=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(9000),
@@ -44,7 +45,7 @@ async function deliver(job,t){
   const pdf=await ticketPdf(t);
   if(job.channel==='email'){
     const result=await post('https://api.resend.com/emails',process.env.RESEND_API_KEY,{
-      from:process.env.OTP_FROM,to:[allowedInbox],...ticketEmail(t),
+      from:process.env.OTP_FROM,to:[t.inbox],...ticketEmail(t),
       attachments:[{filename:filename(t),content:pdf.toString('base64'),content_type:'application/pdf'}]
     },{'Idempotency-Key':job.dispatch_id});
     if(!result.id)throw Error('Unconfirmed email');
@@ -80,7 +81,7 @@ export async function runDispatch(){
     RETURNING d.*,due.previous,o.owner,now()-d.requested<interval '23 hours' AS recent`);
   if(!job)return;
   const t=await confirmed(db,job.order_id,job.owner);
-  const destination=target(job.channel);
+  const destination=target(job.channel,t?.inbox);
   let state='failed';
   if(!t)state='cancelled';
   // A crashed WhatsApp sender may already have reached Meta. Require an
@@ -108,9 +109,10 @@ export function ticketRoutes(app){
     const {rows}=await db.query('SELECT channel,state,target_hash FROM ticket_dispatch WHERE order_id=$1',[t.id]);
     const delivery={};
     for(const row of rows){
-      if(target(row.channel)&&row.target_hash===digest(target(row.channel)))delivery[row.channel]=row.state;
+      if(target(row.channel,t.inbox)&&row.target_hash===digest(target(row.channel,t.inbox)))delivery[row.channel]=row.state;
     }
-    return {...t,qr:matrix(t),email:allowedInbox[0]+'•••@'+allowedInbox.split('@')[1],whatsapp:wa?.masked,delivery};
+    const {inbox,...visible}=t;
+    return {...visible,qr:matrix(t),email:inbox[0]+'•••@'+inbox.split('@')[1],whatsapp:phoneFor(req.user),delivery};
   });
   app.get('/api/tickets/:id/pdf',auth,async(req,reply)=>{
     await limit('ticket-pdf:'+req.user.id,30,60);
@@ -119,7 +121,7 @@ export function ticketRoutes(app){
   });
   app.post('/api/tickets/:id/send',auth,async req=>{
     const channel=req.body?.channel;
-    if(!['email','whatsapp'].includes(channel)||!target(channel)||Object.keys(req.body).length!==1)
+    if(!['email','whatsapp'].includes(channel)||!target(channel,req.user.verified_email)||Object.keys(req.body).length!==1)
       fail(400,'Choose an available delivery method.');
     await limit('ticket-send:'+req.user.id,8,600);
     return transaction(async client=>{
@@ -128,7 +130,7 @@ export function ticketRoutes(app){
         VALUES($1,$2,$3) ON CONFLICT(order_id,channel) DO UPDATE SET
           dispatch_id=gen_random_uuid(),attempts=0,requested=now(),available=now(),state='queued',target_hash=excluded.target_hash
         WHERE d.state IN ('failed','cancelled') OR (d.state='accepted' AND d.requested<now()-interval '60 seconds')`,
-        [t.id,channel,digest(target(channel))]);
+        [t.id,channel,digest(target(channel,req.user.verified_email))]);
       if(!job.rowCount)fail(409,'Already requested. Wait a minute before sending again.');
       return {state:'queued'};
     });

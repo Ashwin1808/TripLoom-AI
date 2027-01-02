@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import {createHmac,randomUUID} from 'node:crypto';
 assert.equal(process.env.PGDATABASE,'officeqa','Use a disposable database named officeqa.');
 assert.equal(process.env.NODE_ENV,'development');
+const second=randomUUID()+'@example.test';
 const email='qa'+randomUUID()+'@example.test',secret=randomUUID(),hook=randomUUID();
 const origin='http://127.0.0.1:8097';
 Object.assign(process.env,{OFFICE_MODE:'test',APP_ORIGIN:origin,
   BOX_KEY_ID:'rzp_test_Fixture',BOX_KEY_SECRET:secret,BOX_WEBHOOK_SECRET:hook,
   WA_PHONE_ID:'12345000001',WA_TOKEN:'fixture'.repeat(5),WA_TO:'15550100009',
   WA_TEMPLATE:'triploom_test_ticket',WA_LANGUAGE:'en_US',
-  BOX_LOGIN_EMAIL:email,LOGIN_OTP_SECRET:randomUUID(),RESEND_API_KEY:'fixture',OTP_FROM:'from@example.test',
+  BOX_LOGIN_EMAIL:email,BOX_EXTRA_INBOXES:second,LOGIN_OTP_SECRET:randomUUID(),RESEND_API_KEY:'fixture',OTP_FROM:'from@example.test',
   RAZORPAY_KEY_ID:'',RAZORPAY_KEY_SECRET:'',OTEL_EXPORTER_OTLP_ENDPOINT:'',INTERNAL_TOKEN:randomUUID(),
   DAILY_LIMIT:'40',GLOBAL_LIMIT:'500',PLANNER_URL:'http://127.0.0.1:18086'});
 const emailOnly=process.env.EMAIL_ONLY_QA==='1';
@@ -18,7 +19,7 @@ if(emailOnly)for(const field of ['WA_PHONE_ID','WA_TOKEN','WA_TO','WA_TEMPLATE',
 let code,created=0,amountOverride,timeout=false;
 const orders=new Map(),payments=new Map();
 const mac=(key,s)=>createHmac('sha256',key).update(s).digest('hex');
-const title='Kisi Ko Batana Mat',url='https://www.district.in/movies/kisi-ko-batana-mat-movie-tickets-in-chennai-MV123';
+const title='Interstellar',url='https://www.district.in/movies/interstellar-movie-tickets-in-chennai-MV123';
 const film={'@type':'Movie',name:title,url,genre:['Drama'],description:'An old friend returns with a secret.'};
 const tag=d=>'<script type="application/ld+json">'+JSON.stringify(d)+'</script>';
 const start=new Date(Date.now()+3*3600000).toISOString();
@@ -39,7 +40,8 @@ global.fetch=async (path,options)=>{
   }
   if(path==='https://api.resend.com/emails'){
     const message=JSON.parse(options.body);
-    assert.equal(message.to[0],email);
+    assert.ok([email,second].includes(message.to[0]));
+    if(message.attachments)assert.equal(message.to[0],email);
     if(message.attachments){
       emails.push({key:options.headers['Idempotency-Key'],message});
       if(transient){transient=false;return new Response('retry',{status:503})}
@@ -54,6 +56,25 @@ global.fetch=async (path,options)=>{
       startDate:start,offers:{priceCurrency:'INR',price:500,availability:'https://schema.org/InStock'}}):
       tag({'@type':'ItemList',itemListElement:[{item:film}]});
     return new Response(body,{headers:{'Content-Type':'text/html'}});
+  }
+  if(path.endsWith('/film')){
+    assert.equal(options.headers.Authorization,'Bearer '+process.env.INTERNAL_TOKEN);
+    return Response.json({...JSON.parse(options.body),released:'2014-11-07',minutes:169,genres:['Science Fiction','Adventure'],
+      languages:['English'],sources:['District','TMDB','YouTube'],art:'https://image.tmdb.org/t/p/w342/test.jpg',
+      backdrop:'https://image.tmdb.org/t/p/w780/test.jpg',trailer:'zSWdZVtXT7E',
+      synopsis:'As crops fail on Earth, a former pilot joins a mission through a wormhole near Saturn. His crew must find a new home for humanity while his daughter searches for answers back on Earth.',
+      actors:[['Matthew McConaughey','Cooper'],['Anne Hathaway','Brand'],['Jessica Chastain','Murph'],['Michael Caine','Professor Brand'],['Mackenzie Foy','Young Murph']].map(([name,role])=>({name,role})),
+      directors:['Christopher Nolan'],crew:[{name:'Christopher Nolan',role:'Director'},{name:'Hans Zimmer',role:'Composer'},{name:'Jonathan Nolan',role:'Writer'}]});
+  }
+  if(path.endsWith('/concierge')){
+    const args=JSON.parse(options.body);
+    assert.equal(args.selected,'MV123');
+    assert.ok(!options.body.includes(email));
+    const snapshot=await app.inject({url:'/internal/screenings/chennai/MV123',headers:{authorization:options.headers.Authorization}});
+    assert.equal(snapshot.statusCode,200);
+    const show=snapshot.json().sessions[0];
+    return Response.json({id:'MV123',tool:'seats',answer:'Confirm the highlighted seats.',mode:'rules',retrieval:'listings',
+      choices:[{...show,id:'MV123',title,seats:[15,16]}]});
   }
   assert.ok(path.startsWith('https://api.razorpay.com/v1/'));
   const endpoint=path.split('/v1/')[1];
@@ -109,6 +130,39 @@ try{
   assert.equal((await request('/api/me')).officeMode,'test');
   const {sessions}=await request('/api/live/shows?city=chennai&id=MV123');
   const hold=seat=>request('/api/studio/seats',{city:'chennai',id:'MV123',key:sessions[0].key,seat});
+  const block={city:'chennai',id:'MV123',key:sessions[0].key,count:2};
+  await request('/api/studio/seats',{...block,seat:6},400);
+  await request('/api/studio/seats',{...block,seat:15,quotedPaise:1},409);
+  await request('/internal/screenings/chennai/MV123',undefined,403);
+  const answers=await request('/api/live/ask',{city:'chennai',question:'Two seats for Interstellar'});
+  assert.equal(answers.choices[0].key,block.key);
+  const review='/api/reviews/MV123',body={city:'chennai',score:9,headline:'Space',body:'Spectacular visuals',spoiler:false};
+  await request(review,{...body,score:12},400);
+  await request(review,body);
+  const first=cookie;
+  cookie='';
+  const code2=await request("/api/otp/start",{email:second});
+  await request('/api/otp/verify',{id:code2.id,code});
+  const publicReview=await request(review);
+  assert.ok(publicReview.items.some(item=>item.headline==='Space'&&!item.mine));
+  assert.ok(!JSON.stringify(publicReview).includes(email));
+  const denied=await app.inject({url:review,method:'DELETE',payload:{},headers:{origin,cookie,'x-triploom':'1'}});
+  assert.equal(denied.statusCode,404);
+  const race=await Promise.all([first,cookie].map((auth,i)=>app.inject({url:'/api/studio/seats',method:'POST',
+    payload:{...block,seat:14+i},headers:{origin,cookie:auth,'x-triploom':'1'}})));
+  assert.deepEqual(race.map(r=>r.statusCode).sort(),[200,409]);
+  const winner=race.findIndex(r=>r.statusCode===200);
+  const blockTicket=race[winner].json();
+  assert.equal(blockTicket.paise,100000);
+  if(winner===1)assert.ok(!blockTicket.whatsapp);
+  cookie=winner===0?first:cookie;
+  const taken=(await request('/api/studio/seats',block)).taken;
+  assert.ok(taken.includes(15)&&taken.includes(14+winner));
+  await request('/api/studio/release',{id:blockTicket.id});
+  cookie=first;
+  const removed=await app.inject({url:review,method:'DELETE',payload:{},headers:{origin,cookie,'x-triploom':'1'}});
+  assert.equal(removed.statusCode,200);
+  console.log('PASS · competing customers, overlapping seat blocks, price guard, private agent snapshot and review ownership');
   const ticket=await hold(1);
   const path='/api/checkout/'+ticket.id;
   await request('/api/studio/confirm',{id:ticket.id},404);
