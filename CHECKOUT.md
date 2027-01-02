@@ -14,11 +14,11 @@ From the new folder run
     python3 setup.py
     sh lab up --build --wait
     sh lab ps
-    curl -fsS http://localhost:8093/readyz
+    curl -fsS http://localhost:8094/readyz
 
-The lab wrapper selects the Mac image build, project triploom-agent, loopback port 8093 and a separate database volume. Use it instead of bare Compose for this lab. Setup checks the model hash. Internet access is required for dependencies, Ubuntu packages and the llama.cpp GitHub release. Stop the lab with `sh lab down` to keep its database. If memory is tight, stop older local AI containers first. The development cookie name includes the local port to avoid replacing the V2 login.
+The lab wrapper selects the Mac image build, project triploom-live, loopback port 8094 and a separate database volume. Use it instead of bare Compose for this lab. Setup checks the model hash. Internet access is required for dependencies, Ubuntu packages and the llama.cpp GitHub release. Stop the lab with `sh lab down` to keep its database. If memory is tight, stop older local AI containers first. The development cookie name includes the local port to avoid replacing the V2 login.
 
-Open http://localhost:8093, create an account, keep the recovery code private and open **Shop**. Ask “Which garden can I visit in Kyoto?” Check the source, choose **Get guide**, enter a fictional email address and use the displayed Docker command in a terminal. Enter the code within 5 minutes. Select **Simulate payment** and download the 12-stop text guide. Reopen Shop after sign-in to download it again. Prices for guides are INR. Activity estimates inside them are USD.
+Open http://localhost:8094, create an account, keep the recovery code private and open **Shop**. Ask “Which garden can I visit in Kyoto?” Check the source, choose **Get guide**, enter a fictional email address and use the displayed Docker command in a terminal. Enter the code within 5 minutes. Select **Simulate payment** and download the 12-stop text guide. Reopen Shop after sign-in to download it again. Prices for guides are INR. Activity estimates inside them are USD.
 
 ## Configure external tests
 

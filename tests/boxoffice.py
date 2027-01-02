@@ -11,7 +11,7 @@ with sync_playwright() as p:
     page.set_default_timeout(15000)
     errors=[]
     page.on("pageerror",lambda exc:errors.append(str(exc)))
-    page.goto(BASE)
+    page.goto(BASE+'/?mode=practice')
     feed=page.request.get(BASE+'/api/cinema').json()
     assert feed['training'] and feed['provider']=='sandbox'
     def capture(name):

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Triploom · Cinema &amp; city breaks</title>
+<title>Triploom · Cinema listings &amp; city breaks</title>
 <link rel="icon" href="/compass.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0d0e11">
 <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,10 +24,10 @@
       <span data-icon="search"></span><input type="search" id="filterFilms" placeholder="Search movies" aria-label="Search films, languages or genres"><kbd>/</kbd>
     </label>
     <div class="spacer"></div>
-    <label class="control location" id="place"><span data-icon="pin"></span><span id="placeName">Ooty</span><span data-icon="down"></span>
+    <label class="control location" id="place"><span data-icon="pin"></span><span id="placeName">…</span><span data-icon="down"></span>
       <select id="location" aria-label="Cinema city"><option value="ooty">Ooty</option></select>
     </label>
-    <button id="tickets" aria-label="My tickets" title="My tickets" class="iconOnly"><span data-icon="ticket"></span></button>
+    <button id="tickets" aria-label="My practice tickets" title="My practice tickets" class="iconOnly"><span data-icon="ticket"></span></button>
     <button id="login" class="primary">Sign in</button>
     <button id="profile" aria-label="Account" class="avatar" hidden><span data-icon="person"></span></button>
   </div>
@@ -35,7 +35,11 @@
 <main>
 <aside id="running" hidden aria-live="polite"><span id="stage"></span><button id="cancel">Cancel</button></aside>
 <section id="cinema">
-  <section class="spotlight" id="spotlight" aria-label="Featured movies" aria-roledescription="carousel">
+  <div id="feedStrip">
+    <span id="feedLabel">Loading cinema listings…</span>
+    <a href="/" id="switchFeed" hidden>Back to live listings</a>
+  </div>
+  <section class="spotlight" id="spotlight" hidden aria-label="Featured movies" aria-roledescription="carousel">
     <div id="featureArt"></div>
     <div id="featureContent" aria-live="polite"></div>
     <div class="slideDots" id="dots"></div>

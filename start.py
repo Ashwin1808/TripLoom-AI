@@ -12,8 +12,8 @@ import time
 from urllib.request import ProxyHandler, build_opener, HTTPRedirectHandler
 
 ROOT = Path(__file__).resolve().parent
-PROJECT = "triploom-agent"
-PORT = int(os.environ.get("TRIPLOOM_AI_PORT", "8093"))
+PROJECT = "triploom-live"
+PORT = int(os.environ.get("TRIPLOOM_AI_PORT", "8094"))
 URL = f"http://localhost:{PORT}"
 
 
@@ -38,16 +38,19 @@ def read(path):
 
 def check():
     # Match this checkout's actual assets. A green V2 readiness check isn't enough.
-    for path in ["index.html", "site.css", "boxoffice.mjs", "client.mjs"]:
+    for path in ["index.html", "site.css", "listings.mjs", "boxoffice.mjs", "client.mjs"]:
         if read("/" if path == "index.html" else "/" + path) != (ROOT / "web" / path).read_bytes():
-            raise ValueError(f"Running {path} differs from this V3 checkout.")
+            raise ValueError(f"Running {path} differs from this V4 checkout.")
     health = json.loads(read("/readyz"))
     if health.get("ok") is not True or health.get("hosted") is not False:
         raise ValueError("Local inference is unavailable or hosted inference is enabled.")
-    data = json.loads(read("/api/cinema?city=chennai&day=1"))
-    if len(data["cities"]) != 22 or len(data["shows"]) != 16 or not data["training"]:
-        raise ValueError("Expected the V3 practice catalog with 22 cities and 16 Chennai screenings.")
-    print(f"PASS  Triploom V3 cinema  |  {health['model']} (local)  |  22 cities  |  16 Chennai screenings")
+    cities = json.loads(read("/api/live/cities"))["cities"]
+    print(f"PASS  Triploom V4  |  {health['model']} (local)  |  {len(cities)} city choices")
+    try:
+        data = json.loads(read("/api/live/films?city=chennai"))
+        print(f"District · {len(data['films'])} films in Chennai · retrieved {data['fetchedAt']}")
+    except (OSError, ValueError, KeyError):
+        print("Local app is ready. Live listings could not be verified. Check connectivity and refresh.")
     print(f"Open {URL}")
 
 
@@ -63,11 +66,11 @@ def check_docker():
                       "--format", '{{.Label "com.docker.compose.project.working_dir"}}', capture=True)
     for directory in directories.splitlines():
         if directory and Path(directory).resolve() != ROOT:
-            raise SystemExit(f"V3 already has containers in {directory}. Keep that folder and its .env. "
-                             "To check a running V3, use python3 start.py --check.")
+            raise SystemExit(f"V4 already has containers in {directory}. Keep that folder and its .env. "
+                             "To check a running V4, use python3 start.py --check.")
     volumes = run("docker", "volume", "ls", "-q", capture=True).splitlines()
     if PROJECT + "_pgdata" in volumes and not (ROOT / ".env").is_file():
-        raise SystemExit("Existing V3 database found. Restore the matching V3 .env privately before startup.")
+        raise SystemExit("Existing V4 database found. Restore the matching V4 .env privately before startup.")
     with socket.socket() as s:
         try:
             s.bind(("127.0.0.1", PORT))
@@ -77,14 +80,14 @@ def check_docker():
                         capture=True)
             if f":{PORT}->8080/" not in bound:
                 raise SystemExit(f"Port {PORT} is in use. Try python3 start.py --check or "
-                                 "TRIPLOOM_AI_PORT=8094 python3 start.py.")
+                                 "TRIPLOOM_AI_PORT=8095 python3 start.py.")
 
 
 def reuse_weights():
     target = ROOT / "models/qwen.gguf"
     if target.exists():
         return
-    for directory in ("Downloads/TripLoom-AI", "Downloads/triploom", "DevOps/triploom-app", "DevOps/triploom-v3"):
+    for directory in ("DevOps/triploom-local", "Downloads/TripLoom-AI", "Downloads/triploom", "DevOps/triploom-app", "DevOps/triploom-v3"):
         original = Path.home() / directory / "models/qwen.gguf"
         if original.is_file() and original.stat().st_size == 986048768:
             target.parent.mkdir(exist_ok=True)

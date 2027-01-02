@@ -374,4 +374,7 @@ walks({api,el,node,cap,button,signedIn:()=>!!username,login:requireAccount,city:
 
 
 import { cinemaUI } from './boxoffice.mjs';
-cinemaUI({el,api,node,cap,button,login:requireAccount});
+import { listingsUI } from './listings.mjs';
+const practice=new URLSearchParams(window.location.search).get('mode')==='practice';
+if(practice)cinemaUI({el,api,node,cap,button,login:requireAccount});
+else listingsUI({el,api,node,button,login:requireAccount});

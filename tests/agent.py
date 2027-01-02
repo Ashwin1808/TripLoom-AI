@@ -6,7 +6,7 @@ import os,subprocess
 from check import Client,BASE
 
 if os.getenv("DRILL")=="1":
-    port=os.getenv("TRIPLOOM_AI_PORT","8093")
+    port=os.getenv("TRIPLOOM_AI_PORT","8094")
     if BASE not in {f"http://localhost:{port}",f"http://127.0.0.1:{port}"}:
         raise SystemExit("Set BASE_URL to your local sh lab port before stopping planner")
 

@@ -30,7 +30,7 @@ try:
     def challenge():
         cid=alice.call('/api/shop/code',{'sku':'kyoto','email':'guest@example.test'})['id']
         return dict(id=cid,code=subprocess.check_output(
-            ['docker','exec',os.environ.get('WEB_CONTAINER','triploom-agent-web-1'),'cat','/tmp/otp-'+cid],text=True).strip())
+            ['docker','exec',os.environ.get('WEB_CONTAINER','triploom-live-web-1'),'cat','/tmp/otp-'+cid],text=True).strip())
     payload=challenge()
     verify='/api/shop/verify'
     for _ in range(5):

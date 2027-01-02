@@ -14,7 +14,7 @@ const icons={
   check:'m5 12 4 4 10-10',film:'M3 4h18v16H3ZM7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4M7 12h10',
   star:'M12 2.3l3.1 6.2 6.9 1-5 4.9 1.2 6.9-6.2-3.2-6.2 3.2L7 14.4 2 9.5l6.9-1Z'
 };
-function icon(name){
+export function icon(name){
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
   svg.classList.add('icon',name==='search'?'magnifier':name);path.setAttribute('d',icons[name]);svg.append(path);
@@ -30,6 +30,8 @@ const order=['Q109228991','Q25188','Q60424165','Q21697406','Q114322727','Q208568
 const duration=m=>Math.floor(m/60)+'h '+(m%60?m%60+'m':'');
 export function cinemaUI({el,api,node,cap,button,login}){
   for(const slot of document.querySelectorAll('[data-icon]')) slot.replaceWith(icon(slot.dataset.icon));
+  el('feedLabel').textContent='Booking lab · Simulated screenings, seats and payments';
+  el('switchFeed').hidden=false;
   const location=el('location'),date=el('showDate'),box=el('box'),panel=el('screen'),lineup=el('lineup');
   const question=el('question'),answer=el('answer'),error=el('boxError'),search=el('filterFilms');
   const language=el('language'),genre=el('genre'),onlySaved=el('onlySaved'),spotlight=el('spotlight');
@@ -256,7 +258,7 @@ export function cinemaUI({el,api,node,cap,button,login}){
       finally{el('findFilm').inert=el('suggestions').inert=false}
     });
   };
-  function start(title='Choose your seat'){
+  function start(title='Practice · Choose your seat'){
     el('boxTitle').textContent=title;
     clearInterval(interval);error.textContent='';
     panel.textContent='Checking seats…';
@@ -337,7 +339,7 @@ export function cinemaUI({el,api,node,cap,button,login}){
   el('closeBox').onclick=()=>box.close();
   box.onclose=()=>{version++;clearInterval(interval);load(false)};
   async function tickets(){
-    const v=start('My tickets');
+    const v=start('My practice tickets');
     try{
       const items=await api('/api/tickets');
       if(v!==version)return;

@@ -1,3 +1,4 @@
+import {liveCinema} from './live.mjs';
 import { bookingRoutes } from './booking.mjs';
 import {registerRuns} from './runs.mjs';
 import { shop } from './shop.mjs';
@@ -26,7 +27,7 @@ const app = Fastify({
 });
 await app.register(helmet,{
   contentSecurityPolicy:{useDefaults:false,directives:{
-    defaultSrc:["'self'"], baseUri:["'none'"], objectSrc:["'none'"],
+    defaultSrc:["'self'"], imgSrc:["'self'",'https://cdn.district.in','https://b.zmtcdn.com'], baseUri:["'none'"], objectSrc:["'none'"],
     frameAncestors:["'none'"], formAction:["'self'"]
   }},
   strictTransportSecurity: origin.startsWith('https://')
@@ -49,7 +50,7 @@ app.setErrorHandler((error,req,reply)=>{
 });
 app.setNotFoundHandler((req,reply)=>reply.code(404).send({error:'Not found.'}));
 for (const [name,type] of Object.entries({'index.html':'text/html; charset=utf-8','site.css':'text/css','inter.woff2':'font/woff2','compass.svg':'image/svg+xml',
-  'boxoffice.mjs':'text/javascript','walks.mjs':'text/javascript','store.mjs':'text/javascript','client.mjs':'text/javascript','lake.jpg':'image/jpeg','paris.jpg':'image/jpeg','rome.jpg':'image/jpeg','kyoto.jpg':'image/jpeg'})) {
+  'listings.mjs':'text/javascript','boxoffice.mjs':'text/javascript','walks.mjs':'text/javascript','store.mjs':'text/javascript','client.mjs':'text/javascript','lake.jpg':'image/jpeg','paris.jpg':'image/jpeg','rome.jpg':'image/jpeg','kyoto.jpg':'image/jpeg'})) {
   const file = readFileSync(new URL(name,import.meta.url));
   app.get(name==='index.html'?'/':'/'+name,async (req,reply)=>reply.type(type).send(file));
 }
@@ -79,6 +80,7 @@ app.get('/readyz',async (req,reply)=>{
 routes(app);
 shop(app);
 bookingRoutes(app,charge);
+liveCinema(app,charge);
 const auth = {preHandler:authenticated};
 const validId = id => typeof id==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id);
 async function owned(id,uid) {

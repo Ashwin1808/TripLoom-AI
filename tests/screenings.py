@@ -1,4 +1,4 @@
-"""Optional exhaustive read-only local inventory test for a fresh V3 lab."""
+"""Optional exhaustive read-only local inventory test for a fresh V4 practice lab."""
 from concurrent.futures import ThreadPoolExecutor
 from check import Client
 import datetime
