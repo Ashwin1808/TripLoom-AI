@@ -62,6 +62,21 @@ The readiness endpoint covers local services. The separate live request checks p
 
 Pause with `sh lab stop`, resume with `sh lab up --wait` and rebuild after code changes with `sh lab up --build --wait`. If 8094 is occupied, use `TRIPLOOM_AI_PORT=8095 python3 start.py` and keep that setting for subsequent commands.
 
+### Docker ran out of network subnets
+
+If the first V4 start failed on `triploom-live_outbound` with “all predefined address pools have been fully subnetted”, the images may have built successfully. Docker needs a subnet for each bridge. V4 now uses four bridges. Web and planner communicate over the project’s default bridge, which also provides internet access. PostgreSQL, catalog and inference each remain on a separate internal network.
+
+For the original six-network checkout that failed during network creation, run these commands from the V4 folder in order. Run the first command before updating so Compose knows the old network names.
+
+```bash
+sh lab down &&
+git pull --ff-only origin learn/v4-live &&
+sh lab up --no-build --wait &&
+python3 start.py --check
+```
+
+This targets only the `triploom-live` project and retains the database volume and built images. Keep the existing `.env` and model files. If images are missing, use `python3 start.py`. If allocation still fails, inspect `docker network ls` and `docker compose ls -a` before deciding which projects to take offline.
+
 ### Tests
 
 With Node.js 24 run `node --test tests/listings.mjs` for deterministic parsing, failure and cache checks. For an opt-in external smoke test, use a running local Qwen stack with Python Playwright and Chromium installed. It creates a disposable local account and checks the handoff URLs without opening checkout. It needs the featured title to have a published upcoming show. Availability may change.

@@ -49,7 +49,7 @@ services:
   planner:
     <<: *restricted
     build: ./planner
-    networks: [backend, catalog, models, outbound]
+    networks: [default, catalog, models]
     stop_grace_period: 110s
     environment:
       STANDBY_URL: ${STANDBY_URL:-}
@@ -69,7 +69,7 @@ services:
   web:
     <<: *restricted
     build: ./web
-    networks: [default, backend, storage]
+    networks: [default, storage]
     depends_on:
       db:
         condition: service_healthy
@@ -102,10 +102,10 @@ services:
       retries: 30
 
 networks:
+  # Only web and planner share this project's bridge for HTTP and internet access.
+  default: {}
   storage: {internal: true}
-  backend: {internal: true}
   catalog: {internal: true}
   models: {internal: true}
-  outbound: {}
 volumes:
   pgdata: {}
